@@ -210,7 +210,7 @@ internal fun NewBadges(badges: List<Badge>, pop: Float) {
         badges.forEach { b ->
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BadgeMedal(b, earned = true, size = 52.dp, modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop })
+                BadgeMedal(b, earned = true, size = 56.dp, modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop }, shine = true)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(b.label(), style = AppType.bodyStrong, color = P.textPrimary)

@@ -52,7 +52,6 @@ class BadgesScreensTest {
         compose.setContent {
             GymTheme(palette) {
                 Column(Modifier.fillMaxSize().background(palette.bgPrimary).padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.padding(horizontal = 20.dp)) { BadgesCard(progress) {} }
                     BadgesPageContent(progress) {}
                 }
             }
@@ -75,6 +74,59 @@ class BadgesScreensTest {
         compose.waitForIdle()
         save("2-finish")
     }
+
+    /** Profile's hero with three pinned badges; the developer's with the foil. */
+    private fun drawHero(name: String, palette: GymPalette, developer: Boolean) {
+        RuntimeEnvironment.setQualifiers("w411dp-h640dp-xxhdpi")
+        val progress = computeAchievements(history(), weeklyGoal = 3)
+        listOf("PERFECT_WEEKS:2", "WORKOUTS:1", "PLATES:1").forEach { if (it !in Rewards.pinned) Rewards.togglePin(compose.activity, it) }
+        compose.setContent {
+            GymTheme(palette) {
+                Column(Modifier.fillMaxSize().background(palette.bgPrimary).padding(20.dp)) {
+                    ProfileHero(history(), 4, progress, onOpenAccount = {}, onOpenBadges = {}, developer = developer)
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.waitForIdle()
+        save(name)
+    }
+
+    @Test fun hero() = drawHero("3-hero", LightPalette, developer = false)
+    @Test fun heroDark() = drawHero("3-hero-dark", DarkPalette, developer = false)
+    @Test fun heroDeveloper() = drawHero("4-hero-dev", LightPalette, developer = true)
+    @Test fun heroDeveloperDark() = drawHero("4-hero-dev-dark", DarkPalette, developer = true)
+
+    /** Every tier large, locked and earned, and the developer's. */
+    private fun drawMedals(name: String, palette: GymPalette) {
+        RuntimeEnvironment.setQualifiers("w411dp-h420dp-xxhdpi")
+        compose.setContent {
+            GymTheme(palette) {
+                Column(Modifier.fillMaxSize().background(palette.bgPrimary).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        (0..4).forEach { BadgeMedal(Badge(BadgeFamily.WORKOUTS, it), earned = true, size = 64.dp) }
+                    }
+                    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        BadgeMedal(Badge(BadgeFamily.STREAK, 0), earned = false, size = 64.dp)
+                        BadgeMedal(Badge(BadgeFamily.PLATES, 2), earned = true, size = 64.dp)
+                        BadgeMedal(Badge(BadgeFamily.EARLY_BIRD, 1), earned = true, size = 64.dp)
+                        BadgeMedal(Badge(BadgeFamily.BESTS, 3), earned = true, size = 64.dp)
+                        DeveloperMedal(64.dp)
+                    }
+                    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        BadgeMedal(Badge(BadgeFamily.TONNES, 2), earned = true, size = 120.dp)
+                        DeveloperMedal(120.dp)
+                    }
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.waitForIdle()
+        save(name)
+    }
+
+    @Test fun medals() = drawMedals("5-medals", LightPalette)
+    @Test fun medalsDark() = drawMedals("5-medals-dark", DarkPalette)
 
     @Test fun light() = draw("1-light", LightPalette)
     @Test fun dark() = draw("1-dark", DarkPalette)

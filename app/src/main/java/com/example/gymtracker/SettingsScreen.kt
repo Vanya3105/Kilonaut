@@ -383,11 +383,14 @@ fun SettingsScreen(
             Text(tr("Profile"), style = AppType.display, color = P.textPrimary, modifier = Modifier.statusBarsPadding().padding(top = 20.dp))
         }
 
-        if (Account.available(context)) item { ProfileHeader(onOpen = { page = SettingsPage.ACCOUNT }) }
-
-        item { ProfileStats(history, programFor(userProfile.splitProgram).weeklyGoal) }
-
-        item { BadgesCard(achievements, onOpen = { badgesOpen = true }) }
+        // You, like a player card: photo, name, the badges you show, your totals.
+        item {
+            ProfileHero(
+                history, programFor(userProfile.splitProgram).weeklyGoal, achievements,
+                onOpenAccount = { if (Account.available(context)) page = SettingsPage.ACCOUNT },
+                onOpenBadges = { badgesOpen = true }
+            )
+        }
 
         item { ProfileDashboard(history) }
 

@@ -111,7 +111,7 @@ internal fun isValidHandle(handle: String): Boolean = Regex("^[a-z0-9_.]{3,20}$"
 
 object Friends {
     /** [photo]: their profile picture as stored (base64 JPEG), or null. */
-    data class Person(val uid: String, val name: String, val handle: String, val photo: String? = null, val bio: String = "", val badges: List<String> = emptyList())
+    data class Person(val uid: String, val name: String, val handle: String, val photo: String? = null, val bio: String = "", val badges: List<String> = emptyList(), val dev: Boolean = false)
 
     /** Friends (follow each other), requests (follow you, you don't follow back) and sent (you follow, not back yet). */
     data class Circle(
@@ -151,10 +151,18 @@ object Friends {
             myHandle = handle
             myName = profile.getString("name")
             myBio = profile.getString("bio").orEmpty()
+            isDeveloper = profile.getBoolean("dev") == true
         }
         ProfilePhoto.reconcile(context, profile.getString("photo"))
         handle
     }
+
+    /**
+     * The developer's badge: set by hand on the developer's profile in the Firebase console. The
+     * rules let nobody write it from the app, so no one can give it to themselves.
+     */
+    var isDeveloper by mutableStateOf(false)
+        private set
 
     /** The name and bio friends see (from your profile), once loaded. */
     var myName by mutableStateOf<String?>(null)
@@ -193,7 +201,7 @@ object Friends {
     /** You as others see you. */
     fun meAsPerson(): Person? {
         val uid = me() ?: return null
-        return Person(uid, myName ?: Account.user?.name.orEmpty(), myHandle.orEmpty(), bio = myBio)
+        return Person(uid, myName ?: Account.user?.name.orEmpty(), myHandle.orEmpty(), bio = myBio, badges = Rewards.pinned, dev = isDeveloper)
     }
 
     /** Claims [raw] as your username (and lets go of the old one). Null when done, else why not. */
@@ -236,7 +244,7 @@ object Friends {
 
     private fun profile(uid: String): Person {
         val p = db().collection("profiles").document(uid).get(Source.SERVER).waitFor()
-        return Person(uid, p.getString("name").orEmpty(), p.getString("handle").orEmpty(), p.getString("photo"), p.getString("bio").orEmpty(), badgesIn(p.get("badges")))
+        return Person(uid, p.getString("name").orEmpty(), p.getString("handle").orEmpty(), p.getString("photo"), p.getString("bio").orEmpty(), badgesIn(p.get("badges")), p.getBoolean("dev") == true)
     }
 
     /** Reads who follows whom and sorts it into friends, requests and sent. */

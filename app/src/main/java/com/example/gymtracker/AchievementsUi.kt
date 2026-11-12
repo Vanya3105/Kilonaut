@@ -46,15 +46,6 @@ import kotlin.math.roundToInt
  * with every family and its tiers, a sheet per badge (pin it to your page), and the colour picker.
  */
 
-/** Light and dark shade of each tier's metal: bronze, silver, gold, platinum, diamond. */
-private val METALS = listOf(
-    Color(0xFFD99A6C) to Color(0xFF8C4F27),
-    Color(0xFFDDE1E7) to Color(0xFF79818C),
-    Color(0xFFF6CF62) to Color(0xFFB07F0C),
-    Color(0xFFA9E1E6) to Color(0xFF3F8C95),
-    Color(0xFFC9B8FF) to Color(0xFF6447D6)
-)
-
 internal fun tierName(tier: Int): String = when (tier) {
     0 -> tr("Bronze")
     1 -> tr("Silver")
@@ -63,7 +54,7 @@ internal fun tierName(tier: Int): String = when (tier) {
     else -> tr("Diamond")
 }
 
-private val BadgeFamily.icon: ImageVector get() = when (this) {
+internal fun badgeIcon(f: BadgeFamily): ImageVector = when (f) {
     BadgeFamily.STREAK -> Icons.Rounded.EventRepeat
     BadgeFamily.WORKOUTS -> Icons.Rounded.FitnessCenter
     BadgeFamily.BESTS -> Icons.Rounded.EmojiEvents
@@ -87,11 +78,12 @@ internal fun BadgeFamily.title(): String = when (this) {
 
 /** The weight a plate count stands for, in the unit shown. */
 private fun plateWeight(plates: Int): String =
-    if (Units.current == WeightUnit.LB) "${listOf(135, 225, 315, 405)[plates - 1]} lb" else "${listOf(60, 100, 140, 180)[plates - 1]} kg"
+    if (Units.current == WeightUnit.LB) "${listOf(135, 225, 315, 405)[plates - 1]} ${Units.current.label}" else "${listOf(60, 100, 140, 180)[plates - 1]} ${Units.current.label}"
 
 /** Tonnes as the unit reads: "500 t", or "1,102k lb" (a tonne is 2,204.6 lb). */
 private fun tonnes(n: Int): String =
-    if (Units.current == WeightUnit.LB) String.format(java.util.Locale.US, "%,dk lb", (n * 2204.62 / 1000).roundToInt()) else String.format(java.util.Locale.US, "%,d t", n)
+    // Kept left to right, so Hebrew reads "100 t", not "t 100".
+    "\u2066" + (if (Units.current == WeightUnit.LB) String.format(java.util.Locale.US, "%,dk %s", (n * 2204.62 / 1000).roundToInt(), Units.current.label) else String.format(java.util.Locale.US, "%,d t", n)) + "\u2069"
 
 /** "12 weeks in a row", "2 plates a side". */
 internal fun Badge.label(): String {
@@ -123,70 +115,7 @@ internal fun Badge.how(): String {
     }
 }
 
-/** A medal: the tier's metal around the family's sign; grey and quiet while locked. */
-@Composable
-fun BadgeMedal(badge: Badge, earned: Boolean, size: Dp = 48.dp, modifier: Modifier = Modifier) {
-    val P = LocalPalette.current
-    val (light, dark) = METALS[badge.tier.coerceIn(0, METALS.lastIndex)]
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val r = this.size.minDimension / 2f
-            if (earned) {
-                drawCircle(Brush.linearGradient(listOf(light, dark), start = Offset(0f, 0f), end = Offset(this.size.width, this.size.height)), r)
-                drawCircle(if (P.isDark) Color(0xFF1C1C20) else Color.White, r * 0.76f)
-                drawCircle(Brush.linearGradient(listOf(light.copy(alpha = 0.55f), dark.copy(alpha = 0.25f)), start = Offset(0f, 0f), end = Offset(this.size.width, this.size.height)), r * 0.76f)
-            } else {
-                drawCircle(P.borderStrong, r)
-                drawCircle(P.bgControl, r * 0.82f)
-            }
-        }
-        Icon(
-            badge.family.icon, null,
-            tint = if (earned) (if (P.isDark) light else dark) else P.textTertiary,
-            modifier = Modifier.size(size * 0.42f)
-        )
-    }
-}
-
 private fun BadgeProgress.isEarned(tier: Int) = earnedAt.getOrNull(tier) != null
-
-/** Profile's way in: how many you have, and your pinned (or newest) badges. */
-@Composable
-fun BadgesCard(progress: List<BadgeProgress>, onOpen: () -> Unit) {
-    val P = LocalPalette.current
-    val earned = remember(progress) { earnedBadges(progress) }
-    val total = BadgeFamily.entries.sumOf { it.tiers.size }
-    val shown = remember(earned, Rewards.pinned) {
-        val pinned = Rewards.pinned.mapNotNull { id -> earned.firstOrNull { it.first.id == id }?.first }
-        (pinned + earned.map { it.first }.filter { it !in pinned }).take(5)
-    }
-    AppCard(Modifier.fillMaxWidth(), onClick = onOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(tr("Badges"), style = AppType.headline, color = P.textPrimary)
-                Text(tr("{0} of {1} earned", earned.size, total), style = AppType.caption, color = P.textSecondary)
-            }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
-        }
-        Spacer(Modifier.height(12.dp))
-        if (shown.isEmpty()) {
-            // Nothing yet: the closest one, so there's something to go for.
-            val next = progress.filter { it.nextTarget != null }.maxByOrNull { it.value.toFloat() / it.nextTarget!! }
-            if (next != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                val b = Badge(next.family, next.tiersEarned)
-                BadgeMedal(b, earned = false, size = 44.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(tr("Next: {0}", b.label()), style = AppType.bodyStrong, color = P.textPrimary)
-                    Spacer(Modifier.height(6.dp))
-                    AnimatedProgressBar(next.value.toFloat() / b.target, height = 5.dp)
-                }
-            }
-        } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            shown.forEach { BadgeMedal(it, earned = true, size = 48.dp) }
-        }
-    }
-}
 
 /** Every family, its tiers and how far you are; the colours they unlock at the top. */
 @Composable
@@ -207,6 +136,7 @@ internal fun BadgesPageContent(progress: List<BadgeProgress>, modifier: Modifier
                 tr("Earned from the workouts you log. Some unlock a colour for the app; pin up to three to show on your page."),
                 style = AppType.body, color = P.textSecondary
             )
+            if (Friends.isDeveloper) DeveloperCard()
             AppCard(Modifier.fillMaxWidth()) {
                 Text(tr("App colour"), style = AppType.headline, color = P.textPrimary)
                 Spacer(Modifier.height(12.dp))
@@ -262,6 +192,23 @@ private fun FamilyCard(p: BadgeProgress, onOpen: (Badge) -> Unit) {
     }
 }
 
+/** The one-of-one: only on the developer's Badges page. */
+@Composable
+private fun DeveloperCard() {
+    AppCard(Modifier.fillMaxWidth(), color = Color(0xFF0E0D13)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            DeveloperMedal(72.dp, shine = true)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                DeveloperTag()
+                Spacer(Modifier.height(6.dp))
+                Text(tr("Made Kilonaut. One of one."), style = AppType.bodyStrong, color = Color.White)
+                Text(tr("Always first on your page. Nobody else can earn it."), style = AppType.caption, color = Color.White.copy(alpha = 0.65f))
+            }
+        }
+    }
+}
+
 /** The number under a small medal. */
 private fun compact(n: Int, f: BadgeFamily): String = when (f) {
     BadgeFamily.TONNES -> tonnes(n)
@@ -285,7 +232,7 @@ private fun BadgeSheet(b: Badge, p: BadgeProgress, onDismiss: () -> Unit) {
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            BadgeMedal(b, earnedAt != null, size = 96.dp)
+            BadgeMedal(b, earnedAt != null, size = 104.dp, shine = true)
             Spacer(Modifier.height(14.dp))
             Text(b.label(), style = AppType.title, color = P.textPrimary, textAlign = TextAlign.Center)
             Text("${p.family.title()} · ${tierName(b.tier)}", style = AppType.caption, color = P.textSecondary)
@@ -371,11 +318,12 @@ fun AccentPicker(progress: List<BadgeProgress>) {
 
 /** Your pinned badges, for your page (and friends' pages once they share theirs). */
 @Composable
-fun PinnedBadges(ids: List<String>, modifier: Modifier = Modifier) {
+fun PinnedBadges(ids: List<String>, modifier: Modifier = Modifier, developer: Boolean = false) {
     val badges = ids.mapNotNull { badgeOf(it) }.take(Rewards.MAX_PINNED)
-    if (badges.isEmpty()) return
+    if (badges.isEmpty() && !developer) return
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        badges.forEach { BadgeMedal(it, earned = true, size = 36.dp) }
+        if (developer) DeveloperMedal(44.dp)
+        badges.forEach { BadgeMedal(it, earned = true, size = 44.dp) }
     }
 }
 

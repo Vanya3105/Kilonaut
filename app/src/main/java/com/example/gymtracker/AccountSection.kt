@@ -413,7 +413,7 @@ private fun EmailSignInSheet(onDismiss: () -> Unit) {
     }
 }
 
-private fun syncedText(at: Long): String {
+internal fun syncedText(at: Long): String {
     val minutes = ((System.currentTimeMillis() - at) / 60_000L).toInt()
     return when {
         minutes < 1 -> tr("Synced just now")

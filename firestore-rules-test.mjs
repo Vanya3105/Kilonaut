@@ -24,6 +24,7 @@ await t('profile extra field', setDoc(doc(A, 'profiles/alice'), { name: 'Alice',
 await t('bob reads alice profile', getDoc(doc(B, 'profiles/alice')), true);
 await t('alice shows 3 badges', setDoc(doc(A, 'profiles/alice'), { badges: ['WORKOUTS:0', 'STREAK:1', 'PLATES:0'] }, { merge: true }), true);
 await t('alice shows 4 badges', setDoc(doc(A, 'profiles/alice'), { badges: ['WORKOUTS:0', 'STREAK:1', 'PLATES:0', 'BESTS:0'] }, { merge: true }), false);
+await t('alice makes herself developer', setDoc(doc(A, 'profiles/alice'), { dev: true }, { merge: true }), false);
 // Stats
 await t('alice writes stats', setDoc(doc(A, 'users/alice/public/stats'), { data: '{}' }), true);
 await t('alice writes other public doc', setDoc(doc(A, 'users/alice/public/other'), { data: '{}' }), false);
