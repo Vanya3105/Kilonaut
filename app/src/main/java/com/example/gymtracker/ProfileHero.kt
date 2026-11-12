@@ -55,6 +55,9 @@ fun ProfileHero(
     val P = LocalPalette.current
     val user = Account.user
     val sync = CloudSync.status
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // Your profile (username, the developer badge) once signed in, whichever tab you opened first.
+    LaunchedEffect(user?.uid) { if (user != null) runCatching { Friends.loadMe(context) } }
     val earned = remember(progress) { earnedBadges(progress) }
     val best = earned.maxByOrNull { it.first.tier }?.first
     val c = remember(history) { computeConsistency(history, weeks = 1) }
