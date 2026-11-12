@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.animation.slideInHorizontally
@@ -189,6 +190,8 @@ fun SettingsScreen(
     var showWhatsNew by remember { mutableStateOf(false) }
     var badgesOpen by remember { mutableStateOf(false) }
     var editProfileOpen by remember { mutableStateOf(false) }
+    // Settings behind the gear at the top of Profile, as in most apps; each page opens over it.
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val achievements = rememberAchievements(history, programFor(userProfile.splitProgram).weeklyGoal)
     if (page != null) shownPage = page
 
@@ -382,7 +385,10 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text(tr("Profile"), style = AppType.display, color = P.textPrimary, modifier = Modifier.statusBarsPadding().padding(top = 20.dp))
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Profile"), style = AppType.display, color = P.textPrimary, modifier = Modifier.weight(1f))
+                CircleIconButton(Icons.Rounded.Settings, tr("Settings"), { settingsOpen = true })
+            }
         }
 
         // You, like a player card: photo, name, the badges you show, your totals.
@@ -459,9 +465,20 @@ fun SettingsScreen(
             }
         }
 
-        item {
+        // The app and its version, at the very bottom of Profile.
+        item { AppFooter(Modifier.fillMaxWidth().padding(top = 10.dp)) }
+    }
+
+    AnimatedVisibility(
+        visible = settingsOpen,
+        enter = slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(tween(150)),
+        exit = slideOutHorizontally(tween(220)) { it / 4 } + fadeOut(tween(200))
+    ) {
+        SettingsPageScreen(tr("Settings"), sections = false, onBack = { settingsOpen = false }) {
             SettingsGroup(tr("Settings"), padding = PaddingValues(vertical = 4.dp)) {
-                val pages = SettingsPage.entries.filter { it != SettingsPage.ACCOUNT && it != SettingsPage.SPLIT && it != SettingsPage.FRIENDS }
+                val pages = SettingsPage.entries.filter {
+                    it != SettingsPage.SPLIT && it != SettingsPage.FRIENDS && (it != SettingsPage.ACCOUNT || Account.available(context))
+                }
                 pages.forEachIndexed { i, entry ->
                     if (i > 0) Box(Modifier.padding(start = 52.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
                     SettingsRow(entry.icon, entry.title, subtitle = entry.contents) {
@@ -470,9 +487,6 @@ fun SettingsScreen(
                 }
             }
         }
-
-        // The app and its version, at the very bottom of Profile.
-        item { AppFooter(Modifier.fillMaxWidth().padding(top = 10.dp)) }
     }
 
     AnimatedVisibility(
