@@ -50,6 +50,7 @@ fun ProfileHero(
     progress: List<BadgeProgress>,
     onOpenAccount: () -> Unit,
     onOpenBadges: () -> Unit,
+    onEditProfile: (() -> Unit)? = null,
     developer: Boolean = Friends.isDeveloper
 ) {
     val P = LocalPalette.current
@@ -87,12 +88,21 @@ fun ProfileHero(
                 AvatarRing(developer, best?.tier, Modifier.matchParentSize().padding(3.dp))
                 EditablePhoto { Avatar(user, 76.dp) }
             }
+            // Name, username and bio: beside the photo, where profiles keep it.
+            if (onEditProfile != null) {
+                Text(
+                    tr("Edit profile"), style = AppType.label, color = P.textPrimary,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 4.dp)
+                        .clip(RoundedCornerShape(50)).background(P.bgControl).pressable(onClick = onEditProfile)
+                        .padding(horizontal = 16.dp, vertical = 9.dp)
+                )
+            }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp)) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable(pressedScale = 0.98f, onClick = onOpenAccount).padding(vertical = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        user?.let { it.name ?: it.email ?: tr("Signed in") } ?: tr("You"),
+                        user?.let { Friends.myName?.takeIf { n -> n.isNotBlank() } ?: it.name ?: it.email ?: tr("Signed in") } ?: tr("You"),
                         style = AppType.title, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
                     )
                     if (developer) { Spacer(Modifier.width(8.dp)); DeveloperTag() }

@@ -83,7 +83,7 @@ class BadgesScreensTest {
         compose.setContent {
             GymTheme(palette) {
                 Column(Modifier.fillMaxSize().background(palette.bgPrimary).padding(20.dp)) {
-                    ProfileHero(history(), 4, progress, onOpenAccount = {}, onOpenBadges = {}, developer = developer)
+                    ProfileHero(history(), 4, progress, onOpenAccount = {}, onOpenBadges = {}, onEditProfile = {}, developer = developer)
                 }
             }
         }

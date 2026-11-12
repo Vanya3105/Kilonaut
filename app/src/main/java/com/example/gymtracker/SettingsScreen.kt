@@ -188,6 +188,7 @@ fun SettingsScreen(
     var shownPage by remember { mutableStateOf(page) }
     var showWhatsNew by remember { mutableStateOf(false) }
     var badgesOpen by remember { mutableStateOf(false) }
+    var editProfileOpen by remember { mutableStateOf(false) }
     val achievements = rememberAchievements(history, programFor(userProfile.splitProgram).weeklyGoal)
     if (page != null) shownPage = page
 
@@ -373,6 +374,7 @@ fun SettingsScreen(
     }
 
     if (badgesOpen) BadgesPage(achievements, onClose = { badgesOpen = false })
+    if (editProfileOpen) EditProfilePage(onClose = { editProfileOpen = false })
 
     Box(Modifier.fillMaxSize()) {
     LazyColumn(
@@ -388,7 +390,8 @@ fun SettingsScreen(
             ProfileHero(
                 history, programFor(userProfile.splitProgram).weeklyGoal, achievements,
                 onOpenAccount = { if (Account.available(context)) page = SettingsPage.ACCOUNT },
-                onOpenBadges = { badgesOpen = true }
+                onOpenBadges = { badgesOpen = true },
+                onEditProfile = if (Account.user != null && !Feed.demo) ({ editProfileOpen = true }) else null
             )
         }
 
@@ -467,6 +470,9 @@ fun SettingsScreen(
                 }
             }
         }
+
+        // The app and its version, at the very bottom of Profile.
+        item { AppFooter(Modifier.fillMaxWidth().padding(top = 10.dp)) }
     }
 
     AnimatedVisibility(
@@ -817,12 +823,21 @@ private fun AboutGroup() {
             }
             LinkRow(Icons.Rounded.Description, tr("Open-source licenses")) { showLicenses = true }
         }
-        Spacer(Modifier.height(16.dp))
-        Text("Kilonaut", style = AppType.label, color = P.textSecondary)
-        if (version.isNotEmpty()) Text(tr("Version {0}", AppUpdate.shownVersion(version)), style = AppType.caption, color = P.textTertiary)
     }
 
     if (showLicenses) LicensesSheet(onDismiss = { showLicenses = false })
+}
+
+@Composable
+private fun AppFooter(modifier: Modifier = Modifier) {
+    val P = LocalPalette.current
+    val context = LocalContext.current
+    val version = remember { appVersion(context) }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Kilonaut", style = AppType.label, color = P.textSecondary)
+        // The version kept left to right, so Hebrew doesn't read "beta 4 1.0.0".
+        if (version.isNotEmpty()) Text(tr("Version {0}", "⁦" + AppUpdate.shownVersion(version) + "⁩"), style = AppType.caption, color = P.textTertiary)
+    }
 }
 
 private class OpenSourcePart(val name: String, val author: String, val license: String)
