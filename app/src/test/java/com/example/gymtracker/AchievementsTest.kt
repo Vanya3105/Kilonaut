@@ -98,5 +98,7 @@ class AchievementsTest {
         assertTrue(AccentColor.entries.drop(1).none { it.isUnlocked(none) })
         val ten = computeAchievements((0 until 10).map { workout(at(it * 2), squat("50")) }, 3)
         assertTrue(AccentColor.BLUE.isUnlocked(ten))
+        // The developer has every colour, badges or not.
+        assertTrue(AccentColor.entries.all { it.isUnlocked(none, developer = true) })
     }
 }

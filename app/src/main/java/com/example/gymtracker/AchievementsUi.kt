@@ -285,9 +285,10 @@ fun AccentPicker(progress: List<BadgeProgress>) {
     val P = LocalPalette.current
     val context = LocalContext.current
     var tapped by remember { mutableStateOf(Rewards.accent) }
+    val developer = Friends.isDeveloper
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         AccentColor.entries.forEach { a ->
-            val unlocked = a.isUnlocked(progress)
+            val unlocked = a.isUnlocked(progress, developer)
             val chosen = a == Rewards.accent
             val ring by animateColorAsState(if (chosen) P.textPrimary else Color.Transparent, label = "accent_ring")
             Box(
@@ -309,10 +310,10 @@ fun AccentPicker(progress: List<BadgeProgress>) {
     val t = tapped
     Text(
         when {
-            t.isUnlocked(progress) -> t.label()
+            t.isUnlocked(progress, developer) -> t.label()
             else -> tr("{0}: earn “{1}” to unlock", t.label(), t.unlock!!.label())
         },
-        style = AppType.caption, color = if (t.isUnlocked(progress)) P.textSecondary else P.textTertiary
+        style = AppType.caption, color = if (t.isUnlocked(progress, developer)) P.textSecondary else P.textTertiary
     )
 }
 

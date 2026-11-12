@@ -27,8 +27,9 @@ enum class AccentColor(
     PINK(Badge(BadgeFamily.WORKOUTS, 2), Color(0xFFDB2777), Color(0xFFFF6FAE), Color(0xFFFCE7F1), Color(0xFF2E1622), Color(0xFF1C0410)),
     GOLD(Badge(BadgeFamily.STREAK, 2), Color(0xFFA16207), Color(0xFFF2B43C), Color(0xFFFBF1DC), Color(0xFF2D2412), Color(0xFF1A1204));
 
-    fun isUnlocked(progress: List<BadgeProgress>): Boolean =
-        unlock == null || progress.firstOrNull { it.family == unlock.family }?.earnedAt?.getOrNull(unlock.tier) != null
+    /** Earned with its badge; the developer has every colour. */
+    fun isUnlocked(progress: List<BadgeProgress>, developer: Boolean = false): Boolean =
+        developer || unlock == null || progress.firstOrNull { it.family == unlock.family }?.earnedAt?.getOrNull(unlock.tier) != null
 }
 
 fun GymPalette.withAccent(a: AccentColor): GymPalette =
