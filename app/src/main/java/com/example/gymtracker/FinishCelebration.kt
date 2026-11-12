@@ -60,6 +60,13 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
     val week = remember {
         computeWeekSummary(LocalStorage.loadHistory(context), 0, LocalStorage.loadUserProfile(context).splitProgram)
     }
+    // Badges this workout earned (read after the save, so it counts).
+    val newBadges = remember {
+        val all = LocalStorage.loadHistory(context)
+        val latest = all.firstOrNull { it.id == data.whenMillis } ?: all.maxByOrNull { it.id }
+        if (latest == null) emptyList()
+        else badgesEarnedBy(latest, all, programFor(LocalStorage.loadUserProfile(context).splitProgram).weeklyGoal, Units.current)
+    }
     val badge = remember { Animatable(0f) }
     var sharingToFeed by remember { mutableStateOf(false) }
     val content = remember { Animatable(0f) }
@@ -164,6 +171,10 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
                         if (bests.size > 4) Text(tr("and {0} more", bests.size - 4), style = AppType.caption, color = P.textTertiary, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
+                if (newBadges.isNotEmpty()) {
+                    Spacer(Modifier.height(18.dp))
+                    NewBadges(newBadges, badge.value)
+                }
                 Spacer(Modifier.height(18.dp))
                 WeekProgress(data.daysThisWeek, week.workouts.size, week.weeklyGoal, week.recommendedSplit)
                 Spacer(Modifier.height(28.dp))
@@ -185,7 +196,43 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
             ShareWorkoutComposer(all.firstOrNull { it.id == data.whenMillis }, all, onClose = { sharingToFeed = false })
         }
         // Confetti is for milestones only: after every workout it made the app feel like a game.
-        if (isMilestone(data.workoutNumber)) ConfettiBurst(Modifier.fillMaxSize(), pieces = 90, cannons = true)
+        if (isMilestone(data.workoutNumber) || newBadges.isNotEmpty()) ConfettiBurst(Modifier.fillMaxSize(), pieces = 90, cannons = true)
+    }
+}
+
+/** What this workout earned: each badge, and the colour it unlocks with a button to wear it now. */
+@Composable
+internal fun NewBadges(badges: List<Badge>, pop: Float) {
+    val P = LocalPalette.current
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(P.bgCard).padding(16.dp)) {
+        Text(if (badges.size == 1) tr("New badge") else tr("{0} new badges", badges.size), style = AppType.overline, color = P.textSecondary)
+        badges.forEach { b ->
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BadgeMedal(b, earned = true, size = 52.dp, modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop })
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(b.label(), style = AppType.bodyStrong, color = P.textPrimary)
+                    Text("${b.family.title()} · ${tierName(b.tier)}", style = AppType.caption, color = P.textSecondary)
+                }
+            }
+            AccentColor.entries.firstOrNull { it.unlock == b }?.let { a ->
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl).padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(if (P.isDark) a.dark else a.light))
+                    Spacer(Modifier.width(10.dp))
+                    Text(tr("Unlocks the {0} colour", a.label().lowercase()), style = AppType.label, color = P.textPrimary, modifier = Modifier.weight(1f))
+                    if (Rewards.accent != a) Text(
+                        tr("Use it"), style = AppType.label, color = P.accentPrimary,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { Rewards.setAccent(context, a) }.padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) else Icon(Icons.Rounded.Check, null, tint = P.successText, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
     }
 }
 

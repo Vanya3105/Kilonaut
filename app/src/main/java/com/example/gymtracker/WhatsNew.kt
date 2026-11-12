@@ -68,6 +68,7 @@ object WhatsNew {
 
     internal fun notesFor(version: String): List<Item> = when (version) {
         "1.0.0-beta.4" -> listOf(
+            Item(Icons.Rounded.EmojiEvents, tr("Badges and colours"), tr("Earn badges for weeks in a row, workouts, new bests, plates and more. Some unlock a new colour for the app; pin up to three to your page.")),
             Item(Icons.Rounded.Timer, tr("A workout screen that keeps count"), tr("Time, volume and sets count up under the title as you train. Set rows are tighter, and a done set turns green.")),
             Item(Icons.Rounded.Group, tr("Friends up front"), tr("Feed is now the second tab, with your friends one tap away at the top. Today shows who trained lately: tap a face for their page.")),
             Item(Icons.Rounded.Checklist, tr("Know the day before you start"), tr("Up next lists every exercise with its sets and today's top weight. The other days name their exercises.")),

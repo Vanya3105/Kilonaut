@@ -273,6 +273,8 @@ private fun Header(person: Friends.Person, relation: Relation, photo: androidx.c
             if (person.name.isNotBlank() && person.handle.isNotBlank()) Text("@${person.handle}", style = AppType.body, color = P.textSecondary)
             val bio = if (relation == Relation.ME) Friends.myBio else person.bio
             if (bio.isNotBlank()) Text(bio, style = AppType.body, color = P.textPrimary, modifier = Modifier.padding(top = 8.dp))
+            // The badges they chose to show (yours: the ones you pinned on Profile → Badges).
+            PinnedBadges(if (relation == Relation.ME) Rewards.pinned else person.badges, Modifier.padding(top = 10.dp))
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // When they last trained (the streak has its own tile below).

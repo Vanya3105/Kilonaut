@@ -150,7 +150,9 @@ fun GymTrackerRoot(activity: Activity) {
     }
 
     var settings by remember { mutableStateOf(LocalStorage.loadSettings(context)) }
-    val palette = paletteFor(settings.themeChoice, isSystemInDarkTheme())
+    remember { Rewards.load(context) }
+    // The accent colour a badge unlocked, over the light or dark palette.
+    val palette = paletteFor(settings.themeChoice, isSystemInDarkTheme()).withAccent(Rewards.accent)
 
     LaunchedEffect(settings.targetFps) { applyDisplayRefreshRate(activity, settings.targetFps) }
     SideEffect {

@@ -111,7 +111,7 @@ internal fun isValidHandle(handle: String): Boolean = Regex("^[a-z0-9_.]{3,20}$"
 
 object Friends {
     /** [photo]: their profile picture as stored (base64 JPEG), or null. */
-    data class Person(val uid: String, val name: String, val handle: String, val photo: String? = null, val bio: String = "")
+    data class Person(val uid: String, val name: String, val handle: String, val photo: String? = null, val bio: String = "", val badges: List<String> = emptyList())
 
     /** Friends (follow each other), requests (follow you, you don't follow back) and sent (you follow, not back yet). */
     data class Circle(
@@ -176,6 +176,20 @@ object Friends {
         }
     }
 
+    /** The badges a profile shows: known ids only, three at most. */
+    internal fun badgesIn(raw: Any?): List<String> = (raw as? List<*>).orEmpty().filterIsInstance<String>().filter { badgeOf(it) != null }.take(3)
+
+    /**
+     * Shows your pinned badges to friends. A write of its own, so a profile without the field
+     * allowed yet (older rules) still saves its name and bio; failures are quiet.
+     */
+    suspend fun saveBadges(ids: List<String>) = withContext(Dispatchers.IO) {
+        val uid = me() ?: return@withContext
+        runCatching {
+            db().collection("profiles").document(uid).set(mapOf("badges" to ids.take(3)), com.google.firebase.firestore.SetOptions.merge()).waitFor()
+        }
+    }
+
     /** You as others see you. */
     fun meAsPerson(): Person? {
         val uid = me() ?: return null
@@ -222,7 +236,7 @@ object Friends {
 
     private fun profile(uid: String): Person {
         val p = db().collection("profiles").document(uid).get(Source.SERVER).waitFor()
-        return Person(uid, p.getString("name").orEmpty(), p.getString("handle").orEmpty(), p.getString("photo"), p.getString("bio").orEmpty())
+        return Person(uid, p.getString("name").orEmpty(), p.getString("handle").orEmpty(), p.getString("photo"), p.getString("bio").orEmpty(), badgesIn(p.get("badges")))
     }
 
     /** Reads who follows whom and sorts it into friends, requests and sent. */

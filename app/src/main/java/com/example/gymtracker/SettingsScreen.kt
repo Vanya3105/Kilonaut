@@ -187,6 +187,8 @@ fun SettingsScreen(
     var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     var shownPage by remember { mutableStateOf(page) }
     var showWhatsNew by remember { mutableStateOf(false) }
+    var badgesOpen by remember { mutableStateOf(false) }
+    val achievements = rememberAchievements(history, programFor(userProfile.splitProgram).weeklyGoal)
     if (page != null) shownPage = page
 
     @Composable
@@ -313,6 +315,11 @@ fun SettingsScreen(
                             onSelect = { onUpdateSettings(settings.copy(themeChoice = it)) }
                         )
                         Spacer(Modifier.height(16.dp))
+                        Text(tr("App colour"), style = AppType.label, color = P.textSecondary)
+                        Spacer(Modifier.height(8.dp))
+                        // More colours come with badges (Profile → Badges).
+                        AccentPicker(achievements)
+                        Spacer(Modifier.height(16.dp))
                         Text(stringResource(R.string.settings_language), style = AppType.label, color = P.textSecondary)
                         Spacer(Modifier.height(8.dp))
                         SegmentedControl(
@@ -365,6 +372,8 @@ fun SettingsScreen(
         }
     }
 
+    if (badgesOpen) BadgesPage(achievements, onClose = { badgesOpen = false })
+
     Box(Modifier.fillMaxSize()) {
     LazyColumn(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
@@ -377,6 +386,8 @@ fun SettingsScreen(
         if (Account.available(context)) item { ProfileHeader(onOpen = { page = SettingsPage.ACCOUNT }) }
 
         item { ProfileStats(history, programFor(userProfile.splitProgram).weeklyGoal) }
+
+        item { BadgesCard(achievements, onOpen = { badgesOpen = true }) }
 
         item { ProfileDashboard(history) }
 
