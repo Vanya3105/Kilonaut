@@ -151,7 +151,7 @@ object Friends {
             myHandle = handle
             myName = profile.getString("name")
             myBio = profile.getString("bio").orEmpty()
-            isDeveloper = profile.getBoolean("dev") == true
+            isDeveloper = devIn(profile.get("dev"))
         }
         ProfilePhoto.reconcile(context, profile.getString("photo"))
         handle
@@ -183,6 +183,9 @@ object Friends {
             tr("Couldn't save it. Check your connection.")
         }
     }
+
+    /** The developer flag: a true boolean, or the text "true" if it was typed in as a string in the console. */
+    internal fun devIn(raw: Any?): Boolean = raw == true || (raw as? String)?.trim()?.equals("true", ignoreCase = true) == true
 
     /** The badges a profile shows: known ids only, three at most. */
     internal fun badgesIn(raw: Any?): List<String> = (raw as? List<*>).orEmpty().filterIsInstance<String>().filter { badgeOf(it) != null }.take(3)
@@ -244,7 +247,7 @@ object Friends {
 
     private fun profile(uid: String): Person {
         val p = db().collection("profiles").document(uid).get(Source.SERVER).waitFor()
-        return Person(uid, p.getString("name").orEmpty(), p.getString("handle").orEmpty(), p.getString("photo"), p.getString("bio").orEmpty(), badgesIn(p.get("badges")), p.getBoolean("dev") == true)
+        return Person(uid, p.getString("name").orEmpty(), p.getString("handle").orEmpty(), p.getString("photo"), p.getString("bio").orEmpty(), badgesIn(p.get("badges")), devIn(p.get("dev")))
     }
 
     /** Reads who follows whom and sorts it into friends, requests and sent. */
