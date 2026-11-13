@@ -606,6 +606,20 @@ fun GymTrackerApp(
         }
     }
 
+    fun updateProfile(updated: UserProfile) {
+        val weightChanged = updated.currentWeightKg != userProfile.currentWeightKg
+        userProfile = updated
+        LocalStorage.saveUserProfile(context, updated)
+        // One body weight everywhere: a new weight here is a weigh-in too.
+        if (weightChanged) weightHistory = LocalStorage.addWeightLog(context, updated.currentWeightKg)
+    }
+
+    // Settings closes when you move to another tab (it opens over the one you're on).
+    val tabSeen = remember { mutableStateOf(selectedTab) }
+    LaunchedEffect(selectedTab) {
+        if (tabSeen.value != selectedTab) { tabSeen.value = selectedTab; SettingsNav.close() }
+    }
+
     // Long-press shortcuts on the app icon follow the program and the running workout.
     val upNext = remember(history, userProfile.splitProgram) { computeWeekSummary(history, 0, userProfile.splitProgram).recommendedSplit }
     LaunchedEffect(upNext, activeSplit?.title) {
@@ -644,7 +658,8 @@ fun GymTrackerApp(
 
     Box(Modifier.fillMaxSize().onSizeChanged { rootHeight = it.height }) {
         Column(Modifier.fillMaxSize()) {
-            TabHost(selected = selectedTab, modifier = Modifier.weight(1f).onSizeChanged { tabsHeight = it.height }) { tab ->
+            Box(Modifier.weight(1f).onSizeChanged { tabsHeight = it.height }) {
+            TabHost(selected = selectedTab, modifier = Modifier.fillMaxSize()) { tab ->
                 when (tab) {
                     AppTab.TODAY -> HomeScreen(
                         splits = splits,
@@ -684,32 +699,34 @@ fun GymTrackerApp(
                         onMergeExercises = { from, into -> mergeExercises(from, into) }
                     )
                     AppTab.FEED -> FeedScreen(history = history, active = selectedTab == AppTab.FEED, onTryWorkout = { repeatWorkout(it) })
-                    AppTab.PROFILE -> SettingsScreen(
-                        settings = settings,
+                    AppTab.PROFILE -> ProfileScreen(
                         userProfile = userProfile,
-                        onUpdateSettings = onUpdateSettings,
-                        onUpdateProfile = { updated ->
-                            val weightChanged = updated.currentWeightKg != userProfile.currentWeightKg
-                            userProfile = updated
-                            LocalStorage.saveUserProfile(context, updated)
-                            // One body weight everywhere: a new weight here is a weigh-in too.
-                            if (weightChanged) weightHistory = LocalStorage.addWeightLog(context, updated.currentWeightKg)
-                        },
-                        onReplayTips = { selectedTab = AppTab.TODAY },
-                        onDataRestored = {
-                            history = LocalStorage.loadHistory(context)
-                            userProfile = LocalStorage.loadUserProfile(context)
-                            weightHistory = LocalStorage.loadWeightHistory(context)
-                            onUpdateSettings(LocalStorage.loadSettings(context))
-                            // The workout on screen is the one from before the restore: take the backup's, or none.
-                            reloadFromDisk.value()
-                        },
+                        onUpdateProfile = { updateProfile(it) },
                         onEditProgram = { editingProgramId = it },
-                        onBuildSplit = { buildingSplit = it },
                         onEditTraining = { onboardingStart = 1; showOnboarding = true },
                         history = history
                     )
                 }
+            }
+            // Settings, from the gear on any tab: over the tab, under the tab bar.
+            SettingsOverlay(
+                settings = settings,
+                userProfile = userProfile,
+                onUpdateSettings = onUpdateSettings,
+                onUpdateProfile = { updateProfile(it) },
+                onReplayTips = { SettingsNav.close(); selectedTab = AppTab.TODAY },
+                onDataRestored = {
+                    history = LocalStorage.loadHistory(context)
+                    userProfile = LocalStorage.loadUserProfile(context)
+                    weightHistory = LocalStorage.loadWeightHistory(context)
+                    onUpdateSettings(LocalStorage.loadSettings(context))
+                    // The workout on screen is the one from before the restore: take the backup's, or none.
+                    reloadFromDisk.value()
+                },
+                onEditProgram = { editingProgramId = it },
+                onBuildSplit = { buildingSplit = it },
+                history = history
+            )
             }
 
             AnimatedVisibility(
@@ -729,7 +746,7 @@ fun GymTrackerApp(
         }
         // The tabs draw edge to edge; this keeps scrolled content from running under the clock.
         // Not over the feed's posts: they run full screen under the clock, like a photo app.
-        if (!(selectedTab == AppTab.FEED && Feed.fullBleed)) StatusBarScrim()
+        if (!(selectedTab == AppTab.FEED && Feed.fullBleed) || SettingsNav.isOpen) StatusBarScrim()
 
         // Looked up by id, so a saved edit shows at once and a deleted workout closes its page.
         val viewedWorkout = viewingWorkoutId?.let { id -> history.find { it.id == id } }

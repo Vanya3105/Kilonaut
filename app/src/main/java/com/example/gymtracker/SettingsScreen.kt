@@ -109,8 +109,29 @@ import org.json.JSONObject
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 
+/**
+ * Where Settings is open, from any tab: the gear opens the list, some rows elsewhere (Profile's
+ * account and split) open one page straight away. Kept outside the screens so every tab's gear
+ * opens the same Settings, and it stays open across the restart a language change makes.
+ */
+object SettingsNav {
+    var listOpen by mutableStateOf(false)
+    var page by mutableStateOf<SettingsPage?>(null)
+    val isOpen: Boolean get() = listOpen || page != null
+    fun openList() { listOpen = true }
+    fun open(p: SettingsPage) { page = p }
+    fun close() { listOpen = false; page = null }
+}
+
+/** The gear at the top of each tab. */
 @Composable
-fun SettingsScreen(
+fun SettingsGear(modifier: Modifier = Modifier) {
+    CircleIconButton(Icons.Rounded.Settings, tr("Settings"), { SettingsNav.openList() }, modifier)
+}
+
+/** Settings and its pages, over whichever tab opened them. */
+@Composable
+fun SettingsOverlay(
     settings: AppSettings,
     userProfile: UserProfile,
     onUpdateSettings: (AppSettings) -> Unit,
@@ -119,7 +140,6 @@ fun SettingsScreen(
     onDataRestored: () -> Unit,
     onEditProgram: (String) -> Unit,
     onBuildSplit: (String) -> Unit,
-    onEditTraining: () -> Unit,
     history: List<CompletedWorkout> = emptyList()
 ) {
     val P = LocalPalette.current
@@ -184,14 +204,10 @@ fun SettingsScreen(
         }
     }
 
-    // The settings, one page at a time over the profile.
-    var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    // The settings, one page at a time over the list.
+    val page = SettingsNav.page
     var shownPage by remember { mutableStateOf(page) }
     var showWhatsNew by remember { mutableStateOf(false) }
-    var badgesOpen by remember { mutableStateOf(false) }
-    var editProfileOpen by remember { mutableStateOf(false) }
-    // Settings behind the gear at the top of Profile, as in most apps; each page opens over it.
-    var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val achievements = rememberAchievements(history, programFor(userProfile.splitProgram).weeklyGoal)
     if (page != null) shownPage = page
 
@@ -376,105 +392,13 @@ fun SettingsScreen(
         }
     }
 
-    if (badgesOpen) BadgesPage(achievements, onClose = { badgesOpen = false })
-    if (editProfileOpen) EditProfilePage(onClose = { editProfileOpen = false })
-
     Box(Modifier.fillMaxSize()) {
-    LazyColumn(
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Profile"), style = AppType.display, color = P.textPrimary, modifier = Modifier.weight(1f))
-                CircleIconButton(Icons.Rounded.Settings, tr("Settings"), { settingsOpen = true })
-            }
-        }
-
-        // You, like a player card: photo, name, the badges you show, your totals.
-        item {
-            ProfileHero(
-                history, programFor(userProfile.splitProgram).weeklyGoal, achievements,
-                onOpenAccount = { if (Account.available(context)) page = SettingsPage.ACCOUNT },
-                onOpenBadges = { badgesOpen = true },
-                onEditProfile = if (Account.user != null && !Feed.demo) ({ editProfileOpen = true }) else null
-            )
-        }
-
-        item { ProfileDashboard(history) }
-
-
-        item {
-            SettingsGroup(tr("Your training")) {
-                val p = userProfile
-                if (p.experience == null || p.goal == null) {
-                    Text(tr("Answer a few questions so the app can pick exercises, sets, reps and rest for you."), style = AppType.body, color = P.textSecondary)
-                } else {
-                    // The goal as the headline, the rest as chips: one long "Some · Build muscle · …"
-                    // line wrapped mid-phrase, and "Some" meant nothing without its question.
-                    Text(p.goal.label, style = AppType.title, color = P.textPrimary)
-                    Spacer(Modifier.height(10.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (p.daysPerWeek > 0) Pill(tr("{0} days a week", p.daysPerWeek), icon = Icons.Rounded.CalendarMonth)
-                        if (p.sessionMinutes > 0) Pill(tr("{0} min", p.sessionMinutes), icon = Icons.Rounded.Schedule)
-                        p.equipment?.let { Pill(it.label, icon = Icons.Rounded.FitnessCenter) }
-                        Pill(p.experience.detail, icon = Icons.AutoMirrored.Rounded.TrendingUp)
-                        p.focus?.takeIf { it != Focus.BALANCED }?.let { Pill(tr("Focus: {0}", it.label), color = P.accentPrimary, container = P.accentSoft) }
-                    }
-                    if (p.skipMuscles.isNotEmpty() || p.limits.isNotEmpty()) Spacer(Modifier.height(8.dp))
-                    if (p.skipMuscles.isNotEmpty()) {
-                        Text(tr("Not training: {0}", BUILDER_MUSCLES.filter { it in p.skipMuscles }.joinToString(", ") { shown(it) }), style = AppType.caption, color = P.textSecondary)
-                    }
-                    if (p.limits.isNotEmpty()) {
-                        Text(tr("Going easy on: {0}", p.limits.joinToString(", ") { it.label }), style = AppType.caption, color = P.textSecondary)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                SecondaryButton(if (p.experience == null) tr("Answer the questions") else tr("Change answers"), onEditTraining, Modifier.fillMaxWidth())
-            }
-        }
-
-        item {
-            SettingsGroup(tr("Training split")) {
-                val current = programFor(userProfile.splitProgram)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(shown(current.name), style = AppType.title, color = P.textPrimary)
-                        Text(tr("{0} days a week", current.splits.size), style = AppType.caption, color = P.textSecondary)
-                    }
-                    SecondaryButton(tr("Change"), { page = SettingsPage.SPLIT })
-                }
-                Spacer(Modifier.height(10.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    current.splits.forEach { Pill(shown(it.title)) }
-                }
-                Spacer(Modifier.height(12.dp))
-                SecondaryButton(
-                    if (current.isBuiltIn) tr("Customize") else tr("Edit"),
-                    {
-                        if (current.isBuiltIn) {
-                            // Built-in programs stay as they are; edits go to a copy.
-                            val copy = customizedCopy(current)
-                            LocalStorage.saveProgram(context, copy)
-                            onUpdateProfile(userProfile.copy(splitProgram = copy.id))
-                            onEditProgram(copy.id)
-                        } else onEditProgram(current.id)
-                    },
-                    Modifier.fillMaxWidth()
-                )
-            }
-        }
-
-        // The app and its version, at the very bottom of Profile.
-        item { AppFooter(Modifier.fillMaxWidth().padding(top = 10.dp)) }
-    }
-
     AnimatedVisibility(
-        visible = settingsOpen,
+        visible = SettingsNav.listOpen,
         enter = slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(tween(150)),
         exit = slideOutHorizontally(tween(220)) { it / 4 } + fadeOut(tween(200))
     ) {
-        SettingsPageScreen(tr("Settings"), sections = false, onBack = { settingsOpen = false }) {
+        SettingsPageScreen(tr("Settings"), sections = false, onBack = { SettingsNav.listOpen = false }) {
             SettingsGroup(tr("Settings"), padding = PaddingValues(vertical = 4.dp)) {
                 val pages = SettingsPage.entries.filter {
                     it != SettingsPage.SPLIT && it != SettingsPage.FRIENDS && (it != SettingsPage.ACCOUNT || Account.available(context))
@@ -482,7 +406,7 @@ fun SettingsScreen(
                 pages.forEachIndexed { i, entry ->
                     if (i > 0) Box(Modifier.padding(start = 52.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
                     SettingsRow(entry.icon, entry.title, subtitle = entry.contents) {
-                        if (entry == SettingsPage.WHATS_NEW) showWhatsNew = true else page = entry
+                        if (entry == SettingsPage.WHATS_NEW) showWhatsNew = true else SettingsNav.page = entry
                     }
                 }
             }
@@ -494,7 +418,7 @@ fun SettingsScreen(
         enter = slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(tween(150)),
         exit = slideOutHorizontally(tween(220)) { it / 4 } + fadeOut(tween(200))
     ) {
-        shownPage?.let { p -> SettingsPageScreen(p.title, sections = p.sections, onBack = { page = null }) { PageContent(p) } }
+        shownPage?.let { p -> SettingsPageScreen(p.title, sections = p.sections, onBack = { SettingsNav.page = null }) { PageContent(p) } }
     }
     if (showWhatsNew) {
         val version = remember { WhatsNew.currentVersion(context) }
@@ -544,6 +468,114 @@ fun SettingsScreen(
         )
     }
 
+}
+
+/** Profile: you, your numbers, your training; Settings behind the gear. */
+@Composable
+fun ProfileScreen(
+    userProfile: UserProfile,
+    onUpdateProfile: (UserProfile) -> Unit,
+    onEditProgram: (String) -> Unit,
+    onEditTraining: () -> Unit,
+    history: List<CompletedWorkout> = emptyList()
+) {
+    val P = LocalPalette.current
+    val context = LocalContext.current
+    var badgesOpen by remember { mutableStateOf(false) }
+    var editProfileOpen by remember { mutableStateOf(false) }
+    val achievements = rememberAchievements(history, programFor(userProfile.splitProgram).weeklyGoal)
+
+    if (badgesOpen) BadgesPage(achievements, onClose = { badgesOpen = false })
+    if (editProfileOpen) EditProfilePage(onClose = { editProfileOpen = false })
+
+    LazyColumn(
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Profile"), style = AppType.display, color = P.textPrimary, modifier = Modifier.weight(1f))
+                SettingsGear()
+            }
+        }
+
+        // You, like a player card: photo, name, the badges you show, your totals.
+        item {
+            ProfileHero(
+                history, programFor(userProfile.splitProgram).weeklyGoal, achievements,
+                onOpenAccount = { if (Account.available(context)) SettingsNav.open(SettingsPage.ACCOUNT) },
+                onOpenBadges = { badgesOpen = true },
+                onEditProfile = if (Account.user != null && !Feed.demo) ({ editProfileOpen = true }) else null
+            )
+        }
+
+        item { ProfileDashboard(history) }
+
+
+        item {
+            SettingsGroup(tr("Your training")) {
+                val p = userProfile
+                if (p.experience == null || p.goal == null) {
+                    Text(tr("Answer a few questions so the app can pick exercises, sets, reps and rest for you."), style = AppType.body, color = P.textSecondary)
+                } else {
+                    // The goal as the headline, the rest as chips: one long "Some · Build muscle · …"
+                    // line wrapped mid-phrase, and "Some" meant nothing without its question.
+                    Text(p.goal.label, style = AppType.title, color = P.textPrimary)
+                    Spacer(Modifier.height(10.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (p.daysPerWeek > 0) Pill(tr("{0} days a week", p.daysPerWeek), icon = Icons.Rounded.CalendarMonth)
+                        if (p.sessionMinutes > 0) Pill(tr("{0} min", p.sessionMinutes), icon = Icons.Rounded.Schedule)
+                        p.equipment?.let { Pill(it.label, icon = Icons.Rounded.FitnessCenter) }
+                        Pill(p.experience.detail, icon = Icons.AutoMirrored.Rounded.TrendingUp)
+                        p.focus?.takeIf { it != Focus.BALANCED }?.let { Pill(tr("Focus: {0}", it.label), color = P.accentPrimary, container = P.accentSoft) }
+                    }
+                    if (p.skipMuscles.isNotEmpty() || p.limits.isNotEmpty()) Spacer(Modifier.height(8.dp))
+                    if (p.skipMuscles.isNotEmpty()) {
+                        Text(tr("Not training: {0}", BUILDER_MUSCLES.filter { it in p.skipMuscles }.joinToString(", ") { shown(it) }), style = AppType.caption, color = P.textSecondary)
+                    }
+                    if (p.limits.isNotEmpty()) {
+                        Text(tr("Going easy on: {0}", p.limits.joinToString(", ") { it.label }), style = AppType.caption, color = P.textSecondary)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(if (p.experience == null) tr("Answer the questions") else tr("Change answers"), onEditTraining, Modifier.fillMaxWidth())
+            }
+        }
+
+        item {
+            SettingsGroup(tr("Training split")) {
+                val current = programFor(userProfile.splitProgram)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(shown(current.name), style = AppType.title, color = P.textPrimary)
+                        Text(tr("{0} days a week", current.splits.size), style = AppType.caption, color = P.textSecondary)
+                    }
+                    SecondaryButton(tr("Change"), { SettingsNav.open(SettingsPage.SPLIT) })
+                }
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    current.splits.forEach { Pill(shown(it.title)) }
+                }
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(
+                    if (current.isBuiltIn) tr("Customize") else tr("Edit"),
+                    {
+                        if (current.isBuiltIn) {
+                            // Built-in programs stay as they are; edits go to a copy.
+                            val copy = customizedCopy(current)
+                            LocalStorage.saveProgram(context, copy)
+                            onUpdateProfile(userProfile.copy(splitProgram = copy.id))
+                            onEditProgram(copy.id)
+                        } else onEditProgram(current.id)
+                    },
+                    Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        // The app and its version, at the very bottom of Profile.
+        item { AppFooter(Modifier.fillMaxWidth().padding(top = 10.dp)) }
+    }
 }
 
 /** Days that suit [perWeek] workouts, spread out: Mon/Wed/Fri for three. */

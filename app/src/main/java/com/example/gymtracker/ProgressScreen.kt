@@ -77,12 +77,10 @@ fun ProgressScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text(
-                tr("Progress"),
-                style = AppType.display,
-                color = P.textPrimary,
-                modifier = Modifier.statusBarsPadding().padding(top = 20.dp, bottom = 2.dp)
-            )
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Progress"), style = AppType.display, color = P.textPrimary, modifier = Modifier.weight(1f))
+                SettingsGear()
+            }
         }
 
         item { ConsistencyCard(history, onOpenCalendar, Modifier.enterAnimation(0)) }

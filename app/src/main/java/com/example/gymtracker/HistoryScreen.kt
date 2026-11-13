@@ -116,7 +116,10 @@ fun HistoryScreen(
                 .onSizeChanged { headerHeight = it.height }
                 .padding(horizontal = 20.dp).padding(top = 20.dp, bottom = 12.dp)
         ) {
-            Text(tr("History"), style = AppType.display, color = P.textPrimary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("History"), style = AppType.display, color = P.textPrimary, modifier = Modifier.weight(1f))
+                SettingsGear()
+            }
             Spacer(Modifier.height(14.dp))
             // One calendar, one place: six months at a glance; a day opens in the month below.
             TrainingDaysCard(

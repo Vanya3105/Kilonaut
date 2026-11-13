@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.EmojiEvents
@@ -143,6 +144,7 @@ fun FeedScreen(history: List<CompletedWorkout>, active: Boolean = true, onTryWor
             onFindFriends = { friendsOpen = true },
             onNewPost = { composing = ComposeStart(null) },
             onTitleLongPress = if (debuggable) ({ Feed.showDemo() }) else null,
+            onSettings = { SettingsNav.openList() },
             onMe = if (Feed.demo || (user != null && handle != null)) ({
                 person = if (Feed.demo) Friends.Person("demo-me", user?.name.orEmpty(), handle ?: "you")
                 else Friends.meAsPerson() ?: Friends.Person(user!!.uid, user.name.orEmpty(), handle.orEmpty())
@@ -203,7 +205,7 @@ internal val LocalTryWorkout = staticCompositionLocalOf<((CompletedWorkout) -> U
 
 /** "Feed" with Friends and New post, floating over the pages (white on photos, the theme's colours otherwise). */
 @Composable
-internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Unit, onNewPost: () -> Unit, onTitleLongPress: (() -> Unit)? = null, onMe: (() -> Unit)? = null, onFindFriends: (() -> Unit)? = null) {
+internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Unit, onNewPost: () -> Unit, onTitleLongPress: (() -> Unit)? = null, onMe: (() -> Unit)? = null, onFindFriends: (() -> Unit)? = null, onSettings: (() -> Unit)? = null) {
     val P = LocalPalette.current
     val ink = if (onPosts) White else P.textPrimary
     Box(Modifier.fillMaxWidth()) {
@@ -228,7 +230,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                 ) {
                     PersonAvatar(Friends.Person(Feed.me() ?: "demo-me", (Friends.myName ?: Account.user?.name).orEmpty(), Friends.myHandle.orEmpty()), 36.dp, image = ProfilePhoto.mine)
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
             }
             if (onFindFriends != null) {
                 // Friends live here, next to their workouts: your list, requests, and adding someone.
@@ -242,7 +244,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                             .border(2.dp, if (onPosts) Scrim else P.bgPrimary, CircleShape)
                     )
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
             }
             Box {
                 Box(
@@ -255,11 +257,19 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                 )
             }
             if (canPost) {
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
                 Box(
                     Modifier.size(42.dp).clip(CircleShape).background(P.accentPrimary).pressable(onClick = onNewPost),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Rounded.Add, tr("New post"), tint = P.onAccentPrimary, modifier = Modifier.size(26.dp)) }
+            }
+            if (onSettings != null) {
+                // The gear sits at the end on every tab.
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier.size(42.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onSettings),
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Rounded.Settings, tr("Settings"), tint = ink, modifier = Modifier.size(22.dp)) }
             }
         }
     }

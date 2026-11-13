@@ -116,6 +116,7 @@ fun HomeScreen(
                         )
                         Text(greeting(), style = AppType.display, color = P.textPrimary)
                     }
+                    SettingsGear()
                 }
             }
 
