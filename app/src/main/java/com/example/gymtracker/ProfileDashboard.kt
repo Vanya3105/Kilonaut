@@ -123,8 +123,9 @@ fun ProfileDashboard(history: List<CompletedWorkout>, modifier: Modifier = Modif
         }
         Spacer(Modifier.height(16.dp))
         val max = buckets.maxOf { it.value(metric) }.coerceAtLeast(1f)
-        // On dark, see-through orange turns brown: the other bars go a quiet grey and only the picked one is orange.
-        val muted = if (P.isDark) P.textTertiary.copy(alpha = 0.45f) else P.accentPrimary.copy(alpha = 0.22f)
+        // The other bars a quiet grey and only the picked one in the accent, in both themes: see-through
+        // accent turned brown on dark and faded to almost nothing on white.
+        val muted = P.textTertiary.copy(alpha = if (P.isDark) 0.45f else 0.38f)
         val empty = P.bgControl
         Canvas(
             Modifier
