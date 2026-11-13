@@ -145,27 +145,22 @@ fun HomeScreen(
             }
 
             if (tip != null) item(key = "coach") {
-                CoachCard(tip, history, userProfile.equipment, Modifier.enterAnimation(2))
+                // In full the first day it has something to say; folded to one line after that.
+                val folded = remember(tip) { CoachSeen.foldedFor(context, tip) }
+                CoachCard(tip, history, userProfile.equipment, Modifier.enterAnimation(2), folded = folded)
             }
 
+            // The week and what's still recovering in one card: two glances, one place.
             item {
                 WeekCard(
                     week = week,
                     programName = programName,
                     onOpenHistory = onOpenHistory,
-                    modifier = Modifier
-                        .enterAnimation(2)
-                        .tipTarget(tour, "WEEK")
-                )
-            }
-
-            item {
-                RecoveryStrip(
-                    items = recovery,
-                    onClick = { showRecovery = true },
-                    modifier = Modifier
-                        .enterAnimation(3)
-                        .tipTarget(tour, "RECOVERY")
+                    recovery = recovery,
+                    onOpenRecovery = { showRecovery = true },
+                    weekModifier = Modifier.tipTarget(tour, "WEEK"),
+                    recoveryModifier = Modifier.tipTarget(tour, "RECOVERY"),
+                    modifier = Modifier.enterAnimation(2)
                 )
             }
 
@@ -199,7 +194,7 @@ fun HomeScreen(
         // Each card is scrolled into view before it's pointed at (Other workouts is below the fold).
         TipTourOverlay(tour, onShowStep = { key ->
             val coach = (if (tip != null) 1 else 0) + (if (askToSignIn) 1 else 0)
-            val item = when (key) { "UP_NEXT" -> if (askToSignIn) 2 else 0; "WEEK" -> 2 + coach; "RECOVERY" -> 3 + coach; else -> 5 + coach }
+            val item = when (key) { "UP_NEXT" -> if (askToSignIn) 2 else 0; "WEEK", "RECOVERY" -> 2 + coach; else -> 4 + coach }
             scope.launch { listState.animateScrollToItem(item, scrollOffset = if (item >= 3) -200 else 0) }
         })
     }
@@ -358,6 +353,10 @@ private fun WeekCard(
     week: WeekSummaryData,
     programName: String,
     onOpenHistory: () -> Unit,
+    recovery: List<MuscleRecoveryItem>,
+    onOpenRecovery: () -> Unit,
+    weekModifier: Modifier = Modifier,
+    recoveryModifier: Modifier = Modifier,
     modifier: Modifier = Modifier
 ) {
     val P = LocalPalette.current
@@ -368,7 +367,8 @@ private fun WeekCard(
     }
     val today = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
 
-    AppCard(modifier = modifier.fillMaxWidth(), onClick = onOpenHistory) {
+    AppCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
+      Column(weekModifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onOpenHistory).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(tr("This week"), style = AppType.headline, color = P.textPrimary)
@@ -416,53 +416,41 @@ private fun WeekCard(
                 }
             }
         }
+      }
+        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
+        RecoveryLine(recovery, onOpenRecovery, recoveryModifier)
     }
 }
 
+/** Recovery as one line under the week: the muscles still recovering as small rings; tap for all of them. */
 @Composable
-fun RecoveryStrip(items: List<MuscleRecoveryItem>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun RecoveryLine(items: List<MuscleRecoveryItem>, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
     val notReady = items.filter { it.status != RecoveryStatus.READY }.sortedBy { it.recoveryPercent }
-    AppCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("Recovery"), style = AppType.headline, color = P.textPrimary, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = P.textTertiary, modifier = Modifier.size(16.dp))
-        }
+    Row(
+        modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(tr("Recovery"), style = AppType.label, color = P.textPrimary)
+        Spacer(Modifier.width(12.dp))
         if (notReady.isEmpty()) {
-            // Five green 100s say less than one sentence.
-            Text(
-                tr("Everything's recovered. Train whatever you like today."),
-                style = AppType.caption,
-                color = P.textSecondary,
-                modifier = Modifier.padding(top = 2.dp)
-            )
+            Box(Modifier.size(8.dp).clip(CircleShape).background(P.successText))
+            Spacer(Modifier.width(6.dp))
+            Text(tr("All recovered"), style = AppType.caption, color = P.textSecondary, modifier = Modifier.weight(1f))
         } else {
-            Text(
-                tr("{0} of {1} muscles still recovering", notReady.size, items.size),
-                style = AppType.caption,
-                color = P.textSecondary,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-            Spacer(Modifier.height(14.dp))
-            // Only the ones that aren't ready; eleven rings don't fit and rested ones say nothing.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                notReady.take(5).forEach { item ->
-                    val color = recoveryColor(item.status, P)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        ProgressRing(
-                            progress = item.recoveryPercent / 100f,
-                            modifier = Modifier.size(46.dp),
-                            strokeWidth = 5.dp,
-                            color = color
-                        ) {
-                            Text("${item.recoveryPercent}", style = AppType.caption.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"), color = P.textPrimary)
-                        }
-                        Spacer(Modifier.height(6.dp))
+            // The three least recovered; the sheet has every muscle.
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                notReady.take(3).forEach { item ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProgressRing(progress = item.recoveryPercent / 100f, modifier = Modifier.size(18.dp), strokeWidth = 2.5.dp, color = recoveryColor(item.status, P)) {}
+                        Spacer(Modifier.width(5.dp))
                         Text(recoveryLabel(item.muscleGroup), style = AppType.caption, color = P.textSecondary, maxLines = 1)
                     }
                 }
+                if (notReady.size > 3) Text("+${notReady.size - 3}", style = AppType.caption, color = P.textTertiary)
             }
         }
+        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = P.textTertiary, modifier = Modifier.size(16.dp))
     }
 }
 

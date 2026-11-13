@@ -71,12 +71,12 @@ object WhatsNew {
             Item(Icons.Rounded.EmojiEvents, tr("Badges and colours"), tr("Earn badges for weeks in a row, workouts, new bests, plates and more. Some unlock a new colour for the app; pin up to three to your page.")),
             Item(Icons.Rounded.Timer, tr("A workout screen that keeps count"), tr("Time, volume and sets count up under the title as you train. Set rows are tighter, and a done set turns green.")),
             Item(Icons.Rounded.Group, tr("Friends up front"), tr("Feed is now the second tab, with your friends one tap away at the top. Today shows who trained lately: tap a face for their page.")),
-            Item(Icons.Rounded.Checklist, tr("Know the day before you start"), tr("Up next lists every exercise with its sets and today's top weight. The other days name their exercises.")),
+            Item(Icons.Rounded.Checklist, tr("Know the day before you start"), tr("Up next lists every exercise with its sets and today's top weight. Your week and recovery share one card, and a coach tip folds to a line after its first day.")),
             Item(Icons.Rounded.Event, tr("History at a glance"), tr("Each workout shows its time, volume and sets, every exercise with its picture and best set, and the muscles you trained.")),
             Item(Icons.Rounded.BarChart, tr("Your training on Profile"), tr("A chart of your time, volume or workouts, by week or by month. Tap a bar to see its number.")),
             Item(Icons.AutoMirrored.Rounded.ReceiptLong, tr("A page for every workout"), tr("Open a logged workout to see its sets, new bests, muscles worked and how it compares with last time. The pencil edits it.")),
-            Item(Icons.AutoMirrored.Rounded.ShowChart, tr("Weekly volume on Progress"), tr("Twelve weeks of lifting, with a line for your usual week. Tap a bar to see that week.")),
-            Item(Icons.Rounded.Settings, tr("Settings in four pages"), tr("Friends and privacy, Training, Your data and App, each saying what's inside.")),
+            Item(Icons.AutoMirrored.Rounded.ShowChart, tr("Your lifts on Progress"), tr("Your strongest lift up top with how far it has come, the next ones as tiles, each with a line of its best so far.")),
+            Item(Icons.Rounded.Settings, tr("Settings from every tab"), tr("The gear sits at the top of every tab. Your answers and your split are in Settings, under Training.")),
             Item(Icons.Rounded.Build, tr("Fixes"), tr("Importing from Strong or Hevy tells the dumbbell and barbell versions of an exercise apart."))
         )
         "1.0.0-beta.3" -> listOf(

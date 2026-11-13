@@ -1,6 +1,9 @@
 package com.example.gymtracker
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -20,14 +23,28 @@ fun CoachCard(
     tip: CoachTip,
     history: List<CompletedWorkout>,
     equipment: Equipment?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    folded: Boolean = false
 ) {
     val P = LocalPalette.current
     val context = LocalContext.current
     var replacing by remember { mutableStateOf<SkippedOften?>(null) }
+    var open by remember(tip) { mutableStateOf(!folded || tip is CoachTip.CheckResult) }
 
     @Composable
     fun Body(title: String, text: String, actions: @Composable () -> Unit) {
+        if (!open) {
+            // Seen before: one line, tap to read it again and answer.
+            AppCard(modifier.fillMaxWidth(), onClick = { open = true }, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr("Coach"), style = AppType.overline, color = P.textSecondary)
+                    Spacer(Modifier.width(10.dp))
+                    Text(title, style = AppType.label, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Icon(Icons.Rounded.ExpandMore, tr("Show"), tint = P.textTertiary, modifier = Modifier.size(20.dp))
+                }
+            }
+            return
+        }
         AppCard(modifier.fillMaxWidth()) {
             Text(tr("Coach"), style = AppType.overline, color = P.textSecondary)
             Spacer(Modifier.height(4.dp))
@@ -177,5 +194,34 @@ private fun ReplaceExerciseSheet(
                 }
             }
         }
+    }
+}
+
+/**
+ * When each coach suggestion was first shown, so Today shows it in full that day and folds it to a
+ * line after: the same card at full size every morning stops being read.
+ */
+object CoachSeen {
+    private const val PREFS = "gym_tracker_coach_seen"
+    private const val FULL_FOR_MS = 20L * 60 * 60 * 1000
+
+    /** The same suggestion keeps its key while its numbers tick on (11 hard weeks, then 12). */
+    internal fun keyOf(tip: CoachTip): String = when (tip) {
+        is CoachTip.DeloadDue -> "deload"
+        is CoachTip.LighterWeek -> "lighter-${tip.endsAt}"
+        is CoachTip.CheckResult -> "check-${tip.check}"
+        is CoachTip.Skipped -> "skipped-${tip.s}"
+        is CoachTip.Swapped -> "swapped-${tip.s}"
+        is CoachTip.Volume -> "volume-${tip.v}"
+    }
+
+    internal fun folded(firstSeen: Long?, now: Long): Boolean = firstSeen != null && now - firstSeen > FULL_FOR_MS
+
+    fun foldedFor(context: android.content.Context, tip: CoachTip, now: Long = System.currentTimeMillis()): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+        val key = keyOf(tip)
+        val first = prefs.getLong(key, 0L).takeIf { it > 0L }
+        if (first == null) prefs.edit().putLong(key, now).apply()
+        return folded(first, now)
     }
 }
