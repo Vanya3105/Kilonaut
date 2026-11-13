@@ -114,10 +114,10 @@ fun HistoryScreen(
                     layout(p.width, p.height + off) { p.place(0, off) }
                 }
                 .onSizeChanged { headerHeight = it.height }
-                .padding(horizontal = 20.dp).padding(top = 20.dp, bottom = 12.dp)
+                .padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("History"), style = AppType.display, color = P.textPrimary, modifier = Modifier.weight(1f))
+                Text(tr("History"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f))
                 SettingsGear()
             }
             Spacer(Modifier.height(14.dp))

@@ -209,12 +209,12 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
             Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Scrim.copy(alpha = 0.55f), Color.Transparent)))
         )
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 14.dp, top = 8.dp, bottom = 18.dp),
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.weight(1f)) {
                 Text(
-                    tr("Feed"), style = AppType.display, color = ink,
+                    tr("Feed"), style = AppType.screenTitle, color = ink,
                     modifier = if (onTitleLongPress != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onTitleLongPress() }) } else Modifier
                 )
             }
@@ -222,7 +222,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                 // Friends live here, next to their workouts: your list, requests, and adding someone.
                 Box {
                     Box(
-                        Modifier.size(42.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onFindFriends),
+                        Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onFindFriends),
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Rounded.Group, tr("Friends"), tint = ink, modifier = Modifier.size(22.dp)) }
                     if (Friends.requestCount > 0) Box(
@@ -234,7 +234,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
             }
             Box {
                 Box(
-                    Modifier.size(42.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onFriends),
+                    Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onFriends),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Rounded.Notifications, tr("Activity"), tint = ink, modifier = Modifier.size(22.dp)) }
                 if ((onFindFriends == null && Friends.requestCount > 0) || ActivityLog.unread > 0) Box(
@@ -245,7 +245,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
             if (canPost) {
                 Spacer(Modifier.width(8.dp))
                 Box(
-                    Modifier.size(42.dp).clip(CircleShape).background(P.accentPrimary).pressable(onClick = onNewPost),
+                    Modifier.size(40.dp).clip(CircleShape).background(P.accentPrimary).pressable(onClick = onNewPost),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Rounded.Add, tr("New post"), tint = P.onAccentPrimary, modifier = Modifier.size(26.dp)) }
             }
@@ -253,7 +253,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                 // The gear sits at the end on every tab.
                 Spacer(Modifier.width(8.dp))
                 Box(
-                    Modifier.size(42.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onSettings),
+                    Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onSettings),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Rounded.Settings, tr("Settings"), tint = ink, modifier = Modifier.size(22.dp)) }
             }

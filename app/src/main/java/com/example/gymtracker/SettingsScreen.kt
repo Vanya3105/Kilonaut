@@ -560,8 +560,8 @@ fun ProfileScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Profile"), style = AppType.display, color = P.textPrimary, modifier = Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Profile"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f))
                 SettingsGear()
             }
         }

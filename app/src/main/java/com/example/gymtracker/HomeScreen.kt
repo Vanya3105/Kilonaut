@@ -105,7 +105,7 @@ fun HomeScreen(
         ) {
             item {
                 Row(
-                    Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp).enterAnimation(0),
+                    Modifier.fillMaxWidth().statusBarsPadding().enterAnimation(0),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -114,7 +114,7 @@ fun HomeScreen(
                             style = AppType.label,
                             color = P.textSecondary
                         )
-                        Text(greeting(), style = AppType.display, color = P.textPrimary)
+                        Text(greeting(), style = AppType.screenTitle, color = P.textPrimary)
                     }
                     SettingsGear()
                 }

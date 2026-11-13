@@ -75,8 +75,8 @@ fun ProgressScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Progress"), style = AppType.display, color = P.textPrimary, modifier = Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Progress"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f))
                 SettingsGear()
             }
         }
@@ -85,38 +85,23 @@ fun ProgressScreen(
         item {
             SectionHeader(
                 tr("Best lifts"),
-                action = if (bestLifts.size > 6) (if (showAllLifts) tr("Show less") else tr("See all")) else null,
+                action = if (bestLifts.size > 5) (if (showAllLifts) tr("Show less") else tr("See all")) else null,
                 onAction = { showAllLifts = !showAllLifts }
             )
         }
         if (bestLifts.isEmpty()) {
             item { EmptyState(Icons.Rounded.EmojiEvents, tr("No lifts yet"), tr("Finish a workout and your best sets show up here.")) }
         } else {
+            // The strongest lift gets the room; the next ones two to a row, each with its own line.
             item {
-                AppCard(
-                    Modifier.fillMaxWidth().enterAnimation(1).animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)).tipTarget(tour, "LIFTS"),
-                    contentPadding = PaddingValues(vertical = 6.dp)
-                ) {
-                    (if (showAllLifts) bestLifts else bestLifts.take(6)).forEachIndexed { i, lift ->
-                        if (i > 0) Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
-                        Row(
-                            Modifier.fillMaxWidth().pressable { onOpenExercise(lift.name) }.padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            ExerciseThumb(lift.name, Modifier.padding(end = 12.dp), size = 40.dp, showEmpty = false)
-                            val stacked = isLargeText()
-                            Column(Modifier.weight(1f)) {
-                                Text(shown(lift.name), style = AppType.bodyStrong, color = P.textPrimary)
-                                Text(tr("Best set {0}", lift.bestSet?.let { formatSet(it, lift.type) } ?: "—"), style = AppType.caption, color = P.textSecondary)
-                                if (stacked) Text("${lift.headline} · ${lift.headlineLabel}", style = AppType.caption, color = P.textPrimary)
-                            }
-                            if (!stacked) Column(horizontalAlignment = Alignment.End) {
-                                Text(lift.headline, style = AppType.number, color = P.textPrimary)
-                                Text(lift.headlineLabel, style = AppType.caption, color = P.textTertiary)
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
-                        }
+                FeaturedLift(bestLifts.first(), onOpen = { onOpenExercise(bestLifts.first().name) }, Modifier.enterAnimation(1).tipTarget(tour, "LIFTS"))
+            }
+            val rest = (if (showAllLifts) bestLifts else bestLifts.take(5)).drop(1)
+            rest.chunked(2).forEachIndexed { row, pair ->
+                item(key = "lifts-" + pair.first().name) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).enterAnimation(2 + row.coerceAtMost(2)).animateItem(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        pair.forEach { lift -> LiftTile(lift, onOpen = { onOpenExercise(lift.name) }, Modifier.weight(1f).fillMaxHeight()) }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -159,13 +144,11 @@ fun ProgressScreen(
             }
             item {
                 val shown = if (showAllWeighIns) weightHistory else weightHistory.take(4)
-                AppCard(
-                    Modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)),
-                    contentPadding = PaddingValues(vertical = 4.dp)
-                ) {
+                // Plain rows on the page, not a box in a box: the chart above is the card.
+                Column(Modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))) {
                     shown.forEachIndexed { idx, entry ->
                         key(entry.id) {
-                            if (idx > 0) Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
+                            if (idx > 0) Box(Modifier.padding(horizontal = 4.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
                             WeighInRow(entry, weightHistory.getOrNull(idx + 1), onDelete = { haptics.confirm(); onDeleteWeight(entry.id) })
                         }
                     }
@@ -204,14 +187,17 @@ fun ProgressScreen(
     }
 }
 
-private data class BestLift(
+internal data class BestLift(
     val name: String,
     val type: ExerciseType,
     val bestSet: SetEntry?,
     /** Weighted lifts: estimated 1RM (also the sort key). */
     val estimated1Rm: Float,
     val headline: String,
-    val headlineLabel: String
+    val headlineLabel: String,
+    /** The headline number per session, oldest first (the last 12). */
+    val trend: List<Float> = emptyList(),
+    val gain: LiftGain? = null
 )
 
 /** Loaded lifts by estimated 1RM first, then everything else (most recently trained first). */
@@ -219,13 +205,24 @@ private fun computeBestLifts(history: List<CompletedWorkout>): List<BestLift> {
     val byExercise = historyByExercise(history)
     return loggedExerciseNames(history)
         .map { name ->
-            val rec = computeExerciseRecords(name, byExercise[ignoreCaseKey(name)].orEmpty())
+            val workouts = byExercise[ignoreCaseKey(name)].orEmpty()
+            val rec = computeExerciseRecords(name, workouts)
             val type = rec.type
+            val sessions = buildExerciseHistory(name, workouts).sessions
+            // The best so far after each session: it ends on the number shown, and heavy/light days
+            // don't turn it into a zigzag. Assisted counts down (less help is better).
+            fun trendOf(metric: ChartMetric): List<Float> {
+                val lower = type == ExerciseType.ASSISTED
+                return sessions.asReversed().map { metric.valueOf(it) }
+                    .runningReduce { best, v -> if (lower) minOf(best, v) else maxOf(best, v) }
+                    .takeLast(12)
+            }
             if (type.hasWeightSuggestions && rec.bestEstimated1Rm > 0f) {
-                BestLift(name, type, rec.bestSet, rec.bestEstimated1Rm, formatWeightKg(rec.bestEstimated1Rm), tr("est. 1-rep max"))
+                BestLift(name, type, rec.bestSet, rec.bestEstimated1Rm, formatWeightKg(rec.bestEstimated1Rm), tr("est. 1-rep max"),
+                    trendOf(ChartMetric.EST_1RM), liftGain(sessions))
             } else if (type == ExerciseType.WEIGHTED_BODYWEIGHT) {
                 // Nothing added yet: it's a bodyweight exercise for now.
-                BestLift(name, type, rec.bestSet, 0f, ChartMetric.MOST_REPS.format(rec.maxReps.toFloat()), tr("most reps"))
+                BestLift(name, type, rec.bestSet, 0f, ChartMetric.MOST_REPS.format(rec.maxReps.toFloat()), tr("most reps"), trendOf(ChartMetric.MOST_REPS))
             } else {
                 val best = rec.bestSet
                 val label = when (type) {
@@ -234,7 +231,7 @@ private fun computeBestLifts(history: List<CompletedWorkout>): List<BestLift> {
                     else -> tr("longest")
                 }
                 val headline = best?.let { formatSessionValue(type, sessionValue(type, listOf(it))) } ?: "—"
-                BestLift(name, type, best, 0f, headline, label)
+                BestLift(name, type, best, 0f, headline, label, trendOf(metricsFor(type).first()))
             }
         }
         .filter { it.bestSet != null }
@@ -358,7 +355,7 @@ private fun WeighInRow(entry: WeightLogEntry, prev: WeightLogEntry?, onDelete: (
             }
         }
     ) {
-    Row(Modifier.background(P.bgCard).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.background(P.bgPrimary).padding(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(formatWeightKg(entry.weightKg), style = AppType.number, color = P.textPrimary)
             // With the time: two weigh-ins on one day otherwise read the same.
