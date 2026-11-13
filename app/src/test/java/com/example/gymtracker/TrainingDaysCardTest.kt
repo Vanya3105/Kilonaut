@@ -45,8 +45,6 @@ class TrainingDaysCardTest {
             GymTheme(LightPalette) {
                 Column(Modifier.background(LightPalette.bgPrimary).padding(16.dp)) {
                     TrainingDaysCard(history, selectedDayKey = DateUtils.formatDayKey(Date(System.currentTimeMillis() - 9 * day)), onPickDay = {})
-                    Spacer(Modifier.height(16.dp))
-                    ConsistencyCard(history, onOpenCalendar = {})
                 }
             }
         }

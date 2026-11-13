@@ -2004,6 +2004,7 @@ internal object HebrewText {
         m["App"] = "האפליקציה"
         m["Notifications, blocked people, rules"] = "התראות, חסומים, כללים"
         m["Units, rest timer, reminders"] = "יחידות, טיימר מנוחה, תזכורות"
+        m["Your answers, split, units, rest timer, reminders"] = "התשובות שלך, חלוקת אימונים, יחידות, טיימר מנוחה, תזכורות"
         m["Backups, Health Connect, Strong and Hevy"] = "גיבויים, Health Connect, ‏Strong ו-Hevy"
         m["Theme, language, help, about"] = "ערכת נושא, שפה, עזרה, אודות"
         m["Usual week"] = "שבוע רגיל"

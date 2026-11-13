@@ -140,6 +140,7 @@ fun SettingsOverlay(
     onDataRestored: () -> Unit,
     onEditProgram: (String) -> Unit,
     onBuildSplit: (String) -> Unit,
+    onEditTraining: () -> Unit,
     history: List<CompletedWorkout> = emptyList()
 ) {
     val P = LocalPalette.current
@@ -208,6 +209,9 @@ fun SettingsOverlay(
     val page = SettingsNav.page
     var shownPage by remember { mutableStateOf(page) }
     var showWhatsNew by remember { mutableStateOf(false) }
+    // Picking a split opens over Training, so back returns to Training.
+    var splitOpen by remember { mutableStateOf(false) }
+    if (page != SettingsPage.TRAINING) splitOpen = false
     val achievements = rememberAchievements(history, programFor(userProfile.splitProgram).weeklyGoal)
     if (page != null) shownPage = page
 
@@ -240,6 +244,63 @@ fun SettingsOverlay(
                 }
             }
             SettingsPage.TRAINING -> {
+                // Your answers and your split first: what the app plans for you, then how a workout behaves.
+            SettingsGroup(tr("Your training")) {
+                val p = userProfile
+                if (p.experience == null || p.goal == null) {
+                    Text(tr("Answer a few questions so the app can pick exercises, sets, reps and rest for you."), style = AppType.body, color = P.textSecondary)
+                } else {
+                    // The goal as the headline, the rest as chips: one long "Some · Build muscle · …"
+                    // line wrapped mid-phrase, and "Some" meant nothing without its question.
+                    Text(p.goal.label, style = AppType.title, color = P.textPrimary)
+                    Spacer(Modifier.height(10.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (p.daysPerWeek > 0) Pill(tr("{0} days a week", p.daysPerWeek), icon = Icons.Rounded.CalendarMonth)
+                        if (p.sessionMinutes > 0) Pill(tr("{0} min", p.sessionMinutes), icon = Icons.Rounded.Schedule)
+                        p.equipment?.let { Pill(it.label, icon = Icons.Rounded.FitnessCenter) }
+                        Pill(p.experience.detail, icon = Icons.AutoMirrored.Rounded.TrendingUp)
+                        p.focus?.takeIf { it != Focus.BALANCED }?.let { Pill(tr("Focus: {0}", it.label), color = P.accentPrimary, container = P.accentSoft) }
+                    }
+                    if (p.skipMuscles.isNotEmpty() || p.limits.isNotEmpty()) Spacer(Modifier.height(8.dp))
+                    if (p.skipMuscles.isNotEmpty()) {
+                        Text(tr("Not training: {0}", BUILDER_MUSCLES.filter { it in p.skipMuscles }.joinToString(", ") { shown(it) }), style = AppType.caption, color = P.textSecondary)
+                    }
+                    if (p.limits.isNotEmpty()) {
+                        Text(tr("Going easy on: {0}", p.limits.joinToString(", ") { it.label }), style = AppType.caption, color = P.textSecondary)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(if (p.experience == null) tr("Answer the questions") else tr("Change answers"), onEditTraining, Modifier.fillMaxWidth())
+            }
+
+            SettingsGroup(tr("Training split")) {
+                val current = programFor(userProfile.splitProgram)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(shown(current.name), style = AppType.title, color = P.textPrimary)
+                        Text(tr("{0} days a week", current.splits.size), style = AppType.caption, color = P.textSecondary)
+                    }
+                    SecondaryButton(tr("Change"), { splitOpen = true })
+                }
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    current.splits.forEach { Pill(shown(it.title)) }
+                }
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(
+                    if (current.isBuiltIn) tr("Customize") else tr("Edit"),
+                    {
+                        if (current.isBuiltIn) {
+                            // Built-in programs stay as they are; edits go to a copy.
+                            val copy = customizedCopy(current)
+                            LocalStorage.saveProgram(context, copy)
+                            onUpdateProfile(userProfile.copy(splitProgram = copy.id))
+                            onEditProgram(copy.id)
+                        } else onEditProgram(current.id)
+                    },
+                    Modifier.fillMaxWidth()
+                )
+            }
                     SettingsGroup(tr("During a workout")) {
                         Text(tr("Units"), style = AppType.label, color = P.textSecondary)
                         Spacer(Modifier.height(8.dp))
@@ -420,6 +481,13 @@ fun SettingsOverlay(
     ) {
         shownPage?.let { p -> SettingsPageScreen(p.title, sections = p.sections, onBack = { SettingsNav.page = null }) { PageContent(p) } }
     }
+    AnimatedVisibility(
+        visible = splitOpen,
+        enter = slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(tween(150)),
+        exit = slideOutHorizontally(tween(220)) { it / 4 } + fadeOut(tween(200))
+    ) {
+        SettingsPageScreen(SettingsPage.SPLIT.title, sections = SettingsPage.SPLIT.sections, onBack = { splitOpen = false }) { PageContent(SettingsPage.SPLIT) }
+    }
     if (showWhatsNew) {
         val version = remember { WhatsNew.currentVersion(context) }
         if (version != null && WhatsNew.notesFor(version).isNotEmpty()) WhatsNewSheet(version) { showWhatsNew = false }
@@ -474,17 +542,16 @@ fun SettingsOverlay(
 @Composable
 fun ProfileScreen(
     userProfile: UserProfile,
-    onUpdateProfile: (UserProfile) -> Unit,
-    onEditProgram: (String) -> Unit,
-    onEditTraining: () -> Unit,
     history: List<CompletedWorkout> = emptyList()
 ) {
     val P = LocalPalette.current
     val context = LocalContext.current
     var badgesOpen by remember { mutableStateOf(false) }
     var editProfileOpen by remember { mutableStateOf(false) }
+    var myPage by remember { mutableStateOf<Friends.Person?>(null) }
     val achievements = rememberAchievements(history, programFor(userProfile.splitProgram).weeklyGoal)
 
+    myPage?.let { PersonPage(it, onClose = { myPage = null }) }
     if (badgesOpen) BadgesPage(achievements, onClose = { badgesOpen = false })
     if (editProfileOpen) EditProfilePage(onClose = { editProfileOpen = false })
 
@@ -503,7 +570,12 @@ fun ProfileScreen(
         item {
             ProfileHero(
                 history, programFor(userProfile.splitProgram).weeklyGoal, achievements,
-                onOpenAccount = { if (Account.available(context)) SettingsNav.open(SettingsPage.ACCOUNT) },
+                // Your name opens your page (posts, friends) once you have a username; before that, the account.
+                onOpenAccount = {
+                    val me = Account.user?.takeIf { !Feed.demo && Friends.myHandle != null }?.let { Friends.meAsPerson() }
+                    if (me != null) myPage = me
+                    else if (Account.available(context)) SettingsNav.open(SettingsPage.ACCOUNT)
+                },
                 onOpenBadges = { badgesOpen = true },
                 onEditProfile = if (Account.user != null && !Feed.demo) ({ editProfileOpen = true }) else null
             )
@@ -511,67 +583,6 @@ fun ProfileScreen(
 
         item { ProfileDashboard(history) }
 
-
-        item {
-            SettingsGroup(tr("Your training")) {
-                val p = userProfile
-                if (p.experience == null || p.goal == null) {
-                    Text(tr("Answer a few questions so the app can pick exercises, sets, reps and rest for you."), style = AppType.body, color = P.textSecondary)
-                } else {
-                    // The goal as the headline, the rest as chips: one long "Some · Build muscle · …"
-                    // line wrapped mid-phrase, and "Some" meant nothing without its question.
-                    Text(p.goal.label, style = AppType.title, color = P.textPrimary)
-                    Spacer(Modifier.height(10.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (p.daysPerWeek > 0) Pill(tr("{0} days a week", p.daysPerWeek), icon = Icons.Rounded.CalendarMonth)
-                        if (p.sessionMinutes > 0) Pill(tr("{0} min", p.sessionMinutes), icon = Icons.Rounded.Schedule)
-                        p.equipment?.let { Pill(it.label, icon = Icons.Rounded.FitnessCenter) }
-                        Pill(p.experience.detail, icon = Icons.AutoMirrored.Rounded.TrendingUp)
-                        p.focus?.takeIf { it != Focus.BALANCED }?.let { Pill(tr("Focus: {0}", it.label), color = P.accentPrimary, container = P.accentSoft) }
-                    }
-                    if (p.skipMuscles.isNotEmpty() || p.limits.isNotEmpty()) Spacer(Modifier.height(8.dp))
-                    if (p.skipMuscles.isNotEmpty()) {
-                        Text(tr("Not training: {0}", BUILDER_MUSCLES.filter { it in p.skipMuscles }.joinToString(", ") { shown(it) }), style = AppType.caption, color = P.textSecondary)
-                    }
-                    if (p.limits.isNotEmpty()) {
-                        Text(tr("Going easy on: {0}", p.limits.joinToString(", ") { it.label }), style = AppType.caption, color = P.textSecondary)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                SecondaryButton(if (p.experience == null) tr("Answer the questions") else tr("Change answers"), onEditTraining, Modifier.fillMaxWidth())
-            }
-        }
-
-        item {
-            SettingsGroup(tr("Training split")) {
-                val current = programFor(userProfile.splitProgram)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(shown(current.name), style = AppType.title, color = P.textPrimary)
-                        Text(tr("{0} days a week", current.splits.size), style = AppType.caption, color = P.textSecondary)
-                    }
-                    SecondaryButton(tr("Change"), { SettingsNav.open(SettingsPage.SPLIT) })
-                }
-                Spacer(Modifier.height(10.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    current.splits.forEach { Pill(shown(it.title)) }
-                }
-                Spacer(Modifier.height(12.dp))
-                SecondaryButton(
-                    if (current.isBuiltIn) tr("Customize") else tr("Edit"),
-                    {
-                        if (current.isBuiltIn) {
-                            // Built-in programs stay as they are; edits go to a copy.
-                            val copy = customizedCopy(current)
-                            LocalStorage.saveProgram(context, copy)
-                            onUpdateProfile(userProfile.copy(splitProgram = copy.id))
-                            onEditProgram(copy.id)
-                        } else onEditProgram(current.id)
-                    },
-                    Modifier.fillMaxWidth()
-                )
-            }
-        }
 
         // The app and its version, at the very bottom of Profile.
         item { AppFooter(Modifier.fillMaxWidth().padding(top = 10.dp)) }
@@ -1030,7 +1041,7 @@ enum class SettingsPage(val icon: ImageVector) {
     /** What's on the page, under its row on Profile. */
     val contents: String? get() = when (this) {
         SOCIAL -> tr("Notifications, blocked people, rules")
-        TRAINING -> tr("Units, rest timer, reminders")
+        TRAINING -> tr("Your answers, split, units, rest timer, reminders")
         DATA -> tr("Backups, Health Connect, Strong and Hevy")
         APP -> tr("Theme, language, help, about")
         else -> null

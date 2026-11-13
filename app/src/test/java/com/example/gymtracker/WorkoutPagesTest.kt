@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 
-/** Progress's weekly volume and a logged workout's page. */
+/** A logged workout's page and Profile's activity chart. */
 class WorkoutPagesTest {
 
     private fun set(w: String, r: String, warmup: Boolean = false) =
@@ -22,32 +22,6 @@ class WorkoutPagesTest {
     /** Wednesday 11 Nov 2026, 12:00, local time. */
     private val now = Calendar.getInstance().apply { set(2026, Calendar.NOVEMBER, 11, 12, 0, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
     private fun daysAgo(d: Int) = Calendar.getInstance().apply { timeInMillis = now; add(Calendar.DAY_OF_YEAR, -d) }.timeInMillis
-
-    @Test
-    fun weeks_startOnSunday_oldestFirst_andCountOnlyWorkSets() {
-        val history = listOf(
-            workout(daysAgo(0), "Push", bench(set("40", "10", warmup = true), set("100", "5"))), // this week: 500
-            workout(daysAgo(3), "Push", bench(set("100", "5"))), // Sunday 8 Nov: still this week
-            workout(daysAgo(4), "Push", bench(set("50", "10"))), // Saturday 7 Nov: last week
-            workout(daysAgo(200), "Push", bench(set("100", "10"))) // long before the chart
-        )
-        val weeks = weeklyVolumes(history, now)
-        assertEquals(VOLUME_WEEKS, weeks.size)
-        assertEquals(1000, weeks.last().volumeKg)
-        assertEquals(2, weeks.last().workouts)
-        assertEquals(500, weeks[weeks.lastIndex - 1].volumeKg)
-        assertEquals(1500, weeks.sumOf { it.volumeKg })
-        val sunday = Calendar.getInstance().apply { timeInMillis = weeks.last().startMillis }
-        assertEquals(Calendar.SUNDAY, sunday.get(Calendar.DAY_OF_WEEK))
-        assertEquals(8, sunday.get(Calendar.DAY_OF_MONTH))
-    }
-
-    @Test
-    fun usualWeek_leavesOutThisWeekAndWeeksOff() {
-        fun w(kg: Int) = WeekVolume(0L, kg, if (kg > 0) 1 else 0)
-        assertEquals(1500, typicalWeekVolume(listOf(w(1000), w(0), w(2000), w(9000))))
-        assertNull(typicalWeekVolume(listOf(w(1000), w(0), w(9000))))
-    }
 
     @Test
     fun summary_marksOneNewBestPerExercise_andComparesWithTheSameDay() {

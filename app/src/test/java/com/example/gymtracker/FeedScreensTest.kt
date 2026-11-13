@@ -106,7 +106,7 @@ class FeedScreensTest {
         compose.setContent {
             GymTheme(palette) {
                 androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(palette.bgPrimary)) {
-                    FeedTopBar(onPosts = false, canPost = true, onFriends = {}, onNewPost = {}, onMe = {}, onFindFriends = {})
+                    FeedTopBar(onPosts = false, canPost = true, onFriends = {}, onNewPost = {}, onFindFriends = {}, onSettings = {})
                     FeedList(list, listOf(maya, dan, noa).associateBy { it.uid }, onFriends = {}, onNewPost = {}, onOpenPerson = {})
                 }
             }

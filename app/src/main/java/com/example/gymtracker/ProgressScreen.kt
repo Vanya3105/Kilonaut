@@ -46,9 +46,7 @@ fun ProgressScreen(
     onOpenExercise: (String) -> Unit,
     onMergeExercises: (from: String, into: String) -> Unit,
     /** Goes up by one for each "Log body weight" shortcut: opens the weigh-in sheet. */
-    logWeightRequest: Int = 0,
-    /** The training calendar lives in History. */
-    onOpenCalendar: () -> Unit = {}
+    logWeightRequest: Int = 0
 ) {
     val P = LocalPalette.current
     val context = LocalContext.current
@@ -83,11 +81,7 @@ fun ProgressScreen(
             }
         }
 
-        item { ConsistencyCard(history, onOpenCalendar, Modifier.enterAnimation(0)) }
-
-        // Hidden until something weighted is logged: the card draws nothing then.
-        item { WeeklyVolumeCard(history, Modifier.enterAnimation(1)) }
-
+        // The streak lives on History and Profile, the volume chart on Profile: Progress is about lifts and body.
         item {
             SectionHeader(
                 tr("Best lifts"),

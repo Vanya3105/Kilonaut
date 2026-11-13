@@ -144,11 +144,7 @@ fun FeedScreen(history: List<CompletedWorkout>, active: Boolean = true, onTryWor
             onFindFriends = { friendsOpen = true },
             onNewPost = { composing = ComposeStart(null) },
             onTitleLongPress = if (debuggable) ({ Feed.showDemo() }) else null,
-            onSettings = { SettingsNav.openList() },
-            onMe = if (Feed.demo || (user != null && handle != null)) ({
-                person = if (Feed.demo) Friends.Person("demo-me", user?.name.orEmpty(), handle ?: "you")
-                else Friends.meAsPerson() ?: Friends.Person(user!!.uid, user.name.orEmpty(), handle.orEmpty())
-            }) else null
+            onSettings = { SettingsNav.openList() }
         )
         Box(Modifier.weight(1f)) {
         when {
@@ -205,7 +201,7 @@ internal val LocalTryWorkout = staticCompositionLocalOf<((CompletedWorkout) -> U
 
 /** "Feed" with Friends and New post, floating over the pages (white on photos, the theme's colours otherwise). */
 @Composable
-internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Unit, onNewPost: () -> Unit, onTitleLongPress: (() -> Unit)? = null, onMe: (() -> Unit)? = null, onFindFriends: (() -> Unit)? = null, onSettings: (() -> Unit)? = null) {
+internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Unit, onNewPost: () -> Unit, onTitleLongPress: (() -> Unit)? = null, onFindFriends: (() -> Unit)? = null, onSettings: (() -> Unit)? = null) {
     val P = LocalPalette.current
     val ink = if (onPosts) White else P.textPrimary
     Box(Modifier.fillMaxWidth()) {
@@ -221,16 +217,6 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                     tr("Feed"), style = AppType.display, color = ink,
                     modifier = if (onTitleLongPress != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onTitleLongPress() }) } else Modifier
                 )
-            }
-            if (onMe != null) {
-                // You: your page, with your posts and stats.
-                Box(
-                    Modifier.size(42.dp).clip(CircleShape).border(2.dp, if (onPosts) White.copy(alpha = 0.85f) else P.borderStrong, CircleShape)
-                        .padding(3.dp).clip(CircleShape).pressable(onClick = onMe)
-                ) {
-                    PersonAvatar(Friends.Person(Feed.me() ?: "demo-me", (Friends.myName ?: Account.user?.name).orEmpty(), Friends.myHandle.orEmpty()), 36.dp, image = ProfilePhoto.mine)
-                }
-                Spacer(Modifier.width(8.dp))
             }
             if (onFindFriends != null) {
                 // Friends live here, next to their workouts: your list, requests, and adding someone.

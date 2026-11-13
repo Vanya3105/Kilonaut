@@ -694,18 +694,11 @@ fun GymTrackerApp(
                         },
                         onDeleteWeight = { id -> deleteWeighIn(id) },
                         logWeightRequest = logWeightRequest,
-                        onOpenCalendar = { selectedTab = AppTab.HISTORY },
                         onOpenExercise = { openExercise = it },
                         onMergeExercises = { from, into -> mergeExercises(from, into) }
                     )
                     AppTab.FEED -> FeedScreen(history = history, active = selectedTab == AppTab.FEED, onTryWorkout = { repeatWorkout(it) })
-                    AppTab.PROFILE -> ProfileScreen(
-                        userProfile = userProfile,
-                        onUpdateProfile = { updateProfile(it) },
-                        onEditProgram = { editingProgramId = it },
-                        onEditTraining = { onboardingStart = 1; showOnboarding = true },
-                        history = history
-                    )
+                    AppTab.PROFILE -> ProfileScreen(userProfile = userProfile, history = history)
                 }
             }
             // Settings, from the gear on any tab: over the tab, under the tab bar.
@@ -725,6 +718,7 @@ fun GymTrackerApp(
                 },
                 onEditProgram = { editingProgramId = it },
                 onBuildSplit = { buildingSplit = it },
+                onEditTraining = { onboardingStart = 1; showOnboarding = true },
                 history = history
             )
             }

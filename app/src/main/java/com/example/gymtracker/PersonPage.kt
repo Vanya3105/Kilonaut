@@ -42,7 +42,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -108,13 +107,9 @@ fun PersonPage(person: Friends.Person, onClose: () -> Unit) {
     var blocking by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var friendsOpen by remember { mutableStateOf(false) }
-    var settingsOpen by remember { mutableStateOf(false) }
     if (editing) EditProfilePage(onClose = { editing = false })
     if (friendsOpen) FullPage(tr("Friends"), onClose = { friendsOpen = false }) {
         Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) { FriendsSection() }
-    }
-    if (settingsOpen) FullPage(tr("Social settings"), onClose = { settingsOpen = false }) {
-        Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) { SocialSettingsSection() }
     }
     reporting?.let { ReportSheet(it, onDismiss = { reporting = null }) }
     if (blocking) BlockDialog(person, onDismiss = { blocking = false }, onBlocked = onClose)
@@ -149,7 +144,7 @@ fun PersonPage(person: Friends.Person, onClose: () -> Unit) {
                     item(span = { GridItemSpan(3) }) { Locked(person, relation) }
                 } else {
                     if (relation == Relation.ME && !Feed.demo) item(span = { GridItemSpan(3) }) {
-                        MyActions(onEdit = { editing = true }, onFriends = { friendsOpen = true }, onSettings = { settingsOpen = true }, onShare = {
+                        MyActions(onEdit = { editing = true }, onFriends = { friendsOpen = true }, onShare = {
                             val h = person.handle.ifBlank { Friends.myHandle.orEmpty() }
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                                 .putExtra(android.content.Intent.EXTRA_TEXT, tr("Add me on Kilonaut: @{0}", h) + "\n" + appShareLink(context))
@@ -296,7 +291,7 @@ private fun Header(person: Friends.Person, relation: Relation, photo: androidx.c
 
 /** Your own page: Edit profile, Friends and settings, side by side. */
 @Composable
-private fun MyActions(onEdit: () -> Unit, onFriends: () -> Unit, onSettings: () -> Unit, onShare: () -> Unit) {
+private fun MyActions(onEdit: () -> Unit, onFriends: () -> Unit, onShare: () -> Unit) {
     val P = LocalPalette.current
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         @Composable
@@ -310,9 +305,6 @@ private fun MyActions(onEdit: () -> Unit, onFriends: () -> Unit, onSettings: () 
         Button(if (n == 1) tr("1 friend") else tr("{0} friends", n), Modifier.weight(1f), onFriends)
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(P.bgControl).pressable(onClick = onShare), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Share, tr("Share profile"), tint = P.textPrimary, modifier = Modifier.size(20.dp))
-        }
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(P.bgControl).pressable(onClick = onSettings), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Settings, tr("Social settings"), tint = P.textPrimary, modifier = Modifier.size(20.dp))
         }
     }
 }

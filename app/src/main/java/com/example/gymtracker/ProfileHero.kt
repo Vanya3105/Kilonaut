@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material3.Icon
@@ -38,7 +39,7 @@ import kotlin.math.sin
 /*
  * The top of Profile, like a player card: a banner in your colour, your photo ringed in the metal
  * of your best badge (foil for the developer), your name, a showcase of the badges you pinned, and
- * your totals. Tapping you opens the account; the showcase opens Badges.
+ * your totals. Tapping your name opens your page (or the account); the showcase opens Badges.
  */
 
 private val FOIL = listOf(Color(0xFF5EF2FF), Color(0xFF8B7CFF), Color(0xFFFF6FD8), Color(0xFFFF9F45), Color(0xFFFFF27A), Color(0xFF5EF2FF))
@@ -106,6 +107,8 @@ fun ProfileHero(
                         style = AppType.title, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
                     )
                     if (developer) { Spacer(Modifier.width(8.dp)); DeveloperTag() }
+                    // Your name leads somewhere: your page, or the account before you have one.
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
                 }
                 Text(
                     when {

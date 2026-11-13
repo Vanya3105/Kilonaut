@@ -119,29 +119,6 @@ private fun StreakHeadline(c: Consistency) {
  * Progress's opening card: the streak and the counts. The calendar itself lives in History (one
  * calendar, one place); a tap goes there.
  */
-@Composable
-fun ConsistencyCard(history: List<CompletedWorkout>, onOpenCalendar: () -> Unit, modifier: Modifier = Modifier) {
-    val P = LocalPalette.current
-    val c = remember(history) { computeConsistency(history) }
-    // Once per launch (the tab stays composed): the numbers count up.
-    val reveal = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { reveal.animateTo(1f, tween(700, delayMillis = 120, easing = FastOutSlowInEasing)) }
-    AppCard(modifier.fillMaxWidth(), onClick = onOpenCalendar) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { StreakHeadline(c) }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, tr("Training calendar"), tint = P.textTertiary)
-        }
-        Spacer(Modifier.height(14.dp))
-        Row {
-            val f = reveal.value
-            fun counted(n: Int) = "${(n * f).roundToInt()}"
-            Stat(tr("This month"), counted(c.thisMonth), Modifier.weight(1f))
-            Stat(tr("All time"), counted(c.total), Modifier.weight(1f))
-            Stat(tr("Last 6 months"), counted(c.days.sumOf { w -> w.sumOf { it.coerceAtLeast(0) } }), Modifier.weight(1f))
-        }
-    }
-}
-
 /**
  * History's overview: the streak and six months of training days. Tap a day to open it in the
  * month calendar; [selectedDayKey] (the day the month calendar shows) is ringed.
@@ -168,15 +145,6 @@ fun TrainingDaysCard(history: List<CompletedWorkout>, selectedDayKey: String?, o
             val cal = Calendar.getInstance().apply { timeInMillis = c.firstDayMillis; add(Calendar.DAY_OF_YEAR, index) }
             onPickDay(cal.timeInMillis)
         }) { reveal.value }
-    }
-}
-
-@Composable
-private fun Stat(label: String, value: String, modifier: Modifier) {
-    val P = LocalPalette.current
-    Column(modifier) {
-        Text(value, style = AppType.number, color = P.textPrimary)
-        Text(label, style = AppType.caption, color = P.textSecondary)
     }
 }
 
