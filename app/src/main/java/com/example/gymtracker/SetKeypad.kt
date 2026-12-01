@@ -1,5 +1,9 @@
 package com.example.gymtracker
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -193,13 +197,14 @@ fun SetValueBox(ref: FieldRef, set: SetEntry, type: ExerciseType, modifier: Modi
     val editor = LocalSetEditor.current
     val editing = editor != null && editor.target == ref
     val text = if (editing) shownText(editor.text, ref.field) else fieldText(set, ref.field, type)
-    val shape = RoundedCornerShape(12.dp)
-    val border by animateColorAsState(if (editing) P.accentPrimary else Color.Transparent, tween(150), label = "value_border")
-    // A done set's numbers sit straight on its green row: grey boxes on green looked muddy.
-    val fill by animateColorAsState(
-        when { editing -> P.bgElevated; set.isCompleted -> Color.Transparent; else -> P.bgControl },
-        tween(250), label = "value_fill"
+    // A reading on a scale, not a filled box: the number sits on a rule. The rule turns chalk and
+    // thickens while you type into it, green once the set is done.
+    val rule by animateColorAsState(
+        when { editing -> P.accentPrimary; set.isCompleted -> P.successText; else -> P.borderStrong },
+        tween(180), label = "value_rule"
     )
+    val ruleWidth by animateDpAsState(if (editing) 3.dp else 2.dp, tween(150), label = "value_rule_w")
+    val fill by animateColorAsState(if (editing) P.bgElevated else Color.Transparent, tween(180), label = "value_fill")
     val bring = remember { BringIntoViewRequester() }
     // Keep the box above the keypad once it has slid up.
     if (editing) LaunchedEffect(ref) { delay(260); bring.bringIntoView() }
@@ -207,9 +212,12 @@ fun SetValueBox(ref: FieldRef, set: SetEntry, type: ExerciseType, modifier: Modi
         modifier
             .height(SET_FIELD_HEIGHT)
             .bringIntoViewRequester(bring)
-            .clip(shape)
+            .clip(IronShapes.small)
             .background(fill)
-            .border(1.5.dp, border, shape)
+            .drawBehind {
+                val w = ruleWidth.toPx()
+                drawRect(rule, topLeft = Offset(0f, size.height - w), size = Size(size.width, w))
+            }
             .pressable(pressedScale = 0.95f) { editor?.open(ref, set, type) }
             // A screen reader would otherwise read a bare "20": say which value it is, with its unit.
             .semantics { contentDescription = spokenValue(ref.field, text) },
@@ -217,7 +225,7 @@ fun SetValueBox(ref: FieldRef, set: SetEntry, type: ExerciseType, modifier: Modi
     ) {
         Text(
             text.ifEmpty { "–" },
-            style = AppType.number,
+            style = AppType.bigNumber.copy(fontSize = 24.sp, lineHeight = 26.sp),
             color = if (text.isEmpty()) P.textTertiary else P.textPrimary,
             maxLines = 1
         )
@@ -262,9 +270,9 @@ fun SetKeypad(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+            .clip(IronShapes.sheet)
             .background(P.bgElevated)
-            .border(1.dp, P.borderSubtle, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+            .border(1.dp, P.borderSubtle, IronShapes.sheet)
             .navigationBarsPadding()
             .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)
     ) {
@@ -273,7 +281,7 @@ fun SetKeypad(
             if (onPlates != null) {
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(IronShapes.hex)
                         .background(P.bgControl)
                         .pressable(pressedScale = 0.95f, onClick = onPlates)
                         .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -288,7 +296,7 @@ fun SetKeypad(
                 tr("Done"),
                 style = AppType.label,
                 color = P.textPrimary,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable(onClick = onDone).padding(horizontal = 12.dp, vertical = 10.dp)
+                modifier = Modifier.clip(IronShapes.control).pressable(onClick = onDone).padding(horizontal = 12.dp, vertical = 10.dp)
             )
         }
         val gap = 6.dp
@@ -319,7 +327,7 @@ fun SetKeypad(
                         Modifier
                             .weight(1f)
                             .height(52.dp * 2 + gap)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(IronShapes.control)
                             .background(P.accentPrimary)
                             .pressable(pressedScale = 0.95f, onClick = if (hasNext) onNext else onDone),
                         contentAlignment = Alignment.Center
@@ -349,7 +357,7 @@ private fun RowScope.Key(onClick: () -> Unit, content: @Composable () -> Unit) {
         Modifier
             .weight(1f)
             .height(52.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(IronShapes.control)
             .background(LocalPalette.current.bgControl)
             .pressable(pressedScale = 0.93f, onClick = onClick),
         contentAlignment = Alignment.Center

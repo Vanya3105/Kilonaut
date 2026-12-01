@@ -94,13 +94,13 @@ fun ProfileHero(
                 Text(
                     tr("Edit profile"), style = AppType.label, color = P.textPrimary,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 4.dp)
-                        .clip(RoundedCornerShape(50)).background(P.bgControl).pressable(onClick = onEditProfile)
+                        .clip(IronShapes.hex).background(P.bgControl).pressable(onClick = onEditProfile)
                         .padding(horizontal = 16.dp, vertical = 9.dp)
                 )
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp)) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable(pressedScale = 0.98f, onClick = onOpenAccount).padding(vertical = 2.dp)) {
+            Column(Modifier.fillMaxWidth().clip(IronShapes.control).pressable(pressedScale = 0.98f, onClick = onOpenAccount).padding(vertical = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         user?.let { Friends.myName?.takeIf { n -> n.isNotBlank() } ?: it.name ?: it.email ?: tr("Signed in") } ?: tr("You"),
@@ -131,7 +131,7 @@ fun ProfileHero(
             Spacer(Modifier.height(16.dp))
             // The showcase: the developer's medal first, then the pinned ones; empty slots invite a pin.
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onOpenBadges).padding(vertical = 12.dp),
+                Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onOpenBadges).padding(vertical = 12.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 if (developer) ShowcaseSlot(tr("Developer")) { DeveloperMedal(58.dp) }
@@ -155,7 +155,7 @@ fun ProfileHero(
 private fun RowScope.HeroStat(value: String, label: String, onClick: (() -> Unit)? = null) {
     val P = LocalPalette.current
     Column(
-        Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).padding(vertical = 4.dp),
+        Modifier.weight(1f).clip(IronShapes.control).then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textPrimary, maxLines = 1)
@@ -213,8 +213,8 @@ private fun AvatarRing(developer: Boolean, tier: Int?, modifier: Modifier) {
 @Composable
 fun DeveloperTag(modifier: Modifier = Modifier) {
     Row(
-        modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF111016))
-            .border(1.dp, Brush.linearGradient(FOIL.dropLast(2)), RoundedCornerShape(8.dp))
+        modifier.clip(IronShapes.control).background(Color(0xFF111016))
+            .border(1.dp, Brush.linearGradient(FOIL.dropLast(2)), IronShapes.control)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

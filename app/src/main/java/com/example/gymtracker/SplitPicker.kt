@@ -71,7 +71,7 @@ fun SplitPicker(
     ) { CurrentSplitCard(it, cardActionLabel, onCardAction, contained) }
     Spacer(Modifier.height(4.dp))
     Row(
-        Modifier.clip(RoundedCornerShape(8.dp)).pressable { onBuild("") }.padding(vertical = 10.dp, horizontal = 4.dp),
+        Modifier.clip(IronShapes.control).pressable { onBuild("") }.padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.Add, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
@@ -98,7 +98,7 @@ private fun SearchBarButton(hint: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .height(50.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(IronShapes.control)
             .background(P.bgControl)
             .pressable(pressedScale = 0.98f, onClick = onClick)
             .padding(horizontal = 14.dp),
@@ -124,7 +124,7 @@ private fun CurrentSplitCard(program: SplitProgramInfo, actionLabel: String?, on
                     actionLabel,
                     style = AppType.label,
                     color = P.textPrimary,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(P.bgControl).pressable(onClick = onAction).padding(horizontal = 12.dp, vertical = 6.dp)
+                    modifier = Modifier.clip(IronShapes.hex).background(P.bgControl).pressable(onClick = onAction).padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
         }
@@ -137,7 +137,7 @@ private fun CurrentSplitCard(program: SplitProgramInfo, actionLabel: String?, on
                     shown(day.title),
                     style = AppType.label,
                     color = P.textPrimary,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(P.bgControl).padding(horizontal = 10.dp, vertical = 5.dp)
+                    modifier = Modifier.clip(IronShapes.hex).background(P.bgControl).padding(horizontal = 10.dp, vertical = 5.dp)
                 )
             }
         }
@@ -180,7 +180,7 @@ fun SplitPickerSheet(
                     tr("Done"),
                     style = AppType.label,
                     color = P.textPrimary,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable(onClick = onDismiss).padding(8.dp)
+                    modifier = Modifier.clip(IronShapes.control).pressable(onClick = onDismiss).padding(8.dp)
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -190,7 +190,7 @@ fun SplitPickerSheet(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(IronShapes.control)
                     .background(P.bgControl)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -226,7 +226,7 @@ fun SplitPickerSheet(
                         style = AppType.label,
                         color = fg,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(IronShapes.hex)
                             .background(bg)
                             .pressable(pressedScale = 0.94f) { days = if (isSel) null else d }
                             .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -280,7 +280,7 @@ private fun BuildRow(title: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .padding(top = 4.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(IronShapes.control)
             .background(P.accentSoft)
             .pressable(pressedScale = 0.98f, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -309,7 +309,7 @@ private fun SplitRow(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(IronShapes.control)
             .background(if (selected) P.accentSoft else Color.Transparent)
             .pressable(pressedScale = 0.98f, onClick = onClick)
             .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),

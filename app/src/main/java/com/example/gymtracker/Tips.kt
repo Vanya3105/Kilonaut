@@ -260,7 +260,7 @@ fun TipTourOverlay(tour: TipTour, onShowStep: (String) -> Unit = {}) {
                             tr("Skip"),
                             style = AppType.label,
                             color = P.textSecondary,
-                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable(onClick = ::close).padding(8.dp)
+                            modifier = Modifier.clip(IronShapes.control).pressable(onClick = ::close).padding(8.dp)
                         )
                         Spacer(Modifier.width(8.dp))
                         TipDots(tour.steps.size, tour.index)

@@ -99,23 +99,24 @@ fun AccountSection() {
         Row {
             Text(
                 tr("Sync now"), style = AppType.label, color = if (sync.running) P.textTertiary else P.textPrimary,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable(enabled = !sync.running) { CloudSync.request(context, now = true) }
+                modifier = Modifier.clip(IronShapes.control).pressable(enabled = !sync.running) { CloudSync.request(context, now = true) }
                     .padding(end = 16.dp, top = 10.dp, bottom = 10.dp)
             )
             Text(
                 tr("Sign out"), style = AppType.label, color = P.textSecondary,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable { confirmSignOut = true }.padding(horizontal = 16.dp, vertical = 10.dp)
+                modifier = Modifier.clip(IronShapes.control).pressable { confirmSignOut = true }.padding(horizontal = 16.dp, vertical = 10.dp)
             )
         }
         Text(
             tr("Delete account"), style = AppType.label, color = P.dangerText,
-            modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable { deletingAccount = true }.padding(end = 16.dp, top = 6.dp, bottom = 10.dp)
+            modifier = Modifier.clip(IronShapes.control).pressable { deletingAccount = true }.padding(end = 16.dp, top = 6.dp, bottom = 10.dp)
         )
     }
     if (deletingAccount) DeleteAccountDialog(onDismiss = { deletingAccount = false })
 
     if (confirmSignOut) {
         AlertDialog(
+            shape = IronShapes.card,
             onDismissRequest = { confirmSignOut = false },
             containerColor = P.bgElevated,
             title = { Text(tr("Sign out?"), style = AppType.headline, color = P.textPrimary) },
@@ -144,7 +145,7 @@ fun CloudQuestionHost() {
     @Composable
     fun Choice(title: String, detail: String, onClick: () -> Unit) {
         Column(
-            Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl)
+            Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(IronShapes.control).background(P.bgControl)
                 .pressable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Text(title, style = AppType.bodyStrong, color = P.textPrimary)
@@ -152,6 +153,7 @@ fun CloudQuestionHost() {
         }
     }
     AlertDialog(
+        shape = IronShapes.card,
         onDismissRequest = {},
         properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         containerColor = P.bgElevated,
@@ -231,7 +233,7 @@ fun GoogleButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     val bg = if (P.isDark) androidx.compose.ui.graphics.Color(0xFF131314) else androidx.compose.ui.graphics.Color.White
     val border = if (P.isDark) androidx.compose.ui.graphics.Color(0xFF8E918F) else androidx.compose.ui.graphics.Color(0xFF747775)
     val fg = if (P.isDark) androidx.compose.ui.graphics.Color(0xFFE3E3E3) else androidx.compose.ui.graphics.Color(0xFF1F1F1F)
-    val shape = RoundedCornerShape(12.dp)
+    val shape = IronShapes.card
     Row(
         Modifier
             .fillMaxWidth()
@@ -345,7 +347,7 @@ private fun EmailSignInSheet(onDismiss: () -> Unit) {
                 label = { Text(tr("Email")) },
                 singleLine = true,
                 textStyle = AppType.body.copy(color = P.textPrimary),
-                shape = RoundedCornerShape(10.dp),
+                shape = IronShapes.control,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 colors = colors,
                 modifier = Modifier.fillMaxWidth()
@@ -358,7 +360,7 @@ private fun EmailSignInSheet(onDismiss: () -> Unit) {
                 supportingText = if (creating) ({ Text(tr("At least 6 characters")) }) else null,
                 singleLine = true,
                 textStyle = AppType.body.copy(color = P.textPrimary),
-                shape = RoundedCornerShape(10.dp),
+                shape = IronShapes.control,
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
@@ -394,7 +396,7 @@ private fun EmailSignInSheet(onDismiss: () -> Unit) {
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 8.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(IronShapes.control)
                         .pressable {
                             if (!emailOk) {
                                 error = tr("Type your email first, then tap this again.")
@@ -547,6 +549,7 @@ private fun DeleteAccountDialog(onDismiss: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
+        shape = IronShapes.card,
         onDismissRequest = { if (!busy) onDismiss() },
         containerColor = P.bgElevated,
         title = { Text(tr("Delete your account?"), style = AppType.headline, color = P.textPrimary) },
@@ -559,7 +562,7 @@ private fun DeleteAccountDialog(onDismiss: () -> Unit) {
                 Spacer(Modifier.height(14.dp))
                 listOf(false to tr("Keep my training on this phone"), true to tr("Also delete it from this phone")).forEach { (wipe, label) ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).pressable(enabled = !busy) { wipePhone = wipe }.padding(vertical = 8.dp),
+                        Modifier.fillMaxWidth().clip(IronShapes.card).pressable(enabled = !busy) { wipePhone = wipe }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         androidx.compose.material3.RadioButton(
@@ -576,7 +579,7 @@ private fun DeleteAccountDialog(onDismiss: () -> Unit) {
                         label = { Text(tr("Your password")) }, singleLine = true, enabled = !busy,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        textStyle = AppType.body.copy(color = P.textPrimary), shape = RoundedCornerShape(10.dp),
+                        textStyle = AppType.body.copy(color = P.textPrimary), shape = IronShapes.control,
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = P.accentPrimary, unfocusedBorderColor = P.borderStrong),
                         modifier = Modifier.fillMaxWidth()
                     )

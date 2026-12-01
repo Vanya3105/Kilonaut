@@ -677,6 +677,7 @@ fun ActiveWorkoutScreen(
 
     if (confirmDiscard) {
         AlertDialog(
+            shape = IronShapes.card,
             onDismissRequest = { confirmDiscard = false },
             containerColor = P.bgElevated,
             title = { Text(if (isEditingPastWorkout) tr("Discard changes?") else tr("Discard this workout?"), style = AppType.headline, color = P.textPrimary) },
@@ -703,6 +704,7 @@ fun ActiveWorkoutScreen(
         val names = earlier.map(::number)
         val one = names.size == 1
         AlertDialog(
+            shape = IronShapes.card,
             onDismissRequest = { tickingAhead = null },
             containerColor = P.bgElevated,
             title = {
@@ -813,7 +815,7 @@ private fun WorkoutTopBar(
             PrimaryButton(if (isEditing) tr("Save") else tr("Finish"), onFinish, finishModifier, height = 40.dp)
             Box {
                 CircleIconButton(Icons.Rounded.MoreVert, tr("More options"), { menuOpen = true }, container = Color.Transparent, tint = P.textSecondary)
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated) {
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
                     DropdownMenuItem(
                         text = { Text(if (isEditing) tr("Discard changes") else tr("Discard workout"), style = AppType.body, color = P.dangerText) },
                         leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null, tint = P.dangerText) },
@@ -956,8 +958,8 @@ private fun ExerciseCard(
             val restPill = @Composable {
                 Box {
                     var restOpen by remember { mutableStateOf(false) }
-                    Pill(formatRestShort(exercise.restSeconds), icon = Icons.Rounded.Timer, modifier = Modifier.clip(RoundedCornerShape(50)).pressable { restOpen = true })
-                    DropdownMenu(expanded = restOpen, onDismissRequest = { restOpen = false }, containerColor = P.bgElevated) {
+                    Pill(formatRestShort(exercise.restSeconds), icon = Icons.Rounded.Timer, modifier = Modifier.clip(IronShapes.hex).pressable { restOpen = true })
+                    DropdownMenu(expanded = restOpen, onDismissRequest = { restOpen = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
                         RestChooser(tr("Rest between sets"), exercise.restSeconds) { restOpen = false; onSetExerciseRest(it) }
                     }
                 }
@@ -966,7 +968,7 @@ private fun ExerciseCard(
             val pillUnderName = isLargeText() && !collapsed
             ExerciseThumb(
                 exercise.name,
-                Modifier.padding(end = 10.dp).clip(RoundedCornerShape(10.dp)).pressable(pressedScale = 0.95f, onClick = onOpenDetails),
+                Modifier.padding(end = 10.dp).clip(IronShapes.control).pressable(pressedScale = 0.95f, onClick = onOpenDetails),
                 size = if (collapsed) 32.dp else 40.dp,
                 showEmpty = false
             )
@@ -974,7 +976,7 @@ private fun ExerciseCard(
                 Modifier
                     .weight(1f)
                     .then(nameModifier)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(IronShapes.control)
                     .pressable(pressedScale = 0.99f, onClick = onOpenDetails)
                     .padding(vertical = 2.dp, horizontal = 2.dp)
             ) {
@@ -1010,7 +1012,7 @@ private fun ExerciseCard(
             if (!pillUnderName) restPill()
             Box {
                 CircleIconButton(Icons.Rounded.MoreVert, tr("Exercise options"), { menuOpen = true }, size = 36.dp, container = Color.Transparent, tint = P.textSecondary)
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated) {
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
                     if (canLinkNext) {
                         DropdownMenuItem(
                             text = { Text(if (exercise.isSuperset) tr("Unlink from next") else tr("Superset with next"), style = AppType.body) },
@@ -1080,7 +1082,7 @@ private fun ExerciseCard(
             }
             if (note.isNotBlank()) {
                 Row(
-                    Modifier.padding(top = 8.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl).pressable(onClick = onOpenDetails).padding(horizontal = 10.dp, vertical = 6.dp),
+                    Modifier.padding(top = 8.dp).clip(IronShapes.control).background(P.bgControl).pressable(onClick = onOpenDetails).padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Rounded.PushPin, null, tint = P.textSecondary, modifier = Modifier.size(14.dp))
@@ -1217,7 +1219,7 @@ private fun RestChooser(label: String, current: Int, onPick: (Int) -> Unit) {
                     style = AppType.caption.copy(fontWeight = FontWeight.SemiBold),
                     color = if (sel) P.onAccentPrimary else P.textPrimary,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(IronShapes.hex)
                         .background(if (sel) P.accentPrimary else P.bgControl)
                         .pressable(pressedScale = 0.9f) { onPick(sec) }
                         .padding(horizontal = 9.dp, vertical = 6.dp)
@@ -1251,7 +1253,7 @@ private fun SuggestionLine(suggestion: Suggestion, alreadyApplied: Boolean, modi
                 style = AppType.label,
                 color = P.textPrimary,
                 maxLines = 1,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(P.bgControl).pressable(onClick = onUse).padding(horizontal = 12.dp, vertical = 7.dp)
+                modifier = Modifier.clip(IronShapes.hex).background(P.bgControl).pressable(onClick = onUse).padding(horizontal = 12.dp, vertical = 7.dp)
             )
         }
     }
@@ -1308,13 +1310,14 @@ private fun SetRow(
 ) {
     val P = LocalPalette.current
     val rowBg by animateColorAsState(if (set.isCompleted) P.successSurface else Color.Transparent, tween(250), label = "set_row")
-    val rowBorder by animateColorAsState(if (isNext && !set.isCompleted) P.accentPrimary.copy(alpha = 0.55f) else Color.Transparent, tween(300), label = "set_next")
     var menuOpen by remember { mutableStateOf(false) }
     var platesOpen by remember { mutableStateOf(false) }
     val (badgeText, badgeFg, badgeBg) = when {
         set.isWarmupSet -> Triple(tr("W"), P.warningText, P.warningSurface)
         set.intensityType == "DROP" -> Triple(tr("D"), P.dangerText, P.dangerSurface)
         set.intensityType == "REST_PAUSE" -> Triple(tr("RP"), P.textSecondary, P.bgControl)
+        // The set you're on gets a chalk tag: that, not a box round the row, says "this one".
+        isNext && !set.isCompleted -> Triple("$workNumber", P.onAccentPrimary, P.accentPrimary)
         else -> Triple("$workNumber", P.textPrimary, if (set.isCompleted) Color.Transparent else P.bgControl)
     }
 
@@ -1322,9 +1325,8 @@ private fun SetRow(
         rowModifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(IronShapes.small)
             .background(rowBg)
-            .border(1.5.dp, rowBorder, RoundedCornerShape(12.dp))
             .padding(vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1332,7 +1334,7 @@ private fun SetRow(
             Box(
                 Modifier
                     .size(30.dp)
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(IronShapes.small)
                     .background(badgeBg)
                     .pressable(pressedScale = 0.88f) { haptics.tick(); menuOpen = true },
                 contentAlignment = Alignment.Center
@@ -1340,7 +1342,7 @@ private fun SetRow(
                 if (isPr && set.intensityType == "NORMAL") Icon(Icons.Rounded.EmojiEvents, tr("Personal best"), tint = P.warningText, modifier = Modifier.size(16.dp))
                 else Text(badgeText, style = AppType.label.copy(fontWeight = FontWeight.SemiBold), color = badgeFg)
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated) {
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
                 // Drop sets and rest-pause only mean something when there's a load to change.
                 val kinds = if (type.hasWeightSuggestions) listOf("NORMAL" to tr("Working set"), "WARMUP" to tr("Warm-up"), "DROP" to tr("Drop set"), "REST_PAUSE" to tr("Rest-pause"))
                 else listOf("NORMAL" to tr("Working set"), "WARMUP" to tr("Warm-up"))
@@ -1409,7 +1411,7 @@ private fun PreviousCell(previous: SetEntry?, type: ExerciseType, modifier: Modi
         modifier
             .width(PREVIOUS_WIDTH)
             .height(SET_FIELD_HEIGHT)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(IronShapes.control)
             .then(if (previous != null) Modifier.pressable(pressedScale = 0.92f) { onCopy(previous) } else Modifier),
         contentAlignment = Alignment.Center
     ) {
@@ -1427,8 +1429,10 @@ private fun PreviousCell(previous: SetEntry?, type: ExerciseType, modifier: Modi
 @Composable
 private fun CheckButton(done: Boolean, onClick: () -> Unit) {
     val P = LocalPalette.current
-    // Done is green, like its row: an orange tick on a green row read as two different meanings.
-    val bg by animateColorAsState(if (done) P.successText else P.bgControl, tween(200), label = "check_bg")
+    // An empty machined slot until the set is done, then a solid green block: done is green, like
+    // its row.
+    val bg by animateColorAsState(if (done) P.successText else Color.Transparent, tween(200), label = "check_bg")
+    val edge by animateColorAsState(if (done) P.successText else P.borderStrong, tween(200), label = "check_edge")
     val fg by animateColorAsState(if (done) P.bgCard else P.textTertiary, tween(200), label = "check_fg")
     val pop = remember { Animatable(1f) }
     var previous by remember { mutableStateOf(done) }
@@ -1444,8 +1448,9 @@ private fun CheckButton(done: Boolean, onClick: () -> Unit) {
         Modifier
             .size(44.dp, SET_FIELD_HEIGHT)
             .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
-            .clip(RoundedCornerShape(12.dp))
+            .clip(IronShapes.control)
             .background(bg)
+            .border(1.5.dp, edge, IronShapes.control)
             .pressable(pressedScale = 0.88f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -1661,7 +1666,7 @@ private fun FinishSheet(
             if (bests.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
                 Column(
-                    Modifier.fillMaxWidth().enterAnimation(6).clip(RoundedCornerShape(12.dp)).background(P.warningSurface).padding(horizontal = 14.dp, vertical = 12.dp)
+                    Modifier.fillMaxWidth().enterAnimation(6).clip(IronShapes.card).background(P.warningSurface).padding(horizontal = 14.dp, vertical = 12.dp)
                 ) {
                     Text(tr("New bests"), style = AppType.overline, color = P.warningText)
                     bests.forEach { (ex, set) ->
@@ -1677,13 +1682,13 @@ private fun FinishSheet(
 
             if (skipped.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.warningSurface).padding(14.dp)) {
+                Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.warningSurface).padding(14.dp)) {
                     Text(tr("You skipped {0}: {1}", skipped.size, skipped.joinToString(", ") { shown(it.name) }), style = AppType.label.copy(fontWeight = FontWeight.Normal), color = P.textPrimary)
                     Text(
                         tr("Do them now"),
                         style = AppType.label,
                         color = P.warningText,
-                        modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).pressable(onClick = onUnskipAll).padding(vertical = 4.dp)
+                        modifier = Modifier.padding(top = 8.dp).clip(IronShapes.control).pressable(onClick = onUnskipAll).padding(vertical = 4.dp)
                     )
                 }
             }
@@ -1693,7 +1698,7 @@ private fun FinishSheet(
             Spacer(Modifier.height(16.dp))
             val preview = remember(photoPath) { PhotoStorage.loadImageBitmap(photoPath) }
             if (preview != null) {
-                Box(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(12.dp))) {
+                Box(Modifier.fillMaxWidth().height(180.dp).clip(IronShapes.card)) {
                     Image(preview, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     CircleIconButton(
                         Icons.Rounded.Close, tr("Remove photo"), onClearPhoto,
@@ -1770,7 +1775,7 @@ private fun NoteField(note: String, onChange: (String) -> Unit) {
         textStyle = AppType.body.copy(color = P.textPrimary),
         minLines = 2,
         maxLines = 5,
-        shape = RoundedCornerShape(10.dp),
+        shape = IronShapes.control,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = P.accentPrimary, unfocusedBorderColor = P.borderStrong),
         modifier = Modifier.fillMaxWidth()

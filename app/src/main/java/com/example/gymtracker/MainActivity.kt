@@ -1357,33 +1357,32 @@ private fun pageExit(end: Int) =
 @Composable
 private fun BottomNavBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
     val P = LocalPalette.current
+    // A flat rail with a hairline on top; the open tab is marked by a chalk bar on that edge.
     Column(
         Modifier
             .fillMaxWidth()
-            .shadow(if (P.isDark) 0.dp else 16.dp, spotColor = P.shadow.copy(alpha = 0.12f), ambientColor = P.shadow.copy(alpha = 0.06f))
             .background(P.bgCard)
     ) {
-        if (P.isDark) Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 8.dp)
+                .padding(horizontal = 8.dp)
+                .padding(bottom = 8.dp)
         ) {
             val tabWidth = maxWidth / AppTab.entries.size
-            val pillWidth = 64.dp
-            val pillX by animateDpAsState(
-                tabWidth * selected.ordinal + (tabWidth - pillWidth) / 2,
+            val barWidth = 36.dp
+            val barX by animateDpAsState(
+                tabWidth * selected.ordinal + (tabWidth - barWidth) / 2,
                 spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium),
-                label = "nav_pill_x"
+                label = "nav_bar_x"
             )
             Box(
                 Modifier
-                    .padding(top = 4.dp)
-                    .offset(x = pillX)
-                    .size(pillWidth, 34.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(P.bgControl)
+                    .offset(x = barX)
+                    .size(barWidth, 3.dp)
+                    .background(P.accentPrimary)
             )
             Row(Modifier.fillMaxWidth()) {
                 AppTab.entries.forEach { tab ->
@@ -1400,13 +1399,12 @@ private fun BottomNavBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
                             .pressable(pressedScale = 0.92f, role = Role.Tab) { onSelect(tab) }
                             .semantics { this.selected = isSelected }
-                            .padding(vertical = 4.dp),
+                            .padding(top = 10.dp, bottom = 2.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Box(Modifier.height(34.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) {
                             Crossfade(isSelected, animationSpec = tween(180), label = "nav_icon_fill") { sel ->
                                 Icon(
                                     if (sel) tab.icon else tab.idleIcon,
@@ -1423,7 +1421,11 @@ private fun BottomNavBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
                         }
                         Spacer(Modifier.height(1.dp))
                         CappedTextSize {
-                            Text(tab.label, style = AppType.caption, color = labelColor, maxLines = 1, softWrap = false)
+                            Text(
+                                tab.label,
+                                style = AppType.caption.copy(fontWeight = if (isSelected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal),
+                                color = labelColor, maxLines = 1, softWrap = false
+                            )
                         }
                     }
                 }

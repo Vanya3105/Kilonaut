@@ -122,9 +122,9 @@ data class ComposeStart(val workout: CompletedWorkout?)
 @Composable
 internal fun WorkoutBlock(w: WorkoutPost, full: Boolean) {
     val P = LocalPalette.current
-    Column(Modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl).padding(14.dp)) {
+    Column(Modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(IronShapes.card).background(P.bgControl).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(P.accentSoft), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).clip(IronShapes.control).background(P.accentSoft), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.FitnessCenter, null, tint = P.accentPrimary, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(10.dp))
@@ -228,7 +228,7 @@ internal fun PostComposer(start: CompletedWorkout?, history: List<CompletedWorko
         actions = {
             val bg by androidx.compose.animation.animateColorAsState(if (canPost) P.accentPrimary else P.bgControl, label = "post_bg")
             Box(
-                Modifier.clip(RoundedCornerShape(50)).background(bg)
+                Modifier.clip(IronShapes.hex).background(bg)
                     .pressable(enabled = canPost) {
                         busy = true
                         scope.launch {
@@ -311,12 +311,12 @@ internal fun PostComposer(start: CompletedWorkout?, history: List<CompletedWorko
             history.sortedByDescending { it.id }.take(12).forEach { w ->
                 val selected = workout?.id == w.id
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(IronShapes.card)
                         .background(if (selected) P.accentSoft else Color.Transparent)
                         .pressable { workout = w; picking = false }.padding(horizontal = 12.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (selected) P.accentPrimary else P.bgControl), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(IronShapes.card).background(if (selected) P.accentPrimary else P.bgControl), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.FitnessCenter, null, tint = if (selected) P.onAccentPrimary else P.textSecondary, modifier = Modifier.size(20.dp))
                     }
                     Spacer(Modifier.width(12.dp))
@@ -341,8 +341,8 @@ private fun MiniFeedPage(post: Feed.Post) {
     val full = androidx.compose.ui.unit.DpSize(380.dp, 720.dp)
     val scale = 0.5f
     Box(
-        Modifier.size(full.width * scale, full.height * scale).clip(RoundedCornerShape(26.dp))
-            .border(6.dp, P.textPrimary.copy(alpha = 0.9f), RoundedCornerShape(26.dp)).background(Color.Black),
+        Modifier.size(full.width * scale, full.height * scale).clip(IronShapes.card)
+            .border(6.dp, P.textPrimary.copy(alpha = 0.9f), IronShapes.card).background(Color.Black),
         contentAlignment = Alignment.Center
     ) {
         Box(Modifier.requiredSize(full).graphicsLayer { scaleX = scale; scaleY = scale }) {
@@ -355,8 +355,8 @@ private fun MiniFeedPage(post: Feed.Post) {
 private fun AttachTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val P = LocalPalette.current
     Column(
-        modifier.height(132.dp).clip(RoundedCornerShape(14.dp)).background(P.bgCard)
-            .border(1.5.dp, P.borderStrong, RoundedCornerShape(14.dp))
+        modifier.height(132.dp).clip(IronShapes.card).background(P.bgCard)
+            .border(1.5.dp, P.borderStrong, IronShapes.card)
             .pressable(enabled = enabled, onClick = onClick).padding(14.dp)
             .graphicsLayer { alpha = if (enabled) 1f else 0.5f },
         verticalArrangement = Arrangement.SpaceBetween
@@ -375,7 +375,7 @@ private fun AttachTile(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
 private fun RemovableTag(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onRemove: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(P.accentSoft).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        Modifier.clip(IronShapes.hex).background(P.accentSoft).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, null, tint = P.accentPrimary, modifier = Modifier.size(16.dp))
@@ -392,7 +392,7 @@ private fun RemovableTag(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 private fun AttachChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(P.bgControl).pressable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.clip(IronShapes.hex).background(P.bgControl).pressable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, null, tint = P.textPrimary, modifier = Modifier.size(19.dp))

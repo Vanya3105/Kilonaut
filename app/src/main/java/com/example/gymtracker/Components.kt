@@ -107,6 +107,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.sp
 
 // ============================================================================
 // PRESS FEEDBACK
@@ -185,11 +193,11 @@ private class PressScaleNode(
 // SURFACES
 // ============================================================================
 
-val CardShape = RoundedCornerShape(10.dp)
+val CardShape: Shape = IronShapes.card
 
 /**
- * The app's base card. Light mode lifts it with a soft warm shadow; dark mode separates it with a
- * slightly lighter tone and a hairline border (shadows don't read on dark backgrounds).
+ * The app's base card: a flat steel tag, one corner cut. No shadow in either theme: a hairline
+ * edge separates it, the way plates sit flat on a rack.
  */
 @Composable
 fun AppCard(
@@ -203,26 +211,24 @@ fun AppCard(
 ) {
     val P = LocalPalette.current
     val bg = color ?: if (elevated) P.bgElevated else P.bgCard
-    val shadowed = if (!P.isDark) {
-        // Cards sit on a grey page; a hairline shadow is enough to lift them.
-        modifier.shadow(
-            elevation = if (elevated) 3.dp else 1.dp,
-            shape = shape,
-            ambientColor = P.shadow.copy(alpha = 0.06f),
-            spotColor = P.shadow.copy(alpha = 0.08f)
-        )
-    } else modifier
     Column(
-        modifier = shadowed
+        modifier = modifier
             .clip(shape)
             .background(bg)
-            .border(1.dp, if (P.isDark) P.borderSubtle else P.borderSubtle.copy(alpha = 0.6f), shape)
+            .border(1.dp, if (elevated) P.borderStrong else P.borderSubtle, shape)
             .then(if (onClick != null) Modifier.pressable(pressedScale = 0.985f, onClick = onClick) else Modifier)
             .padding(contentPadding),
         content = content
     )
 }
 
+/** How far a [PrimaryButton]'s face stands above its edge; pressing sinks it flush. */
+private val ButtonDepth = 4.dp
+
+/**
+ * The main action: a chalk plate with a darker edge under it. Pressing pushes the face down onto
+ * the edge, a physical press rather than a ripple-and-shrink.
+ */
 @Composable
 fun PrimaryButton(
     text: String,
@@ -230,18 +236,31 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    height: Dp = 54.dp
+    height: Dp = 56.dp
 ) {
     val P = LocalPalette.current
-    val shape = RoundedCornerShape(12.dp)
-    // Flat and solid: a gradient and a coloured glow made it look like a toy.
-    val bg = SolidColor(if (enabled) P.accentPrimary else P.bgControl)
+    val shape = IronShapes.control
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val depth = if (enabled) ButtonDepth else 0.dp
+    val sink by animateDpAsState(if (pressed && enabled) depth else 0.dp, spring(dampingRatio = 0.7f, stiffness = 1600f), label = "button_sink")
+    val face = if (enabled) P.accentPrimary else P.bgControl
+    val edge = if (P.isDark) face.darken(0.42f) else face.darken(0.55f)
     Row(
         modifier = modifier
             .height(height)
+            .drawBehind {
+                if (depth > 0.dp) {
+                    val d = depth.toPx()
+                    translate(top = d) {
+                        drawOutline(shape.createOutline(Size(size.width, size.height - d), layoutDirection, this), edge)
+                    }
+                }
+            }
+            .padding(top = sink, bottom = depth - sink)
             .clip(shape)
-            .background(bg)
-            .pressable(enabled = enabled, onClick = onClick)
+            .background(face)
+            .clickable(interactionSource = source, indication = ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
@@ -251,7 +270,7 @@ fun PrimaryButton(
             Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = AppType.bodyStrong, color = fg)
+        Text(text, style = AppType.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -267,11 +286,12 @@ fun SecondaryButton(
 ) {
     val P = LocalPalette.current
     val fg = if (enabled) contentColor ?: P.textPrimary else P.textTertiary
+    // An outlined plate: the edge carries it, no fill, so it never competes with the main action.
     Row(
         modifier = modifier
             .height(height)
-            .clip(RoundedCornerShape(10.dp))
-            .background(P.bgControl)
+            .clip(IronShapes.control)
+            .border(1.5.dp, if (enabled) P.borderStrong else P.borderSubtle, IronShapes.control)
             .pressable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.Center,
@@ -281,10 +301,11 @@ fun SecondaryButton(
             Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = AppType.label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = AppType.button.copy(fontSize = 17.sp), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
+/** A square icon button with chamfered corners (the name is older than the shape). */
 @Composable
 fun CircleIconButton(
     icon: ImageVector,
@@ -297,10 +318,11 @@ fun CircleIconButton(
     enabled: Boolean = true
 ) {
     val P = LocalPalette.current
+    val shape = if (size < 40.dp) IronShapes.small else IronShapes.control
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
+            .clip(shape)
             .background(container ?: P.bgControl)
             .pressable(enabled = enabled, pressedScale = 0.9f, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -313,6 +335,7 @@ fun CircleIconButton(
     }
 }
 
+/** A small hex tag, the shape of a hex dumbbell's head. */
 @Composable
 fun Pill(
     text: String,
@@ -323,9 +346,9 @@ fun Pill(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
+            .clip(IronShapes.hex)
             .background(container)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = 13.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
@@ -340,52 +363,51 @@ fun Pill(
 fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
     val P = LocalPalette.current
     Row(
-        modifier = modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.Bottom
     ) {
-        Text(title, style = AppType.headline, color = P.textPrimary, modifier = Modifier.weight(1f))
+        Text(title, style = AppType.title.copy(fontSize = 22.sp, lineHeight = 24.sp), color = P.textPrimary, modifier = Modifier.weight(1f))
         if (action != null && onAction != null) {
             // Quiet on purpose: the accent is kept for the screen's main action.
             Text(
                 action,
                 style = AppType.label,
                 color = P.textSecondary,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable(onClick = onAction).padding(horizontal = 6.dp, vertical = 4.dp)
+                modifier = Modifier.clip(IronShapes.small).pressable(onClick = onAction).padding(horizontal = 6.dp, vertical = 4.dp)
             )
         }
     }
 }
 
+/** A number on a rule, like a reading on a scale: no box, the line above carries it. */
 @Composable
 fun StatTile(value: String, label: String, modifier: Modifier = Modifier, valueColor: Color? = null) {
     val P = LocalPalette.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(P.bgControl)
-            .padding(vertical = 12.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .drawBehind { drawRect(P.borderStrong, size = Size(size.width, 2.dp.toPx())) }
+            .padding(top = 8.dp, bottom = 4.dp, end = 4.dp)
     ) {
-        RollingText(value, style = AppType.number.copy(fontSize = AppType.headline.fontSize), color = valueColor ?: P.textPrimary)
-        Spacer(Modifier.height(2.dp))
+        RollingText(value, style = AppType.bigNumber.copy(fontSize = 26.sp, lineHeight = 28.sp), color = valueColor ?: P.textPrimary)
         Text(label, style = AppType.caption, color = P.textSecondary, maxLines = 1)
     }
 }
 
-/** An icon in a quiet ring, a title and a line under it. */
+/** An icon on a plate (a disc with its inner rim), a title and a line under it. */
 @Composable
 fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
-                val c = center
-                drawCircle(P.bgControl, size.minDimension * 0.34f, c)
+                val r = size.minDimension * 0.44f
+                drawCircle(P.bgControl, r, center)
+                drawCircle(P.borderStrong, r * 0.74f, center, style = Stroke(1.5.dp.toPx()))
             }
             Icon(icon, null, tint = P.textSecondary, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(14.dp))
-        Text(title, style = AppType.bodyStrong, color = P.textPrimary)
+        Text(title, style = AppType.headline, color = P.textPrimary)
         Spacer(Modifier.height(4.dp))
         Text(body, style = AppType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = P.textSecondary, textAlign = TextAlign.Center)
     }
@@ -395,7 +417,10 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
 // CONTROLS
 // ============================================================================
 
-/** Segmented control whose highlight slides between options. */
+/**
+ * Options on a rail: the picked one is marked by a chalk bar sliding along the bottom (a sleeve
+ * on a bar), not a raised pill.
+ */
 @Composable
 fun <T> SegmentedControl(
     options: List<Pair<T, String>>,
@@ -410,9 +435,6 @@ fun <T> SegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 42.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(P.bgControl)
-            .padding(3.dp)
     ) {
         val segmentWidth = maxWidth / options.size
         val indicatorOffset by animateDpAsState(
@@ -421,14 +443,14 @@ fun <T> SegmentedControl(
             label = "segment_indicator"
         )
         Box(Modifier.matchParentSize()) {
+            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp).background(P.borderSubtle))
             Box(
                 Modifier
+                    .align(Alignment.BottomStart)
                     .offset(x = indicatorOffset)
                     .width(segmentWidth)
-                    .fillMaxHeight()
-                    .shadow(if (P.isDark) 0.dp else 2.dp, RoundedCornerShape(11.dp), spotColor = P.shadow.copy(alpha = 0.2f))
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(if (P.isDark) P.borderStrong else P.bgCard)
+                    .height(4.dp)
+                    .background(P.accentPrimary)
             )
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -438,20 +460,19 @@ fun <T> SegmentedControl(
                     Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .heightIn(min = 36.dp)
-                        .clip(RoundedCornerShape(11.dp))
+                        .heightIn(min = 38.dp)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                             role = Role.Tab
                         ) { onSelect(value) }
                         .semantics { this.selected = isSel }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                        .padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         label,
-                        style = AppType.label,
+                        style = AppType.button.copy(fontSize = 17.sp),
                         color = if (isSel) P.textPrimary else P.textSecondary,
                         maxLines = 2,
                         textAlign = TextAlign.Center
@@ -468,7 +489,7 @@ fun ToggleRow(title: String, subtitle: String? = null, checked: Boolean, onCheck
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(IronShapes.control)
             .pressable(pressedScale = 0.99f, role = Role.Switch) { onCheckedChange(!checked) }
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -478,18 +499,37 @@ fun ToggleRow(title: String, subtitle: String? = null, checked: Boolean, onCheck
             if (subtitle != null) Text(subtitle, style = AppType.caption, color = P.textSecondary)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                // A white thumb on the accent track, like the system switches.
-                checkedThumbColor = Color.White,
-                checkedTrackColor = P.accentPrimary,
-                checkedBorderColor = Color.Transparent,
-                uncheckedThumbColor = P.textTertiary,
-                uncheckedTrackColor = P.bgControl,
-                uncheckedBorderColor = Color.Transparent
+        IronSwitch(checked, onCheckedChange)
+    }
+}
+
+/**
+ * On/off as a block sliding in a machined slot; the slot fills behind it. Replaces Material's
+ * rounded switch.
+ */
+@Composable
+fun IronSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val P = LocalPalette.current
+    val t by animateFloatAsState(if (checked) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium), label = "switch")
+    val slot = lerp(P.bgControl, P.accentPrimary, t)
+    val block = lerp(P.textTertiary, P.onAccentPrimary, t)
+    Box(
+        modifier
+            .size(52.dp, 30.dp)
+            .clip(IronShapes.small)
+            .background(slot)
+            .then(
+                if (onCheckedChange != null) Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                else Modifier
             )
+            .padding(4.dp)
+    ) {
+        Box(
+            Modifier
+                .offset(x = 22.dp * t)
+                .size(22.dp)
+                .clip(IronShapes.small)
+                .background(block)
         )
     }
 }
@@ -512,7 +552,7 @@ fun NumberStepper(
     Row(
         modifier = modifier
             .height(height)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(IronShapes.control)
             .background(P.bgControl),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -615,6 +655,10 @@ fun ProgressRing(
     }
 }
 
+/**
+ * Progress as a bar's knurling: a square-ended track, filled with a cross-hatched grip pattern
+ * up to the value.
+ */
 @Composable
 fun AnimatedProgressBar(
     progress: Float,
@@ -628,8 +672,25 @@ fun AnimatedProgressBar(
         animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow),
         label = "progress"
     )
-    Box(modifier.fillMaxWidth().height(height).clip(CircleShape).background(trackColor)) {
-        Box(Modifier.fillMaxWidth(animated).fillMaxHeight().clip(CircleShape).background(color))
+    Canvas(modifier.fillMaxWidth().height(height)) {
+        drawRect(trackColor)
+        val w = size.width * animated
+        if (w <= 0f) return@Canvas
+        drawRect(color, size = Size(w, size.height))
+        // Knurling only shows once the bar is thick enough to read it.
+        if (size.height >= 5.dp.toPx()) {
+            val groove = color.darken(0.3f)
+            val step = 4.dp.toPx()
+            val stroke = 1.dp.toPx()
+            clipRect(right = w) {
+                var x = -size.height
+                while (x < w + size.height) {
+                    drawLine(groove, Offset(x, 0f), Offset(x + size.height, size.height), stroke)
+                    drawLine(groove, Offset(x + size.height, 0f), Offset(x, size.height), stroke)
+                    x += step
+                }
+            }
+        }
     }
 }
 
@@ -924,7 +985,7 @@ fun AppBottomSheet(
         containerColor = P.bgElevated,
         contentColor = P.textPrimary,
         scrimColor = Color.Black.copy(alpha = if (P.isDark) 0.6f else 0.35f),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = IronShapes.sheet,
         dragHandle = {
             Box(
                 Modifier

@@ -113,7 +113,7 @@ internal fun PostCard(
         // Who and when.
         Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).pressable(pressedScale = 0.98f) { onPerson(post.author) },
+                Modifier.weight(1f).clip(IronShapes.card).pressable(pressedScale = 0.98f) { onPerson(post.author) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PersonAvatar(post.author, 40.dp)
@@ -145,7 +145,7 @@ internal fun PostCard(
             )
             if (overflows || expanded) Text(
                 if (expanded) tr("less") else tr("more"), style = AppType.label, color = P.textSecondary,
-                modifier = Modifier.padding(start = 10.dp, top = 2.dp).clip(RoundedCornerShape(6.dp)).pressable { expanded = !expanded }.padding(4.dp)
+                modifier = Modifier.padding(start = 10.dp, top = 2.dp).clip(IronShapes.small).pressable { expanded = !expanded }.padding(4.dp)
             )
         }
 
@@ -202,7 +202,7 @@ internal fun PostCard(
         likedByText(post, people)?.let {
             Text(
                 it, style = AppType.caption, color = P.textSecondary,
-                modifier = Modifier.padding(start = 10.dp, bottom = 6.dp).clip(RoundedCornerShape(8.dp)).pressable { likersOpen = true }.padding(4.dp)
+                modifier = Modifier.padding(start = 10.dp, bottom = 6.dp).clip(IronShapes.control).pressable { likersOpen = true }.padding(4.dp)
             )
         }
     }
@@ -212,7 +212,7 @@ internal fun PostCard(
 private fun CardAction(icon: ImageVector, tint: Color, count: String?, description: String, scale: Float = 1f, onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(50)).pressable(pressedScale = 0.9f, onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp),
+        Modifier.clip(IronShapes.hex).pressable(pressedScale = 0.9f, onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, description, tint = tint, modifier = Modifier.size(22.dp).graphicsLayer { scaleX = scale; scaleY = scale })

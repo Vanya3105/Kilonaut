@@ -154,7 +154,7 @@ fun WelcomeScreen(activity: Activity, haptics: Haptics, onContinue: () -> Unit, 
                             style = AppType.caption,
                             color = P.textTertiary,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(IronShapes.control)
                                 .pressable {
                                     try {
                                         context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_POLICY_URL)))
@@ -211,7 +211,7 @@ private fun TextLink(text: String, enabled: Boolean = true, onClick: () -> Unit)
         color = if (enabled) P.textSecondary else P.textTertiary,
         modifier = Modifier
             .padding(top = 6.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(IronShapes.control)
             .pressable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     )
@@ -224,7 +224,7 @@ private fun LanguageChip(current: AppLanguage, onSelect: (AppLanguage) -> Unit) 
     Box {
         Row(
             Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(IronShapes.hex)
                 .background(P.bgControl)
                 .pressable { open = true }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -235,7 +235,7 @@ private fun LanguageChip(current: AppLanguage, onSelect: (AppLanguage) -> Unit) 
             Text(current.label, style = AppType.label, color = P.textPrimary)
             Icon(Icons.Rounded.ExpandMore, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = P.bgElevated) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
             AppLanguage.entries.forEach { lang ->
                 DropdownMenuItem(
                     text = { Text(lang.label, style = AppType.body, color = P.textPrimary) },

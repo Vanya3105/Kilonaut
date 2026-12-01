@@ -506,7 +506,7 @@ fun TrainingMaxRow(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(IronShapes.control)
             .background(P.bgControl)
             .pressable(pressedScale = 0.99f) { editing = true }
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -527,6 +527,7 @@ fun TrainingMaxRow(
             mutableStateOf((currentKg ?: suggestedTrainingMaxKg(best1RmKg)).let { if (it > 0f) it.toString() else "" })
         }
         AlertDialog(
+            shape = IronShapes.card,
             onDismissRequest = { editing = false },
             containerColor = P.bgElevated,
             title = { Text(tr("Training max"), style = AppType.headline, color = P.textPrimary) },
@@ -581,6 +582,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (Stri
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
+        shape = IronShapes.card,
         onDismissRequest = onDismiss,
         containerColor = P.bgElevated,
         title = { Text(tr("Rename exercise"), style = AppType.headline, color = P.textPrimary) },
@@ -594,7 +596,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (Stri
                     singleLine = true,
                     isError = error != null,
                     supportingText = error?.let { msg -> { Text(msg) } },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = IronShapes.control,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = P.accentPrimary,
                         unfocusedBorderColor = P.borderStrong,
@@ -630,7 +632,7 @@ private fun nearestPoint(points: List<Pair<Long, Float>>, x: Float, width: Float
 private fun NoteRow(note: String, onEdit: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onEdit).padding(14.dp),
+        Modifier.fillMaxWidth().clip(IronShapes.control).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onEdit).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.PushPin, null, tint = P.textSecondary, modifier = Modifier.size(16.dp))
@@ -650,6 +652,7 @@ private fun NoteDialog(current: String, onDismiss: () -> Unit, onSave: (String) 
     val P = LocalPalette.current
     var text by remember { mutableStateOf(current) }
     AlertDialog(
+        shape = IronShapes.card,
         onDismissRequest = onDismiss,
         containerColor = P.bgElevated,
         title = { Text(tr("Setup note"), style = AppType.headline, color = P.textPrimary) },
@@ -658,7 +661,7 @@ private fun NoteDialog(current: String, onDismiss: () -> Unit, onSave: (String) 
                 value = text,
                 onValueChange = { text = it },
                 placeholder = { Text(tr("Seat height, grip, pin…")) },
-                shape = RoundedCornerShape(10.dp),
+                shape = IronShapes.control,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = P.accentPrimary,
                     unfocusedBorderColor = P.borderStrong
@@ -675,7 +678,7 @@ private fun NoteDialog(current: String, onDismiss: () -> Unit, onSave: (String) 
 private fun MergeRow(onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 4.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().clip(IronShapes.control).pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.CallMerge, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
@@ -707,7 +710,7 @@ private fun MergePickerSheet(exerciseName: String, others: List<String>, onPick:
                 onValueChange = { query = it },
                 placeholder = { Text(tr("Search your exercises")) },
                 singleLine = true,
-                shape = RoundedCornerShape(10.dp),
+                shape = IronShapes.control,
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = P.accentPrimary, unfocusedBorderColor = P.borderStrong),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
             )
@@ -715,7 +718,7 @@ private fun MergePickerSheet(exerciseName: String, others: List<String>, onPick:
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
                 items(shown, key = { it }) { name ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).pressable(pressedScale = 0.98f) { onPick(name) }.padding(horizontal = 8.dp, vertical = 12.dp),
+                        Modifier.fillMaxWidth().clip(IronShapes.card).pressable(pressedScale = 0.98f) { onPick(name) }.padding(horizontal = 8.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(shown(name), style = AppType.body, color = P.textPrimary, modifier = Modifier.weight(1f))
@@ -737,6 +740,7 @@ fun MergeExercisesDialog(a: String, b: String, history: List<CompletedWorkout>, 
     fun sessions(name: String) = history.count { w -> w.exercises.any { !it.isSkipped && exerciseKey(it.name) == exerciseKey(name) } }
     val options = remember(a, b, history) { listOf(a to sessions(a), b to sessions(b)).sortedByDescending { it.second } }
     AlertDialog(
+        shape = IronShapes.card,
         onDismissRequest = onDismiss,
         containerColor = P.bgElevated,
         title = { Text(tr("Merge into one exercise?"), style = AppType.headline, color = P.textPrimary) },
@@ -751,7 +755,7 @@ fun MergeExercisesDialog(a: String, b: String, history: List<CompletedWorkout>, 
                 options.forEach { (name, count) ->
                     val other = if (name == a) b else a
                     Row(
-                        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(P.bgControl)
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(IronShapes.card).background(P.bgControl)
                             .pressable(pressedScale = 0.98f) { onMerge(other, name) }.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -784,7 +788,7 @@ private fun HowToCard(exerciseName: String, muscle: String, startOpen: Boolean) 
 
     AppCard(Modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable(pressedScale = 0.99f) { open = !open },
+            Modifier.fillMaxWidth().clip(IronShapes.control).pressable(pressedScale = 0.99f) { open = !open },
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
@@ -821,7 +825,7 @@ fun ExerciseGuideBody(exerciseName: String, muscle: String, modifier: Modifier =
         if (ExerciseFigures.has(exerciseName)) {
             ExerciseFigure(
                 exerciseName,
-                Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(10.dp)).background(P.bgControl).padding(12.dp)
+                Modifier.fillMaxWidth().aspectRatio(1.5f).clip(IronShapes.control).background(P.bgControl).padding(12.dp)
             )
             Spacer(Modifier.height(14.dp))
         }
@@ -844,7 +848,7 @@ fun ExerciseGuideBody(exerciseName: String, muscle: String, modifier: Modifier =
                 }
             }
             Row(
-                Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(12.dp)).background(P.bgControl).padding(12.dp),
+                Modifier.fillMaxWidth().padding(top = 4.dp).clip(IronShapes.card).background(P.bgControl).padding(12.dp),
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(Icons.Rounded.Lightbulb, null, tint = P.warningText, modifier = Modifier.size(18.dp))

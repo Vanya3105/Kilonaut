@@ -176,7 +176,7 @@ fun EditablePhoto(avatar: @Composable () -> Unit) {
                 tint = P.onAccentPrimary, modifier = androidx.compose.ui.Modifier.size(11.dp)
             )
         }
-        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = P.bgElevated) {
+        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
             androidx.compose.material3.DropdownMenuItem(
                 text = { androidx.compose.material3.Text(tr("Choose a new photo"), style = AppType.body) },
                 onClick = { menu = false; pick() }

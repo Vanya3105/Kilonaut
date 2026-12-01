@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // ============================================================================
@@ -182,12 +183,15 @@ object AppType {
     /** A tab's own name at its top: smaller than [display], so the tab's content starts higher. */
     val screenTitle = TextStyle(fontFamily = Condensed, fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp)
     val title = TextStyle(fontFamily = Condensed, fontSize = 25.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp)
-    val headline = TextStyle(fontFamily = Inter, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp)
+    // List titles (exercise names, rows) in the condensed face too: signage, not a web app.
+    val headline = TextStyle(fontFamily = Condensed, fontSize = 20.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp)
     val body = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal, letterSpacing = (-0.1).sp)
     val bodyStrong = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp)
     val label = TextStyle(fontFamily = Inter, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
     val caption = TextStyle(fontFamily = Inter, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
     val overline = TextStyle(fontFamily = Inter, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+    /** Button labels: condensed and a touch spaced, like lettering stamped on equipment. */
+    val button = TextStyle(fontFamily = Condensed, fontSize = 19.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp)
     val number = TextStyle(fontFamily = Inter, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
     val bigNumber = TextStyle(fontFamily = Condensed, fontSize = 34.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp, fontFeatureSettings = "tnum")
     /** The next set's weight on the loaded bar: the one loud number on the workout screen. */
@@ -253,4 +257,19 @@ fun GymTheme(palette: GymPalette, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalPalette provides palette) {
         MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)
     }
+}
+
+// ============================================================================
+// SHAPES — machined, not soft. Containers are tags with one corner cut (the top end, so it
+// mirrors in Hebrew); controls have all four corners chamfered like a stamped plate; chips are
+// long hexagons, the shape of a hex dumbbell's head. Round is kept for things that are round in a
+// gym: plates, rings, faces.
+// ============================================================================
+
+object IronShapes {
+    val card = androidx.compose.foundation.shape.CutCornerShape(topEnd = 14.dp)
+    val control = androidx.compose.foundation.shape.CutCornerShape(6.dp)
+    val small = androidx.compose.foundation.shape.CutCornerShape(4.dp)
+    val hex = androidx.compose.foundation.shape.CutCornerShape(percent = 30)
+    val sheet = androidx.compose.foundation.shape.CutCornerShape(topStart = 20.dp, topEnd = 20.dp)
 }

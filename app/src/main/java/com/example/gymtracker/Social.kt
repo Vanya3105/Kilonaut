@@ -191,7 +191,7 @@ fun ActivityPage(onClose: () -> Unit, onFriends: () -> Unit, onPerson: (Friends.
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             item {
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(50)).background(P.bgControl)
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(IronShapes.hex).background(P.bgControl)
                         .pressable(onClick = onFriends).padding(horizontal = 16.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -206,7 +206,7 @@ fun ActivityPage(onClose: () -> Unit, onFriends: () -> Unit, onPerson: (Friends.
                 item { Header(tr("Friend requests")) }
                 items(requests, key = { "r" + it.uid }) { p ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgCard).pressable { onPerson(p) }.padding(horizontal = 12.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgCard).pressable { onPerson(p) }.padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PersonAvatar(p, 44.dp)
@@ -220,7 +220,7 @@ fun ActivityPage(onClose: () -> Unit, onFriends: () -> Unit, onPerson: (Friends.
                         }
                         Spacer(Modifier.width(8.dp))
                         Row(
-                            Modifier.clip(RoundedCornerShape(50)).background(P.accentPrimary).pressable { scope.launch { Friends.follow(p.uid) } }.padding(horizontal = 14.dp, vertical = 8.dp),
+                            Modifier.clip(IronShapes.hex).background(P.accentPrimary).pressable { scope.launch { Friends.follow(p.uid) } }.padding(horizontal = 14.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Rounded.Check, null, tint = P.onAccentPrimary, modifier = Modifier.size(16.dp))
@@ -288,7 +288,7 @@ private fun ActivityRow(group: ActivityLog.Group, who: Friends.Person, others: L
         else -> if (item.accepted) tr("accepted your friend request") else tr("wants to be friends")
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (isNew) P.accentSoft.copy(alpha = 0.45f) else Color.Transparent)
+        Modifier.fillMaxWidth().clip(IronShapes.card).background(if (isNew) P.accentSoft.copy(alpha = 0.45f) else Color.Transparent)
             .pressable(onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -340,7 +340,7 @@ fun EditProfilePage(onClose: () -> Unit) {
         actions = {
             val can = changed && valid && !busy
             Box(
-                Modifier.clip(RoundedCornerShape(50)).background(if (can) P.accentPrimary else P.bgControl).pressable(enabled = can) {
+                Modifier.clip(IronShapes.hex).background(if (can) P.accentPrimary else P.bgControl).pressable(enabled = can) {
                     busy = true
                     error = null
                     scope.launch {
@@ -373,7 +373,7 @@ private fun Field(label: String, value: String, max: Int, single: Boolean, prefi
     val P = LocalPalette.current
     Text(label, style = AppType.label, color = P.textSecondary, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 6.dp))
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgControl).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = if (single) Alignment.CenterVertically else Alignment.Top
     ) {
         if (prefix != null) Text(prefix, style = AppType.body, color = P.textTertiary, modifier = Modifier.padding(end = 2.dp))
@@ -407,7 +407,7 @@ fun SocialSettingsSection() {
                 var on by remember { mutableStateOf(SocialPrefs.on(context, kind)) }
                 Row(Modifier.fillMaxWidth().pressable { on = !on; SocialPrefs.set(context, kind, on) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, style = AppType.body, color = P.textPrimary, modifier = Modifier.weight(1f))
-                    Switch(on, { on = it; SocialPrefs.set(context, kind, it) }, colors = SwitchDefaults.colors(checkedTrackColor = P.accentPrimary))
+                    IronSwitch(on, { on = it; SocialPrefs.set(context, kind, it) })
                 }
             }
             Text(
@@ -428,7 +428,7 @@ fun SocialSettingsSection() {
                     Text(p.title(), style = AppType.body, color = P.textPrimary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         tr("Unblock"), style = AppType.label, color = P.accentPrimary,
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable { scope.launch { Friends.unblock(p.uid) } }.padding(horizontal = 10.dp, vertical = 8.dp)
+                        modifier = Modifier.clip(IronShapes.control).pressable { scope.launch { Friends.unblock(p.uid) } }.padding(horizontal = 10.dp, vertical = 8.dp)
                     )
                 }
             }
@@ -449,7 +449,7 @@ private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
     val P = LocalPalette.current
     Column {
         Text(title, style = AppType.overline, color = P.textSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.bgCard).padding(vertical = 4.dp), content = content)
+        Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgCard).padding(vertical = 4.dp), content = content)
     }
 }
 
@@ -473,7 +473,7 @@ fun LikersSheet(post: Feed.Post, people: Map<String, Friends.Person>, onPerson: 
             post.likes.forEach { uid ->
                 val p = if (uid == Feed.me() || uid == "demo-me") (Friends.meAsPerson() ?: Friends.Person(uid, tr("You"), "")) else people[uid] ?: Friends.Person(uid, "", tr("someone"))
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable { onDismiss(); onPerson(p) }.padding(vertical = 8.dp, horizontal = 4.dp),
+                    Modifier.fillMaxWidth().clip(IronShapes.control).pressable { onDismiss(); onPerson(p) }.padding(vertical = 8.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box {

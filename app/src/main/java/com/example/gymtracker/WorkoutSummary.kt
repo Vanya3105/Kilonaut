@@ -113,7 +113,7 @@ fun WorkoutSummaryScreen(
                     Spacer(Modifier.width(8.dp))
                     Box {
                         CircleIconButton(Icons.Rounded.MoreVert, tr("More"), { menuOpen = true })
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated) {
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
                             DropdownMenuItem(
                                 text = { Text(tr("Share"), style = AppType.body) },
                                 leadingIcon = { Icon(Icons.Rounded.IosShare, null) },
@@ -180,7 +180,7 @@ fun WorkoutSummaryScreen(
                     bitmap = bitmap,
                     contentDescription = tr("Workout photo"),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(12.dp))
+                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(IronShapes.card)
                 )
             }
 
@@ -282,7 +282,7 @@ private fun ExerciseSetsCard(ex: ExerciseEntry, bestSets: Set<Int>, onOpen: () -
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(IronShapes.control)
                         .background(if (best) P.warningSurface else Color.Transparent)
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically

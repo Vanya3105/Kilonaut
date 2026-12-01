@@ -80,7 +80,7 @@ fun ExercisePickerSheet(
                     tr("Done"),
                     style = AppType.label,
                     color = P.accentPrimary,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable(onClick = onDismiss).padding(8.dp)
+                    modifier = Modifier.clip(IronShapes.control).pressable(onClick = onDismiss).padding(8.dp)
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -91,7 +91,7 @@ fun ExercisePickerSheet(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(IronShapes.control)
                     .background(P.bgControl)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -128,7 +128,7 @@ fun ExercisePickerSheet(
                         style = AppType.label,
                         color = fg,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(IronShapes.hex)
                             .background(bg)
                             .pressable(pressedScale = 0.94f) { muscle = group }
                             .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -191,6 +191,7 @@ fun ExercisePickerSheet(
 
     pendingCustom?.let { name ->
         AlertDialog(
+            shape = IronShapes.card,
             onDismissRequest = { pendingCustom = null },
             containerColor = P.bgElevated,
             title = { Text(tr("How do you log {0}?", name), style = AppType.headline, color = P.textPrimary) },
@@ -216,7 +217,7 @@ fun ExerciseTypeOptions(selected: ExerciseType?, onPick: (ExerciseType) -> Unit)
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(IronShapes.card)
                     .pressable(pressedScale = 0.98f) { onPick(type) }
                     .padding(horizontal = 8.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -242,7 +243,7 @@ fun ExerciseTypeRow(current: ExerciseType, onChange: (ExerciseType) -> Unit, mod
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(IronShapes.control)
             .background(P.bgControl)
             .pressable(pressedScale = 0.99f) { choosing = true }
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -256,6 +257,7 @@ fun ExerciseTypeRow(current: ExerciseType, onChange: (ExerciseType) -> Unit, mod
     }
     if (choosing) {
         AlertDialog(
+            shape = IronShapes.card,
             onDismissRequest = { choosing = false },
             containerColor = P.bgElevated,
             title = { Text(tr("Log this exercise as"), style = AppType.headline, color = P.textPrimary) },
@@ -298,7 +300,7 @@ private fun PickerRow(
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(IronShapes.control)
                 .pressable(enabled = onRowClick != null || !added, pressedScale = 0.98f, onClick = onRowClick ?: onClick)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically

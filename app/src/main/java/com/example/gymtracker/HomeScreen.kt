@@ -300,7 +300,7 @@ private fun UpNextCard(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 8.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(IronShapes.control)
                         .pressable { budgeting = true }
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 )
@@ -479,7 +479,7 @@ private fun SplitRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
             Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(if (doneThisWeek) P.successSurface else P.bgControl),
+                Modifier.size(44.dp).clip(IronShapes.control).background(if (doneThisWeek) P.successSurface else P.bgControl),
                 contentAlignment = Alignment.Center
             ) {
                 if (doneThisWeek) Icon(Icons.Rounded.Check, tr("Done this week"), tint = P.successText, modifier = Modifier.size(22.dp))
@@ -508,7 +508,7 @@ private fun QuickWorkoutRow(onClick: () -> Unit) {
         Modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(IronShapes.control).background(P.bgControl), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Add, null, tint = P.textSecondary, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(14.dp))
@@ -546,7 +546,7 @@ private fun RecoverySheet(items: List<MuscleRecoveryItem>, onDismiss: () -> Unit
                     if (explain) tr("Hide") else tr("How it works"),
                     style = AppType.label,
                     color = P.textSecondary,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable { explain = !explain }.padding(horizontal = 6.dp, vertical = 4.dp)
+                    modifier = Modifier.clip(IronShapes.control).pressable { explain = !explain }.padding(horizontal = 6.dp, vertical = 4.dp)
                 )
             }
             if (explain) {

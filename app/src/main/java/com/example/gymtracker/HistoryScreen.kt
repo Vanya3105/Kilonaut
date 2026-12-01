@@ -165,7 +165,7 @@ fun HistoryScreen(
                 bitmap = bmp,
                 contentDescription = tr("Workout photo"),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(14.dp))
+                modifier = Modifier.fillMaxWidth().padding(16.dp).clip(IronShapes.card)
             )
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }
@@ -316,7 +316,7 @@ private fun MonthView(
                                     .weight(1f)
                                     .height(42.dp)
                                     .padding(2.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(IronShapes.card)
                                     .background(bg)
                                     .pressable(pressedScale = 0.9f) { onSelect(key) },
                                 contentAlignment = Alignment.Center
@@ -427,7 +427,7 @@ fun WorkoutHistoryCard(
             }
             Box {
                 CircleIconButton(Icons.Rounded.MoreVert, tr("More"), { menuOpen = true }, size = 34.dp, container = Color.Transparent, tint = P.textSecondary)
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated) {
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
                     LocalRepeatWorkout.current?.let { repeat ->
                         DropdownMenuItem(
                             text = { Text(tr("Do it again"), style = AppType.body) },
@@ -500,13 +500,13 @@ fun WorkoutHistoryCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(150.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(IronShapes.control)
                     .pressable(pressedScale = 0.98f) { onViewPhoto(workout.photoPath) }
             )
         } else if (photo.loading) {
             // Same size as the photo, so the card doesn't jump when it arrives.
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(10.dp)).background(LocalPalette.current.bgControl))
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(IronShapes.control).background(LocalPalette.current.bgControl))
         }
     }
 }

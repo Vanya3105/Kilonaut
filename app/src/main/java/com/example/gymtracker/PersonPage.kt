@@ -187,7 +187,7 @@ fun PersonPage(person: Friends.Person, onClose: () -> Unit) {
                 )
                 if (relation != Relation.ME && !Feed.demo) Box {
                     FrostedButton(Icons.Rounded.MoreVert, tr("More"), solid = bar) { menu = true }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = P.bgElevated) {
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
                         if (relation == Relation.FRIEND) DropdownMenuItem(
                             text = { Text(tr("Remove friend"), style = AppType.body) },
                             onClick = {
@@ -296,14 +296,14 @@ private fun MyActions(onEdit: () -> Unit, onFriends: () -> Unit, onShare: () -> 
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         @Composable
         fun Button(text: String, modifier: Modifier, onClick: () -> Unit) {
-            Box(modifier.height(44.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl).pressable(onClick = onClick), contentAlignment = Alignment.Center) {
+            Box(modifier.height(44.dp).clip(IronShapes.control).background(P.bgControl).pressable(onClick = onClick), contentAlignment = Alignment.Center) {
                 Text(text, style = AppType.label, color = P.textPrimary)
             }
         }
         Button(tr("Edit profile"), Modifier.weight(1f), onEdit)
         val n = Friends.circle?.friends?.size ?: 0
         Button(if (n == 1) tr("1 friend") else tr("{0} friends", n), Modifier.weight(1f), onFriends)
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl).pressable(onClick = onShare), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(IronShapes.control).background(P.bgControl).pressable(onClick = onShare), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Share, tr("Share profile"), tint = P.textPrimary, modifier = Modifier.size(20.dp))
         }
     }
@@ -316,7 +316,7 @@ private fun Numbers(s: FriendStats?, hue: Color, loaded: Boolean) {
         @Composable
         fun Tile(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
             Column(
-                modifier.height(96.dp).clip(RoundedCornerShape(14.dp)).background(P.bgCard).padding(12.dp),
+                modifier.height(96.dp).clip(IronShapes.card).background(P.bgCard).padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, content = content
             )
         }
@@ -358,7 +358,7 @@ private fun CountUpText(value: Int?, placeholder: String) {
 private fun Week(s: FriendStats, hue: Color) {
     val P = LocalPalette.current
     val today = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).clip(RoundedCornerShape(14.dp)).background(P.bgCard).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).clip(IronShapes.card).background(P.bgCard).padding(16.dp)) {
         Text(tr("This week"), style = AppType.bodyStrong, color = P.textPrimary)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -433,7 +433,7 @@ private fun PostTile(p: Feed.Post, onOpen: () -> Unit) {
             }
         }
         if (p.likes.isNotEmpty()) Row(
-            Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 6.dp, vertical = 2.dp),
+            Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(IronShapes.hex).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 6.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Rounded.Favorite, null, tint = Color.White, modifier = Modifier.size(11.dp))
@@ -463,7 +463,7 @@ private fun Training(s: FriendStats?) {
             Text(tr("Nothing shared yet. Their stats appear after their app syncs."), style = AppType.body, color = P.textSecondary)
             return@Column
         }
-        if (s.lastTitle != null) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.bgCard).padding(16.dp)) {
+        if (s.lastTitle != null) Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgCard).padding(16.dp)) {
             Text(tr("Last workout"), style = AppType.overline, color = P.textSecondary)
             Spacer(Modifier.height(6.dp))
             Text(shown(s.lastTitle), style = AppType.title, color = P.textPrimary)
@@ -475,7 +475,7 @@ private fun Training(s: FriendStats?) {
                 if (s.lastKg > 0) Pill(formatVolume(s.lastKg))
             }
         }
-        if (s.bests.isNotEmpty()) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.bgCard).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        if (s.bests.isNotEmpty()) Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgCard).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.EmojiEvents, null, tint = P.warningText, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))

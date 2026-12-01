@@ -155,7 +155,7 @@ fun WhatsNewSheet(version: String, since: String? = null, onDone: () -> Unit) {
                 Spacer(Modifier.height(20.dp))
                 sections.firstOrNull()?.second?.forEachIndexed { i, item ->
                     Row(Modifier.padding(bottom = 18.dp).enterAnimation(i + 1), verticalAlignment = Alignment.Top) {
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(P.accentSoft), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(44.dp).clip(IronShapes.control).background(P.accentSoft), contentAlignment = Alignment.Center) {
                             Icon(item.icon, null, tint = P.accentPrimary, modifier = Modifier.size(24.dp))
                         }
                         Spacer(Modifier.width(14.dp))
@@ -171,7 +171,7 @@ fun WhatsNewSheet(version: String, since: String? = null, onDone: () -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     Text(tr("Also in {0}", AppUpdate.shownVersion(v)), style = AppType.overline, color = P.textTertiary)
                     Spacer(Modifier.height(8.dp))
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl).padding(horizontal = 14.dp, vertical = 6.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgControl).padding(horizontal = 14.dp, vertical = 6.dp)) {
                         items.forEach { item ->
                             Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(item.icon, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))

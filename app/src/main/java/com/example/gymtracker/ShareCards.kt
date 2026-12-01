@@ -681,7 +681,7 @@ private fun SharePreview(data: ShareData, card: ShareCard, background: ShareBack
         Modifier
             .fillMaxHeight()
             .aspectRatio(9f / 16f)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(IronShapes.card)
             .background(P.bgCard)
             .then(
                 // A checkerboard shows that Clear really has no background.

@@ -158,7 +158,7 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
 
             if (math.exact == null) {
                 Spacer(Modifier.height(14.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.warningSurface).padding(14.dp)) {
+                Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.warningSurface).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(Icons.Rounded.Info, null, tint = P.warningText, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -175,7 +175,7 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
                                 style = AppType.label,
                                 color = P.warningText,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
+                                    .clip(IronShapes.hex)
                                     .background(P.bgCard.copy(alpha = if (P.isDark) 0.35f else 0.8f))
                                     .pressable { onChange(unit.stored(load.total)) }
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -205,7 +205,7 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
                         style = AppType.number,
                         color = if (on) P.onAccentPrimary else P.textSecondary,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(IronShapes.card)
                             .background(if (on) P.accentPrimary else P.bgControl)
                             .pressable(pressedScale = 0.9f) {
                                 update(setup.copy(plates = if (on) setup.plates - plate else (setup.plates + plate).sortedDescending()))

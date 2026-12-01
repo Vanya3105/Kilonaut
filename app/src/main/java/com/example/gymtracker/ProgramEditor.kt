@@ -114,7 +114,7 @@ fun ProgramEditorScreen(
                 },
                 label = { Text(tr("Name")) },
                 singleLine = true,
-                shape = RoundedCornerShape(10.dp),
+                shape = IronShapes.control,
                 colors = fieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -226,6 +226,7 @@ fun ProgramEditorScreen(
 
     if (confirmDelete) {
         AlertDialog(
+            shape = IronShapes.card,
             onDismissRequest = { confirmDelete = false },
             containerColor = P.bgElevated,
             title = { Text(tr("Delete {0}?", shown(program.name)), style = AppType.headline, color = P.textPrimary) },
@@ -268,6 +269,7 @@ private fun DayDialog(
     val trimmed = titleField.text.trim()
     val clash = taken.any { it.equals(trimmed, ignoreCase = true) }
     AlertDialog(
+        shape = IronShapes.card,
         onDismissRequest = onDismiss,
         containerColor = P.bgElevated,
         title = { Text(title, style = AppType.headline, color = P.textPrimary) },
@@ -280,7 +282,7 @@ private fun DayDialog(
                     singleLine = true,
                     isError = clash,
                     supportingText = if (clash) ({ Text(tr("This program already has a day with that name.")) }) else null,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = IronShapes.control,
                     colors = fieldColors(),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus)
                 )
@@ -290,7 +292,7 @@ private fun DayDialog(
                     onValueChange = { subtitle = it },
                     label = { Text(tr("Focus (optional)")) },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = IronShapes.control,
                     colors = fieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -360,7 +362,7 @@ private fun DayExercisesSheet(dayTitle: String, haptics: Haptics, onDismiss: () 
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(IronShapes.control)
                         .background(bg)
                         .longPressDragHandle(dragState, name, enabled = items.size > 1, onStart = { haptics.pickUp() })
                         .pressable(pressedScale = 0.99f) { targetFor = name }
@@ -450,6 +452,7 @@ private fun TargetDialog(
     }
 
     AlertDialog(
+        shape = IronShapes.card,
         onDismissRequest = onDismiss,
         containerColor = P.bgElevated,
         title = { Text(shown(name), style = AppType.headline, color = P.textPrimary) },

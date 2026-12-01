@@ -185,7 +185,7 @@ fun ProfileDashboard(history: List<CompletedWorkout>, modifier: Modifier = Modif
 @Composable
 private fun PeriodToggle(byMonth: Boolean, onChange: (Boolean) -> Unit) {
     val P = LocalPalette.current
-    Row(Modifier.clip(RoundedCornerShape(10.dp)).background(P.bgControl).padding(3.dp)) {
+    Row(Modifier.clip(IronShapes.control).background(P.bgControl).padding(3.dp)) {
         listOf(false to tr("Weeks"), true to tr("Months")).forEach { (months, label) ->
             val on = months == byMonth
             Text(
@@ -193,7 +193,7 @@ private fun PeriodToggle(byMonth: Boolean, onChange: (Boolean) -> Unit) {
                 style = AppType.label,
                 color = if (on) P.textPrimary else P.textSecondary,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(IronShapes.control)
                     .background(if (on) P.bgCard else androidx.compose.ui.graphics.Color.Transparent)
                     .pressable(pressedScale = 0.96f) { onChange(months) }
                     .padding(horizontal = 10.dp, vertical = 5.dp)

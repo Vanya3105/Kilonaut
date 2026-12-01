@@ -58,7 +58,7 @@ fun AboutYouHero(age: String, weightKg: String) {
     val look = animated(lookFor(age.toIntOrNull()))
     Box(Modifier.fillMaxWidth().height(HeroHeight)) {
         AppCard(Modifier.align(Alignment.CenterStart).padding(start = 8.dp).size(150.dp).rotate(-4f), elevated = true, contentPadding = PaddingValues(10.dp)) {
-            ExerciseFigure("Back Squat", Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(P.bgControl).padding(8.dp), look = look)
+            ExerciseFigure("Back Squat", Modifier.fillMaxSize().clip(IronShapes.control).background(P.bgControl).padding(8.dp), look = look)
         }
         AppCard(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).width(176.dp).rotate(3f), elevated = true) {
             Text(tr("You"), style = AppType.overline, color = P.accentPrimary)
@@ -82,7 +82,7 @@ fun TrainingHero(experience: Experience?, goal: TrainingGoal?, age: String) {
     }
     Box(Modifier.fillMaxWidth().height(HeroHeight)) {
         AppCard(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).size(140.dp).rotate(4f), elevated = true, contentPadding = PaddingValues(10.dp)) {
-            ExerciseFigure("Barbell Bench Press", Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(P.bgControl).padding(8.dp), look = look)
+            ExerciseFigure("Barbell Bench Press", Modifier.fillMaxSize().clip(IronShapes.control).background(P.bgControl).padding(8.dp), look = look)
         }
         AppCard(Modifier.align(Alignment.CenterStart).padding(start = 8.dp).width(196.dp).rotate(-3f), elevated = true) {
             Text(shown("Barbell Bench Press"), style = AppType.bodyStrong, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)

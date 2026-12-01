@@ -394,7 +394,7 @@ internal fun PostPage(
             Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 18.dp, end = 86.dp, bottom = 22.dp)
                 .graphicsLayer { alpha = shown; translationY = (1f - shown) * 18.dp.toPx() }
         ) {
-            Row(Modifier.clip(RoundedCornerShape(8.dp)).pressable(onClick = onPerson), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.clip(IronShapes.control).pressable(onClick = onPerson), verticalAlignment = Alignment.CenterVertically) {
                 Text(post.author.title(), style = AppType.bodyStrong, color = White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Text("  ·  " + postAge(post.createdAt) + (if (post.edited) "  ·  " + tr("edited") else ""), style = AppType.caption, color = White.copy(alpha = 0.75f))
             }
@@ -409,7 +409,7 @@ internal fun PostPage(
                 // Long words: "more" opens them (a tap anywhere does too), "less" folds them again.
                 if (overflows) Text(
                     if (expanded) tr("less") else tr("more"), style = AppType.label, color = White.copy(alpha = 0.85f),
-                    modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(6.dp)).pressable { expanded = !expanded }.padding(vertical = 2.dp)
+                    modifier = Modifier.padding(top = 2.dp).clip(IronShapes.small).pressable { expanded = !expanded }.padding(vertical = 2.dp)
                 )
             }
             if (photo != null && post.workout != null) {
@@ -426,7 +426,7 @@ internal fun PostPage(
                         else -> tr("Liked by {0} and {1} more", likers[0], compactCount(post.likes.size - 1))
                     },
                     style = AppType.caption, color = White.copy(alpha = 0.85f),
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable { likersOpen = true }.padding(vertical = 2.dp)
+                    modifier = Modifier.clip(IronShapes.control).pressable { likersOpen = true }.padding(vertical = 2.dp)
                 )
             }
         }
@@ -486,7 +486,7 @@ internal fun PostMoreButton(post: Feed.Post, button: @Composable (open: () -> Un
     var editing by remember { mutableStateOf(false) }
     Box {
         button { menu = true }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = P.bgElevated) {
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
             if (post.mine || post.author.uid == "demo-me") {
                 DropdownMenuItem(text = { Text(tr("Edit caption"), style = AppType.body) }, onClick = { menu = false; editing = true })
                 DropdownMenuItem(text = { Text(tr("Delete post"), style = AppType.body, color = P.dangerText) }, onClick = { menu = false; confirmDelete = true })
@@ -520,7 +520,7 @@ internal fun PostMoreButton(post: Feed.Post, button: @Composable (open: () -> Un
 @Composable
 private fun RailButton(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, label: String?, description: String, scale: Float = 1f, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(12.dp)).pressable(pressedScale = 0.88f, onClick = onClick).padding(4.dp),
+        Modifier.clip(IronShapes.card).pressable(pressedScale = 0.88f, onClick = onClick).padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
@@ -569,7 +569,7 @@ private fun HeartBurst(b: Burst, onDone: () -> Unit) {
 private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clip(RoundedCornerShape(50)).background(White.copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Box(Modifier.clip(IronShapes.hex).background(White.copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.FitnessCenter, null, tint = White, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))
@@ -578,7 +578,7 @@ private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
             }
             if (w.bests > 0) {
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFFC53D)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Box(Modifier.clip(IronShapes.hex).background(Color(0xFFFFC53D)).padding(horizontal = 12.dp, vertical = 6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.EmojiEvents, null, tint = Color(0xFF3D2A00), modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(5.dp))
@@ -605,7 +605,7 @@ private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
         Spacer(Modifier.height(18.dp))
         w.exercises.take(4).forEach { e ->
             Row(
-                Modifier.padding(vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(White.copy(alpha = 0.12f))
+                Modifier.padding(vertical = 3.dp).fillMaxWidth().clip(IronShapes.card).background(White.copy(alpha = 0.12f))
                     .pressable(pressedScale = 0.98f, onClick = onOpen).padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -620,7 +620,7 @@ private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
         }
         if (w.exercises.size > 4) Text(
             tr("{0} more exercises", w.exercises.size - 4), style = AppType.label, color = White.copy(alpha = 0.8f),
-            modifier = Modifier.padding(top = 8.dp, start = 4.dp).clip(RoundedCornerShape(8.dp)).pressable(onClick = onOpen).padding(4.dp)
+            modifier = Modifier.padding(top = 8.dp, start = 4.dp).clip(IronShapes.control).pressable(onClick = onOpen).padding(4.dp)
         )
     }
 }
@@ -629,7 +629,7 @@ private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
 @Composable
 private fun WorkoutChip(w: WorkoutPost, onOpen: () -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(10.dp)).background(White.copy(alpha = 0.18f)).pressable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 9.dp),
+        Modifier.clip(IronShapes.control).background(White.copy(alpha = 0.18f)).pressable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.FitnessCenter, null, tint = White, modifier = Modifier.size(16.dp))
@@ -660,10 +660,10 @@ private fun CaughtUp(onFriends: () -> Unit, onNewPost: () -> Unit) {
             Text(tr("That's everything your friends posted lately."), style = AppType.body, color = White.copy(alpha = 0.7f), textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(P.accentPrimary).pressable(onClick = onNewPost).padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Box(Modifier.clip(IronShapes.hex).background(P.accentPrimary).pressable(onClick = onNewPost).padding(horizontal = 20.dp, vertical = 12.dp)) {
                     Text(tr("New post"), style = AppType.label, color = P.onAccentPrimary)
                 }
-                Box(Modifier.clip(RoundedCornerShape(50)).background(White.copy(alpha = 0.14f)).pressable(onClick = onFriends).padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Box(Modifier.clip(IronShapes.hex).background(White.copy(alpha = 0.14f)).pressable(onClick = onFriends).padding(horizontal = 20.dp, vertical = 12.dp)) {
                     Text(tr("Find friends"), style = AppType.label, color = White)
                 }
             }
@@ -684,12 +684,12 @@ private fun FeedEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
                     Box(
                         Modifier.offset(x = x.dp).size(92.dp, 140.dp)
                             .graphicsLayer { rotationZ = angle; translationY = (6 * float.value).dp.toPx() }
-                            .clip(RoundedCornerShape(12.dp)).background(P.bgControl)
+                            .clip(IronShapes.card).background(P.bgControl)
                     )
                 }
                 Box(
                     Modifier.size(100.dp, 150.dp).graphicsLayer { translationY = (-6 * float.value).dp.toPx() }
-                        .clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(listOf(P.accentPrimary, lerp(P.accentPrimary, Scrim, 0.35f)))),
+                        .clip(IronShapes.card).background(Brush.verticalGradient(listOf(P.accentPrimary, lerp(P.accentPrimary, Scrim, 0.35f)))),
                     contentAlignment = Alignment.Center
                 ) { Icon(icon, null, tint = White, modifier = Modifier.size(40.dp)) }
             }
@@ -710,11 +710,11 @@ private fun FeedLoading() {
     val P = LocalPalette.current
     Box(Modifier.fillMaxSize().background(P.bgPrimary)) {
         Column(Modifier.align(Alignment.BottomStart).padding(20.dp).graphicsLayer { alpha = pulse.value }) {
-            Box(Modifier.size(140.dp, 14.dp).clip(RoundedCornerShape(7.dp)).background(P.bgControl))
+            Box(Modifier.size(140.dp, 14.dp).clip(IronShapes.small).background(P.bgControl))
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.size(220.dp, 12.dp).clip(RoundedCornerShape(6.dp)).background(P.bgControl))
+            Box(Modifier.size(220.dp, 12.dp).clip(IronShapes.small).background(P.bgControl))
             Spacer(Modifier.height(8.dp))
-            Box(Modifier.size(180.dp, 12.dp).clip(RoundedCornerShape(6.dp)).background(P.bgControl))
+            Box(Modifier.size(180.dp, 12.dp).clip(IronShapes.small).background(P.bgControl))
         }
         Column(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 24.dp).graphicsLayer { alpha = pulse.value }, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             repeat(3) { Box(Modifier.size(40.dp).clip(CircleShape).background(P.bgControl)) }
@@ -810,7 +810,7 @@ internal fun CommentsSheet(post: Feed.Post, people: Map<String, Friends.Person>,
                             is CommentLine.More -> Text(
                                 if (line.hidden == 1) tr("View 1 more reply") else tr("View {0} more replies", line.hidden),
                                 style = AppType.label, color = P.textSecondary,
-                                modifier = Modifier.padding(start = 48.dp, top = 2.dp, bottom = 6.dp).clip(RoundedCornerShape(8.dp))
+                                modifier = Modifier.padding(start = 48.dp, top = 2.dp, bottom = 6.dp).clip(IronShapes.control)
                                     .pressable { open = open + line.root }.padding(vertical = 4.dp, horizontal = 2.dp)
                             )
                             is CommentLine.One -> {
@@ -856,7 +856,7 @@ internal fun CommentsSheet(post: Feed.Post, people: Map<String, Friends.Person>,
             Row(Modifier.fillMaxWidth().background(P.bgElevated).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 PersonAvatar(Friends.Person(Feed.me().orEmpty(), (Friends.myName ?: Account.user?.name).orEmpty(), Friends.myHandle.orEmpty()), 34.dp, image = ProfilePhoto.mine)
                 Spacer(Modifier.width(10.dp))
-                Row(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(P.bgControl).padding(horizontal = 16.dp, vertical = 11.dp)) {
+                Row(Modifier.weight(1f).clip(IronShapes.card).background(P.bgControl).padding(horizontal = 16.dp, vertical = 11.dp)) {
                     Box(Modifier.weight(1f)) {
                         if (text.isEmpty()) Text(if (replyingTo != null) tr("Add a reply…") else tr("Add a comment…"), style = AppType.body, color = P.textTertiary)
                         BasicTextField(
@@ -914,13 +914,13 @@ private fun CommentRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     who.title(), style = AppType.label, color = P.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(6.dp)).pressable(onClick = onPerson)
+                    modifier = Modifier.weight(1f, fill = false).clip(IronShapes.small).pressable(onClick = onPerson)
                 )
                 if (byAuthor) {
                     Spacer(Modifier.width(6.dp))
                     Text(
                         tr("Author"), style = AppType.caption, color = P.accentPrimary,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(P.accentSoft).padding(horizontal = 6.dp, vertical = 1.dp)
+                        modifier = Modifier.clip(IronShapes.small).background(P.accentSoft).padding(horizontal = 6.dp, vertical = 1.dp)
                     )
                 }
                 Text("  " + postAge(c.at), style = AppType.caption, color = P.textTertiary)
@@ -929,11 +929,11 @@ private fun CommentRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     tr("Reply"), style = AppType.label, color = P.textTertiary,
-                    modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(8.dp)).pressable(onClick = onReply).padding(vertical = 4.dp, horizontal = 2.dp)
+                    modifier = Modifier.padding(top = 2.dp).clip(IronShapes.control).pressable(onClick = onReply).padding(vertical = 4.dp, horizontal = 2.dp)
                 )
             }
             Box {
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = P.bgElevated) {
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
                     if (canDelete) DropdownMenuItem(
                         text = { Text(tr("Delete comment"), style = AppType.body, color = P.dangerText) },
                         onClick = { menu = false; onDelete() }
@@ -954,7 +954,7 @@ private fun CommentRow(
             }
         }
         Column(
-            Modifier.padding(start = 8.dp).width(36.dp).clip(RoundedCornerShape(10.dp)).pressable(pressedScale = 0.88f, onClick = onLike).padding(vertical = 4.dp),
+            Modifier.padding(start = 8.dp).width(36.dp).clip(IronShapes.control).pressable(pressedScale = 0.88f, onClick = onLike).padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
@@ -1000,9 +1000,9 @@ private fun CommentSkeleton() {
         Box(Modifier.size(36.dp).clip(CircleShape).background(P.bgControl))
         Spacer(Modifier.width(12.dp))
         Column {
-            Box(Modifier.size(90.dp, 10.dp).clip(RoundedCornerShape(5.dp)).background(P.bgControl))
+            Box(Modifier.size(90.dp, 10.dp).clip(IronShapes.small).background(P.bgControl))
             Spacer(Modifier.height(8.dp))
-            Box(Modifier.size(200.dp, 12.dp).clip(RoundedCornerShape(6.dp)).background(P.bgControl))
+            Box(Modifier.size(200.dp, 12.dp).clip(IronShapes.small).background(P.bgControl))
         }
     }
 }
@@ -1022,7 +1022,7 @@ private fun EditCaptionDialog(post: Feed.Post, onDismiss: () -> Unit) {
         title = { Text(tr("Edit caption"), style = AppType.headline, color = P.textPrimary) },
         text = {
             Column {
-                Box(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl).padding(14.dp)) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(IronShapes.control).background(P.bgControl).padding(14.dp)) {
                     if (text.isEmpty()) Text(tr("Say something about it…"), style = AppType.body, color = P.textTertiary)
                     BasicTextField(
                         value = text, onValueChange = { text = it.take(300) },
