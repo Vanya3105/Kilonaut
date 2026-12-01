@@ -131,7 +131,7 @@ fun ProfileHero(
             Spacer(Modifier.height(16.dp))
             // The showcase: the developer's medal first, then the pinned ones; empty slots invite a pin.
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onOpenBadges).padding(vertical = 12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onOpenBadges).padding(vertical = 12.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 if (developer) ShowcaseSlot(tr("Developer")) { DeveloperMedal(58.dp) }

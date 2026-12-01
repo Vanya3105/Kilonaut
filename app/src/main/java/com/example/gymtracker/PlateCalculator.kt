@@ -158,7 +158,7 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
 
             if (math.exact == null) {
                 Spacer(Modifier.height(14.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(P.warningSurface).padding(14.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.warningSurface).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(Icons.Rounded.Info, null, tint = P.warningText, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -218,14 +218,14 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
     }
 }
 
-/** One side of a barbell, plates drawn to scale by weight, heaviest next to the collar. */
+/** One side of a barbell in the plate colours, heaviest next to the collar. */
 @Composable
 private fun LoadedBar(perSide: List<Float>, heaviest: Float, hasBar: Boolean) {
     val P = LocalPalette.current
+    val unit = Units.current
     Canvas(Modifier.fillMaxWidth().height(96.dp)) {
         val midY = size.height / 2
         val gap = 2.dp.toPx()
-        val plateWidth = 12.dp.toPx()
         val collarX = 28.dp.toPx()
         if (hasBar) {
             val barH = 8.dp.toPx()
@@ -236,11 +236,100 @@ private fun LoadedBar(perSide: List<Float>, heaviest: Float, hasBar: Boolean) {
         }
         var x = collarX + gap
         perSide.forEach { plate ->
-            val ratio = (plate / heaviest).coerceIn(0f, 1f)
-            val h = size.height * (0.3f + 0.7f * ratio)
-            val color = lerp(P.accentSoft, P.accentPrimary, ratio)
-            drawRoundRect(color, Offset(x, midY - h / 2), Size(plateWidth, h), CornerRadius(3.dp.toPx()))
-            x += plateWidth + gap
+            val (w, h) = plateSize(plate, unit, size.height, 14.dp.toPx())
+            drawPlate(Plates.colorFor(plate, unit), x, midY, w, h)
+            x += w + gap
         }
+    }
+}
+
+/** A plate's width and height: bumpers (10 kg and up) share the full diameter, change plates shrink. */
+private fun plateSize(plate: Float, unit: WeightUnit, fullHeight: Float, fullWidth: Float): Pair<Float, Float> {
+    val kg = if (unit == WeightUnit.KG) plate else plate * 0.4536f
+    val h = fullHeight * when {
+        kg >= 7.5f -> 1f
+        kg >= 4f -> 0.62f
+        kg >= 2.25f -> 0.5f
+        else -> 0.4f
+    }
+    val w = fullWidth * when {
+        kg >= 22f -> 1f
+        kg >= 17.5f -> 0.88f
+        kg >= 12.5f -> 0.78f
+        kg >= 7.5f -> 0.68f
+        else -> 0.5f
+    }
+    return w to h
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlate(color: androidx.compose.ui.graphics.Color, x: Float, midY: Float, w: Float, h: Float) {
+    val r = CornerRadius(2.dp.toPx())
+    drawRoundRect(color, Offset(x, midY - h / 2), Size(w, h), r)
+    // A darker rim, so white and yellow plates hold their edge on a light page.
+    drawRoundRect(color.darken(0.28f), Offset(x, midY - h / 2), Size(w, h), r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+}
+
+/**
+ * The next set as the bar you'll pick up: [weightKg] loaded both sides in plate colours, the
+ * weight large above it. Plates slide on when the weight changes, so a +2.5 shows where it went.
+ */
+@Composable
+fun NextSetBarbell(weightKg: Float, reps: String, modifier: Modifier = Modifier) {
+    val P = LocalPalette.current
+    val context = LocalContext.current
+    val unit = Units.current
+    val setup = remember(unit) { LocalStorage.loadPlateSetup(context, unit) }
+    val target = unit.fromKg(weightKg)
+    val math = remember(target, setup) { calculatePlates(target, setup) }
+    val load = math.exact ?: math.lighter ?: math.heavier ?: BarLoad(setup.barWeight, emptyList())
+    val slide = remember { androidx.compose.animation.core.Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(load.perSide) {
+        slide.snapTo(0f)
+        slide.animateTo(1f, androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
+    Column(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(formatKgClean(target), style = AppType.heroNumber, color = P.textPrimary)
+            Spacer(Modifier.width(4.dp))
+            Text(unit.label, style = AppType.title, color = P.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
+            if (reps.isNotBlank()) {
+                Spacer(Modifier.width(12.dp))
+                Text("× $reps", style = AppType.display, color = P.textSecondary, modifier = Modifier.padding(bottom = 2.dp))
+            }
+        }
+        Canvas(Modifier.fillMaxWidth().height(64.dp)) {
+            val midY = size.height / 2
+            val cx = size.width / 2
+            val sleeve = 2.dp.toPx()
+            val barH = 6.dp.toPx()
+            drawRoundRect(P.borderStrong, Offset(0f, midY - barH / 2), Size(size.width, barH), CornerRadius(barH / 2))
+            // The grip between the collars stays clear, as on a real bar.
+            val collarGap = size.width * 0.2f
+            val collarW = 6.dp.toPx()
+            val collarH = 22.dp.toPx()
+            for (dir in listOf(-1f, 1f)) {
+                val collarX = cx + dir * collarGap
+                drawRoundRect(P.textTertiary, Offset(collarX - collarW / 2, midY - collarH / 2), Size(collarW, collarH), CornerRadius(2.dp.toPx()))
+                var edge = collarX + dir * (collarW / 2 + sleeve)
+                load.perSide.forEachIndexed { i, plate ->
+                    val (w, h) = plateSize(plate, unit, size.height, 14.dp.toPx())
+                    // Outer plates travel further in, as if just slid on.
+                    val off = (1f - slide.value) * (24.dp.toPx() + i * 6.dp.toPx())
+                    val x = if (dir > 0) edge + off else edge - w - off
+                    drawPlate(Plates.colorFor(plate, unit), x, midY, w, h)
+                    edge += dir * (w + sleeve)
+                }
+            }
+        }
+        Text(
+            when {
+                load.perSide.isEmpty() -> tr("Empty bar")
+                math.exact != null -> tr("Each side: ") + load.perSide.joinToString(" + ") { formatKgClean(it) }
+                else -> tr("Closest load: {0}", formatInUnit(load.total, unit))
+            },
+            style = AppType.caption,
+            color = P.textSecondary,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
     }
 }

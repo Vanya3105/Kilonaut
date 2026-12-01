@@ -319,7 +319,7 @@ fun SetKeypad(
                         Modifier
                             .weight(1f)
                             .height(52.dp * 2 + gap)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(10.dp))
                             .background(P.accentPrimary)
                             .pressable(pressedScale = 0.95f, onClick = if (hasNext) onNext else onDone),
                         contentAlignment = Alignment.Center
@@ -349,7 +349,7 @@ private fun RowScope.Key(onClick: () -> Unit, content: @Composable () -> Unit) {
         Modifier
             .weight(1f)
             .height(52.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(LocalPalette.current.bgControl)
             .pressable(pressedScale = 0.93f, onClick = onClick),
         contentAlignment = Alignment.Center

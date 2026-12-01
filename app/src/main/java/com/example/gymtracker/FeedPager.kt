@@ -520,7 +520,7 @@ internal fun PostMoreButton(post: Feed.Post, button: @Composable (open: () -> Un
 @Composable
 private fun RailButton(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, label: String?, description: String, scale: Float = 1f, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(16.dp)).pressable(pressedScale = 0.88f, onClick = onClick).padding(4.dp),
+        Modifier.clip(RoundedCornerShape(12.dp)).pressable(pressedScale = 0.88f, onClick = onClick).padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
@@ -605,7 +605,7 @@ private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
         Spacer(Modifier.height(18.dp))
         w.exercises.take(4).forEach { e ->
             Row(
-                Modifier.padding(vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(White.copy(alpha = 0.12f))
+                Modifier.padding(vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(White.copy(alpha = 0.12f))
                     .pressable(pressedScale = 0.98f, onClick = onOpen).padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -629,7 +629,7 @@ private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
 @Composable
 private fun WorkoutChip(w: WorkoutPost, onOpen: () -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(14.dp)).background(White.copy(alpha = 0.18f)).pressable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 9.dp),
+        Modifier.clip(RoundedCornerShape(10.dp)).background(White.copy(alpha = 0.18f)).pressable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.FitnessCenter, null, tint = White, modifier = Modifier.size(16.dp))
@@ -684,12 +684,12 @@ private fun FeedEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
                     Box(
                         Modifier.offset(x = x.dp).size(92.dp, 140.dp)
                             .graphicsLayer { rotationZ = angle; translationY = (6 * float.value).dp.toPx() }
-                            .clip(RoundedCornerShape(18.dp)).background(P.bgControl)
+                            .clip(RoundedCornerShape(12.dp)).background(P.bgControl)
                     )
                 }
                 Box(
                     Modifier.size(100.dp, 150.dp).graphicsLayer { translationY = (-6 * float.value).dp.toPx() }
-                        .clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(P.accentPrimary, lerp(P.accentPrimary, Scrim, 0.35f)))),
+                        .clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(listOf(P.accentPrimary, lerp(P.accentPrimary, Scrim, 0.35f)))),
                     contentAlignment = Alignment.Center
                 ) { Icon(icon, null, tint = White, modifier = Modifier.size(40.dp)) }
             }
@@ -1022,7 +1022,7 @@ private fun EditCaptionDialog(post: Feed.Post, onDismiss: () -> Unit) {
         title = { Text(tr("Edit caption"), style = AppType.headline, color = P.textPrimary) },
         text = {
             Column {
-                Box(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(14.dp)).background(P.bgControl).padding(14.dp)) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl).padding(14.dp)) {
                     if (text.isEmpty()) Text(tr("Say something about it…"), style = AppType.body, color = P.textTertiary)
                     BasicTextField(
                         value = text, onValueChange = { text = it.take(300) },

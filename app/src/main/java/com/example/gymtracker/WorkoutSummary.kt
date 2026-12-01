@@ -180,7 +180,7 @@ fun WorkoutSummaryScreen(
                     bitmap = bitmap,
                     contentDescription = tr("Workout photo"),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp))
+                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(12.dp))
                 )
             }
 

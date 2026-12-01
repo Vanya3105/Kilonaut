@@ -185,7 +185,7 @@ private class PressScaleNode(
 // SURFACES
 // ============================================================================
 
-val CardShape = RoundedCornerShape(16.dp)
+val CardShape = RoundedCornerShape(10.dp)
 
 /**
  * The app's base card. Light mode lifts it with a soft warm shadow; dark mode separates it with a
@@ -233,7 +233,7 @@ fun PrimaryButton(
     height: Dp = 54.dp
 ) {
     val P = LocalPalette.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(12.dp)
     // Flat and solid: a gradient and a coloured glow made it look like a toy.
     val bg = SolidColor(if (enabled) P.accentPrimary else P.bgControl)
     Row(
@@ -270,7 +270,7 @@ fun SecondaryButton(
     Row(
         modifier = modifier
             .height(height)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(P.bgControl)
             .pressable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp),
@@ -361,7 +361,7 @@ fun StatTile(value: String, label: String, modifier: Modifier = Modifier, valueC
     val P = LocalPalette.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(P.bgControl)
             .padding(vertical = 12.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -410,7 +410,7 @@ fun <T> SegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 42.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(P.bgControl)
             .padding(3.dp)
     ) {

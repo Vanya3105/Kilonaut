@@ -117,8 +117,8 @@ fun AppSnackbarHost(modifier: Modifier = Modifier) {
                         Orientation.Horizontal,
                         onDragStopped = { if (abs(dragX) > 150f) AppSnackbar.dismiss(m.id) else dragX = 0f }
                     )
-                    .shadow(8.dp, RoundedCornerShape(14.dp), spotColor = P.shadow.copy(alpha = 0.25f))
-                    .clip(RoundedCornerShape(14.dp))
+                    .shadow(8.dp, RoundedCornerShape(10.dp), spotColor = P.shadow.copy(alpha = 0.25f))
+                    .clip(RoundedCornerShape(10.dp))
                     // Inverted, like a selected chip: stands apart from cards in both themes.
                     .background(P.textPrimary)
                     .semantics { liveRegion = LiveRegionMode.Polite }

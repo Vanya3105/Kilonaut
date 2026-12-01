@@ -306,9 +306,9 @@ private fun OptionCard(title: String, detail: String, selected: Boolean, onClick
         Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(if (selected) P.accentSoft else P.bgControl)
-            .border(1.5.dp, if (selected) P.accentPrimary else Color.Transparent, RoundedCornerShape(14.dp))
+            .border(1.5.dp, if (selected) P.accentPrimary else Color.Transparent, RoundedCornerShape(10.dp))
             .pressable(pressedScale = 0.98f, role = Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -382,7 +382,7 @@ private fun RecommendedSplit(name: String, days: List<String>, why: String, chos
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(P.accentSoft)
             .pressable(enabled = !chosen, pressedScale = 0.98f, onClick = onUse)
             .padding(16.dp)

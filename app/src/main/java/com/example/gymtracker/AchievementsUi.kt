@@ -269,7 +269,7 @@ private fun BadgeSheet(b: Badge, p: BadgeProgress, onDismiss: () -> Unit) {
 }
 
 internal fun AccentColor.label(): String = when (this) {
-    AccentColor.ORANGE -> tr("Orange")
+    AccentColor.ORANGE -> tr("Chalk")
     AccentColor.BLUE -> tr("Blue")
     AccentColor.GREEN -> tr("Green")
     AccentColor.TEAL -> tr("Teal")

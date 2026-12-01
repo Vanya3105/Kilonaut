@@ -122,7 +122,7 @@ data class ComposeStart(val workout: CompletedWorkout?)
 @Composable
 internal fun WorkoutBlock(w: WorkoutPost, full: Boolean) {
     val P = LocalPalette.current
-    Column(Modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(P.bgControl).padding(14.dp)) {
+    Column(Modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(P.accentSoft), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.FitnessCenter, null, tint = P.accentPrimary, modifier = Modifier.size(20.dp))
@@ -311,7 +311,7 @@ internal fun PostComposer(start: CompletedWorkout?, history: List<CompletedWorko
             history.sortedByDescending { it.id }.take(12).forEach { w ->
                 val selected = workout?.id == w.id
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(16.dp))
+                    Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(12.dp))
                         .background(if (selected) P.accentSoft else Color.Transparent)
                         .pressable { workout = w; picking = false }.padding(horizontal = 12.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -355,8 +355,8 @@ private fun MiniFeedPage(post: Feed.Post) {
 private fun AttachTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val P = LocalPalette.current
     Column(
-        modifier.height(132.dp).clip(RoundedCornerShape(20.dp)).background(P.bgCard)
-            .border(1.5.dp, P.borderStrong, RoundedCornerShape(20.dp))
+        modifier.height(132.dp).clip(RoundedCornerShape(14.dp)).background(P.bgCard)
+            .border(1.5.dp, P.borderStrong, RoundedCornerShape(14.dp))
             .pressable(enabled = enabled, onClick = onClick).padding(14.dp)
             .graphicsLayer { alpha = if (enabled) 1f else 0.5f },
         verticalArrangement = Arrangement.SpaceBetween

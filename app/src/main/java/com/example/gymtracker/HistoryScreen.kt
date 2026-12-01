@@ -165,7 +165,7 @@ fun HistoryScreen(
                 bitmap = bmp,
                 contentDescription = tr("Workout photo"),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(20.dp))
+                modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(14.dp))
             )
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }
@@ -500,13 +500,13 @@ fun WorkoutHistoryCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(150.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .pressable(pressedScale = 0.98f) { onViewPhoto(workout.photoPath) }
             )
         } else if (photo.loading) {
             // Same size as the photo, so the card doesn't jump when it arrives.
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp)).background(LocalPalette.current.bgControl))
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(10.dp)).background(LocalPalette.current.bgControl))
         }
     }
 }

@@ -98,7 +98,7 @@ private fun SearchBarButton(hint: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .height(50.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(P.bgControl)
             .pressable(pressedScale = 0.98f, onClick = onClick)
             .padding(horizontal = 14.dp),
@@ -190,7 +190,7 @@ fun SplitPickerSheet(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(P.bgControl)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -280,7 +280,7 @@ private fun BuildRow(title: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .padding(top = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(P.accentSoft)
             .pressable(pressedScale = 0.98f, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -309,7 +309,7 @@ private fun SplitRow(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(if (selected) P.accentSoft else Color.Transparent)
             .pressable(pressedScale = 0.98f, onClick = onClick)
             .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),

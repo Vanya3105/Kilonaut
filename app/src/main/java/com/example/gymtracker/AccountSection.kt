@@ -144,7 +144,7 @@ fun CloudQuestionHost() {
     @Composable
     fun Choice(title: String, detail: String, onClick: () -> Unit) {
         Column(
-            Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(P.bgControl)
+            Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl)
                 .pressable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Text(title, style = AppType.bodyStrong, color = P.textPrimary)
@@ -231,7 +231,7 @@ fun GoogleButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     val bg = if (P.isDark) androidx.compose.ui.graphics.Color(0xFF131314) else androidx.compose.ui.graphics.Color.White
     val border = if (P.isDark) androidx.compose.ui.graphics.Color(0xFF8E918F) else androidx.compose.ui.graphics.Color(0xFF747775)
     val fg = if (P.isDark) androidx.compose.ui.graphics.Color(0xFFE3E3E3) else androidx.compose.ui.graphics.Color(0xFF1F1F1F)
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -345,7 +345,7 @@ private fun EmailSignInSheet(onDismiss: () -> Unit) {
                 label = { Text(tr("Email")) },
                 singleLine = true,
                 textStyle = AppType.body.copy(color = P.textPrimary),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(10.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 colors = colors,
                 modifier = Modifier.fillMaxWidth()
@@ -358,7 +358,7 @@ private fun EmailSignInSheet(onDismiss: () -> Unit) {
                 supportingText = if (creating) ({ Text(tr("At least 6 characters")) }) else null,
                 singleLine = true,
                 textStyle = AppType.body.copy(color = P.textPrimary),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(10.dp),
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
@@ -576,7 +576,7 @@ private fun DeleteAccountDialog(onDismiss: () -> Unit) {
                         label = { Text(tr("Your password")) }, singleLine = true, enabled = !busy,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        textStyle = AppType.body.copy(color = P.textPrimary), shape = RoundedCornerShape(14.dp),
+                        textStyle = AppType.body.copy(color = P.textPrimary), shape = RoundedCornerShape(10.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = P.accentPrimary, unfocusedBorderColor = P.borderStrong),
                         modifier = Modifier.fillMaxWidth()
                     )

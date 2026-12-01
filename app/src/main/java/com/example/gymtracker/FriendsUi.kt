@@ -320,8 +320,8 @@ private fun HandlePicker(name: String, suggestion: String) {
     }
     FriendsIntro(tr("Pick a username. Friends find you by it, and you can change it later.")) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(P.bgControl)
-                .border(1.5.dp, if (error != null) P.dangerText else Color.Transparent, RoundedCornerShape(16.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl)
+                .border(1.5.dp, if (error != null) P.dangerText else Color.Transparent, RoundedCornerShape(12.dp))
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

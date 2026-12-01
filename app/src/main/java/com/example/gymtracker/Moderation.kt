@@ -54,7 +54,7 @@ fun ReportSheet(target: ReportTarget, onDismiss: () -> Unit) {
             Text(tr("What's wrong with it? They won't know who reported them."), style = AppType.body, color = P.textSecondary, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
             REASONS.forEach { (key, label) ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).pressable(enabled = !sending) {
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable(enabled = !sending) {
                         sending = true
                         scope.launch {
                             val ok = Friends.report(target.person.uid, key, target.postPath, target.commentId, target.excerpt)
@@ -73,7 +73,7 @@ fun ReportSheet(target: ReportTarget, onDismiss: () -> Unit) {
                 }
             }
             if (!Friends.isBlocked(target.person.uid)) Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(P.bgControl)
+                Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).background(P.bgControl)
                     .pressable { alsoBlock = !alsoBlock }.padding(end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

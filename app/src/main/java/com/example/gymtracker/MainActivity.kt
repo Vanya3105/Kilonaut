@@ -1400,7 +1400,7 @@ private fun BottomNavBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .pressable(pressedScale = 0.92f, role = Role.Tab) { onSelect(tab) }
                             .semantics { this.selected = isSelected }
                             .padding(vertical = 4.dp),

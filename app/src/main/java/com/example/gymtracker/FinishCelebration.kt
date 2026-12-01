@@ -155,7 +155,7 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
                 }
                 if (bests.isNotEmpty()) {
                     Spacer(Modifier.height(18.dp))
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(P.bgCard).padding(16.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgCard).padding(16.dp)) {
                         bests.take(4).forEachIndexed { i, b ->
                             if (i > 0) Spacer(Modifier.height(12.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -205,7 +205,7 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
 internal fun NewBadges(badges: List<Badge>, pop: Float) {
     val P = LocalPalette.current
     val context = LocalContext.current
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(P.bgCard).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgCard).padding(16.dp)) {
         Text(if (badges.size == 1) tr("New badge") else tr("{0} new badges", badges.size), style = AppType.overline, color = P.textSecondary)
         badges.forEach { b ->
             Spacer(Modifier.height(12.dp))
@@ -245,7 +245,7 @@ private fun WeekProgress(days: Set<Int>, done: Int, goal: Int, next: String) {
     val P = LocalPalette.current
     val today = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
     val letters = (Calendar.SUNDAY..Calendar.SATURDAY).zip(weekdayLetters())
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(P.bgCard).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgCard).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr("This week"), style = AppType.bodyStrong, color = P.textPrimary, modifier = Modifier.weight(1f))
             Text(

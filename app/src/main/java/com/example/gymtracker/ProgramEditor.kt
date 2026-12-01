@@ -114,7 +114,7 @@ fun ProgramEditorScreen(
                 },
                 label = { Text(tr("Name")) },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(10.dp),
                 colors = fieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -280,7 +280,7 @@ private fun DayDialog(
                     singleLine = true,
                     isError = clash,
                     supportingText = if (clash) ({ Text(tr("This program already has a day with that name.")) }) else null,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(10.dp),
                     colors = fieldColors(),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus)
                 )
@@ -290,7 +290,7 @@ private fun DayDialog(
                     onValueChange = { subtitle = it },
                     label = { Text(tr("Focus (optional)")) },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(10.dp),
                     colors = fieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -360,7 +360,7 @@ private fun DayExercisesSheet(dayTitle: String, haptics: Haptics, onDismiss: () 
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(10.dp))
                         .background(bg)
                         .longPressDragHandle(dragState, name, enabled = items.size > 1, onStart = { haptics.pickUp() })
                         .pressable(pressedScale = 0.99f) { targetFor = name }

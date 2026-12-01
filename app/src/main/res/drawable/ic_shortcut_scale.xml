@@ -10,10 +10,10 @@
         android:pathData="M16,0a16,16 0,1 1,0 32a16,16 0,1 1,0 -32z" />
     <!-- A bathroom scale: rounded body, dial with a needle. -->
     <path
-        android:fillColor="#FFE5501B"
+        android:fillColor="#FF1F2733"
         android:fillType="evenOdd"
         android:pathData="M11,8h10a3,3 0,0 1,3 3v10a3,3 0,0 1,-3 3h-10a3,3 0,0 1,-3 -3v-10a3,3 0,0 1,3 -3zM11,10a1,1 0,0 0,-1 1v10a1,1 0,0 0,1 1h10a1,1 0,0 0,1 -1v-10a1,1 0,0 0,-1 -1z" />
     <path
-        android:fillColor="#FFE5501B"
+        android:fillColor="#FF1F2733"
         android:pathData="M12,15.5a4,4 0,0 1,8 0zM15.4,15.5l1.6,-3.2 0.6,0.3 -1.2,2.9z" />
 </vector>

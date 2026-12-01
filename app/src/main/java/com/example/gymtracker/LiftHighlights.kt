@@ -133,7 +133,7 @@ internal fun FeaturedLift(lift: BestLift, onOpen: () -> Unit, modifier: Modifier
 internal fun LiftTile(lift: BestLift, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
     Column(
-        modifier.clip(RoundedCornerShape(20.dp)).background(P.bgCard).pressable(pressedScale = 0.97f, onClick = onOpen).padding(14.dp)
+        modifier.clip(RoundedCornerShape(14.dp)).background(P.bgCard).pressable(pressedScale = 0.97f, onClick = onOpen).padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ExerciseThumb(lift.name, Modifier.padding(end = 8.dp), size = 28.dp, showEmpty = false)

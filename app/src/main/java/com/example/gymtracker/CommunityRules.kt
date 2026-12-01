@@ -85,7 +85,7 @@ fun AgreeToRules(checked: Boolean, onChange: (Boolean) -> Unit) {
     val P = LocalPalette.current
     val context = LocalContext.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.bgControl).pressable { onChange(!checked) }.padding(end = 12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(P.bgControl).pressable { onChange(!checked) }.padding(end = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(checked, onChange, colors = CheckboxDefaults.colors(checkedColor = P.accentPrimary))
@@ -121,7 +121,7 @@ fun CommunityRulesGate(modifier: Modifier = Modifier) {
             tr("Before you see and share posts: a few rules that keep Kilonaut a good place to train together."),
             style = AppType.body, color = P.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
         )
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(P.bgCard).padding(16.dp)) { CommunityRulesList() }
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.bgCard).padding(16.dp)) { CommunityRulesList() }
         Spacer(Modifier.height(18.dp))
         PrimaryButton(tr("I agree"), { CommunityRules.agree(context) }, Modifier.fillMaxWidth())
     }

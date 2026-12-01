@@ -206,7 +206,7 @@ fun ActivityPage(onClose: () -> Unit, onFriends: () -> Unit, onPerson: (Friends.
                 item { Header(tr("Friend requests")) }
                 items(requests, key = { "r" + it.uid }) { p ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(P.bgCard).pressable { onPerson(p) }.padding(horizontal = 12.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgCard).pressable { onPerson(p) }.padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PersonAvatar(p, 44.dp)
@@ -288,7 +288,7 @@ private fun ActivityRow(group: ActivityLog.Group, who: Friends.Person, others: L
         else -> if (item.accepted) tr("accepted your friend request") else tr("wants to be friends")
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (isNew) P.accentSoft.copy(alpha = 0.45f) else Color.Transparent)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (isNew) P.accentSoft.copy(alpha = 0.45f) else Color.Transparent)
             .pressable(onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -373,7 +373,7 @@ private fun Field(label: String, value: String, max: Int, single: Boolean, prefi
     val P = LocalPalette.current
     Text(label, style = AppType.label, color = P.textSecondary, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 6.dp))
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(P.bgControl).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.bgControl).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = if (single) Alignment.CenterVertically else Alignment.Top
     ) {
         if (prefix != null) Text(prefix, style = AppType.body, color = P.textTertiary, modifier = Modifier.padding(end = 2.dp))
@@ -449,7 +449,7 @@ private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
     val P = LocalPalette.current
     Column {
         Text(title, style = AppType.overline, color = P.textSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(P.bgCard).padding(vertical = 4.dp), content = content)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.bgCard).padding(vertical = 4.dp), content = content)
     }
 }
 
@@ -473,7 +473,7 @@ fun LikersSheet(post: Feed.Post, people: Map<String, Friends.Person>, onPerson: 
             post.likes.forEach { uid ->
                 val p = if (uid == Feed.me() || uid == "demo-me") (Friends.meAsPerson() ?: Friends.Person(uid, tr("You"), "")) else people[uid] ?: Friends.Person(uid, "", tr("someone"))
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).pressable { onDismiss(); onPerson(p) }.padding(vertical = 8.dp, horizontal = 4.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable { onDismiss(); onPerson(p) }.padding(vertical = 8.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box {

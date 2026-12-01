@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Widget-picker previews: light here, dark in values-night, like the widgets themselves. -->
 <resources>
-    <color name="preview_accent">#E5501B</color>
+    <color name="preview_accent">#1F2733</color>
     <color name="preview_text_tertiary">#9F9FA8</color>
     <color name="preview_text_primary">#18181B</color>
     <color name="preview_warning">#B7791F</color>

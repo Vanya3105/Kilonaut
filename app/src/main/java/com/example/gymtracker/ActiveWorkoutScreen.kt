@@ -1101,6 +1101,12 @@ private fun ExerciseCard(
                 }
             )
 
+            // The workout's next set, as the loaded bar: the one loud thing on this screen.
+            val nextSet = exercise.sets.getOrNull(nextSetIdx)
+            if (nextSet != null && nextSet.weightKg > 0f && usesPlates(exercise.name, exercise.type)) {
+                NextSetBarbell(nextSet.weightKg, nextSet.reps, Modifier.padding(top = 10.dp, end = 6.dp))
+            }
+
             Row(Modifier.padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Set"), style = AppType.caption, color = P.textTertiary, modifier = Modifier.width(40.dp))
                 if (previousSets != null) {
@@ -1655,7 +1661,7 @@ private fun FinishSheet(
             if (bests.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
                 Column(
-                    Modifier.fillMaxWidth().enterAnimation(6).clip(RoundedCornerShape(16.dp)).background(P.warningSurface).padding(horizontal = 14.dp, vertical = 12.dp)
+                    Modifier.fillMaxWidth().enterAnimation(6).clip(RoundedCornerShape(12.dp)).background(P.warningSurface).padding(horizontal = 14.dp, vertical = 12.dp)
                 ) {
                     Text(tr("New bests"), style = AppType.overline, color = P.warningText)
                     bests.forEach { (ex, set) ->
@@ -1671,7 +1677,7 @@ private fun FinishSheet(
 
             if (skipped.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(P.warningSurface).padding(14.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.warningSurface).padding(14.dp)) {
                     Text(tr("You skipped {0}: {1}", skipped.size, skipped.joinToString(", ") { shown(it.name) }), style = AppType.label.copy(fontWeight = FontWeight.Normal), color = P.textPrimary)
                     Text(
                         tr("Do them now"),
@@ -1687,7 +1693,7 @@ private fun FinishSheet(
             Spacer(Modifier.height(16.dp))
             val preview = remember(photoPath) { PhotoStorage.loadImageBitmap(photoPath) }
             if (preview != null) {
-                Box(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp))) {
+                Box(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(12.dp))) {
                     Image(preview, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     CircleIconButton(
                         Icons.Rounded.Close, tr("Remove photo"), onClearPhoto,
@@ -1764,7 +1770,7 @@ private fun NoteField(note: String, onChange: (String) -> Unit) {
         textStyle = AppType.body.copy(color = P.textPrimary),
         minLines = 2,
         maxLines = 5,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(10.dp),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = P.accentPrimary, unfocusedBorderColor = P.borderStrong),
         modifier = Modifier.fillMaxWidth()

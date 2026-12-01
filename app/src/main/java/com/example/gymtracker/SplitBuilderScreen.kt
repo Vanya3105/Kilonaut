@@ -390,7 +390,7 @@ private fun ReviewStep(
         onValueChange = onName,
         placeholder = { Text(placeholder, color = P.textTertiary) },
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(10.dp),
         colors = fieldColors(),
         modifier = Modifier.fillMaxWidth()
     )
@@ -445,7 +445,7 @@ private fun RenameDayDialog(current: String, onDismiss: () -> Unit, onSave: (Str
                 label = { Text(tr("Like Push or Upper A")) },
                 supportingText = { Text(tr("Leave it empty to name it after its muscles.")) },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(10.dp),
                 colors = fieldColors(),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus)
             )

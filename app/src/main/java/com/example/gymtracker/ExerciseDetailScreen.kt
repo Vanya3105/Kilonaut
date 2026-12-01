@@ -506,7 +506,7 @@ fun TrainingMaxRow(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(P.bgControl)
             .pressable(pressedScale = 0.99f) { editing = true }
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -594,7 +594,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (Stri
                     singleLine = true,
                     isError = error != null,
                     supportingText = error?.let { msg -> { Text(msg) } },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(10.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = P.accentPrimary,
                         unfocusedBorderColor = P.borderStrong,
@@ -630,7 +630,7 @@ private fun nearestPoint(points: List<Pair<Long, Float>>, x: Float, width: Float
 private fun NoteRow(note: String, onEdit: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onEdit).padding(14.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onEdit).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.PushPin, null, tint = P.textSecondary, modifier = Modifier.size(16.dp))
@@ -658,7 +658,7 @@ private fun NoteDialog(current: String, onDismiss: () -> Unit, onSave: (String) 
                 value = text,
                 onValueChange = { text = it },
                 placeholder = { Text(tr("Seat height, grip, pin…")) },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = P.accentPrimary,
                     unfocusedBorderColor = P.borderStrong
@@ -675,7 +675,7 @@ private fun NoteDialog(current: String, onDismiss: () -> Unit, onSave: (String) 
 private fun MergeRow(onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 4.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.CallMerge, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
@@ -707,7 +707,7 @@ private fun MergePickerSheet(exerciseName: String, others: List<String>, onPick:
                 onValueChange = { query = it },
                 placeholder = { Text(tr("Search your exercises")) },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = P.accentPrimary, unfocusedBorderColor = P.borderStrong),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
             )
@@ -821,7 +821,7 @@ fun ExerciseGuideBody(exerciseName: String, muscle: String, modifier: Modifier =
         if (ExerciseFigures.has(exerciseName)) {
             ExerciseFigure(
                 exerciseName,
-                Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(14.dp)).background(P.bgControl).padding(12.dp)
+                Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(10.dp)).background(P.bgControl).padding(12.dp)
             )
             Spacer(Modifier.height(14.dp))
         }

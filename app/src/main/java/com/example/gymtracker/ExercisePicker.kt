@@ -91,7 +91,7 @@ fun ExercisePickerSheet(
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(P.bgControl)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -242,7 +242,7 @@ fun ExerciseTypeRow(current: ExerciseType, onChange: (ExerciseType) -> Unit, mod
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(P.bgControl)
             .pressable(pressedScale = 0.99f) { choosing = true }
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -298,7 +298,7 @@ private fun PickerRow(
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .pressable(enabled = onRowClick != null || !added, pressedScale = 0.98f, onClick = onRowClick ?: onClick)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
