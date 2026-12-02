@@ -735,6 +735,8 @@ internal object HebrewText {
         m["Units"] = "יחידות"
         m["Unlink from next"] = "ביטול הקישור לבא"
         m["Up next"] = "הבא בתור"
+        m["Finish workout"] = "סיום האימון"
+        m["Every set done."] = "כל הסטים בוצעו."
         m["Your workouts are only on this phone. Sign in so a lost phone doesn't lose them."] = "האימונים שלך שמורים רק בטלפון הזה. התחבר כדי שטלפון שאבד לא ייקח אותם איתו."
         m["~{0} min, 1 exercise"] = "כ־{0} דק׳, תרגיל אחד"
         m["~{0} min, {1} exercises"] = "כ־{0} דק׳, {1} תרגילים"

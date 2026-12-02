@@ -1,5 +1,7 @@
 package com.example.gymtracker
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
@@ -371,28 +373,17 @@ fun ActiveWorkoutScreen(
             ) {
                 if (!isEditingPastWorkout && canCopyLast && previousSplitWorkout != null && doneSets == 0 && !reordering) {
                     item(key = "copy_last") {
-                        AppCard(
-                            Modifier.fillMaxWidth().animateItem(),
-                            onClick = {
+                        // A line with its action beside it, not a banner card.
+                        Row(Modifier.fillMaxWidth().animateItem().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                tr("Fill in weights and reps from {0}", DateUtils.shortDayOf(previousSplitWorkout.displayDate, previousSplitWorkout.id)),
+                                style = AppType.caption, color = P.textSecondary, modifier = Modifier.weight(1f)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            SecondaryButton(tr("Use last time's numbers"), {
                                 haptics.tick()
                                 onUpdateExercises(latestExercises.map { copyFromPrevious(it, previousSplitWorkout, settings) })
-                            },
-                            contentPadding = PaddingValues(14.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(38.dp).clip(CircleShape).background(P.bgControl), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Rounded.ContentCopy, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(tr("Use last time's numbers"), style = AppType.bodyStrong, color = P.textPrimary)
-                                    Text(
-                                        tr("Fill in weights and reps from {0}", DateUtils.shortDayOf(previousSplitWorkout.displayDate, previousSplitWorkout.id)),
-                                        style = AppType.caption,
-                                        color = P.textSecondary
-                                    )
-                                }
-                            }
+                            }, icon = Icons.Rounded.ContentCopy, height = 40.dp)
                         }
                     }
                 }
@@ -513,6 +504,16 @@ fun ActiveWorkoutScreen(
                         icon = Icons.Rounded.Add,
                         height = 52.dp
                     )
+                }
+                // Finishing is the last thing you do, so it sits after the last exercise (also in the menu).
+                if (!reordering && !isEditingPastWorkout) item(key = "finish") {
+                    Row(Modifier.fillMaxWidth().padding(top = 12.dp).animateItem(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (doneSets >= totalSets && totalSets > 0) tr("Every set done.") else tr("{0} of {1} sets done", doneSets, totalSets),
+                            style = AppType.caption, color = P.textSecondary, modifier = Modifier.weight(1f)
+                        )
+                        PrimaryButton(tr("Finish workout"), { openFinish() }, Modifier.widthIn(min = 170.dp))
+                    }
                 }
             }
 
@@ -800,22 +801,28 @@ private fun WorkoutTopBar(
     val P = LocalPalette.current
     var menuOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().background(P.bgPrimary).statusBarsPadding()) {
-        Row(Modifier.padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             CircleIconButton(
                 if (isEditing) Icons.AutoMirrored.Rounded.ArrowBack else Icons.Rounded.KeyboardArrowDown,
                 if (isEditing) tr("Back") else tr("Minimize workout"),
                 onClose,
-                container = Color.Transparent
+                container = Color.Transparent,
+                tint = P.textSecondary
             )
-            Spacer(Modifier.width(4.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = AppType.title, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (isEditing) Text(tr("Editing a logged workout"), style = AppType.caption, color = P.textSecondary)
+            Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                Text(title, style = AppType.headline, color = P.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (isEditing) Text(tr("Editing a logged workout"), style = AppType.caption, color = P.textTertiary)
             }
-            PrimaryButton(if (isEditing) tr("Save") else tr("Finish"), onFinish, finishModifier, height = 40.dp)
-            Box {
+            // Editing a past workout keeps Save up here; a live workout finishes at the end of its list.
+            if (isEditing) PrimaryButton(tr("Save"), onFinish, finishModifier, height = 44.dp)
+            Box(if (isEditing) Modifier else finishModifier) {
                 CircleIconButton(Icons.Rounded.MoreVert, tr("More options"), { menuOpen = true }, container = Color.Transparent, tint = P.textSecondary)
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
+                    if (!isEditing) DropdownMenuItem(
+                        text = { Text(tr("Finish workout"), style = AppType.body) },
+                        leadingIcon = { Icon(Icons.Rounded.Check, null) },
+                        onClick = { menuOpen = false; onFinish() }
+                    )
                     DropdownMenuItem(
                         text = { Text(if (isEditing) tr("Discard changes") else tr("Discard workout"), style = AppType.body, color = P.dangerText) },
                         leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null, tint = P.dangerText) },
@@ -824,23 +831,29 @@ private fun WorkoutTopBar(
                 }
             }
         }
-        // Running totals, readable at a glance between sets.
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp)) {
-            if (!isEditing) LiveStat(tr("Duration"), Modifier.weight(1f)) { ElapsedClock(startTimeMillis) }
-            LiveStat(if (liftsWeight) tr("Volume") else tr("Reps"), Modifier.weight(1f)) {
-                LiveNumber(if (liftsWeight) formatVolume(liveTotal) else "$liveTotal")
+        // The clock is the headline, like the wall clock in a gym; the totals sit beside it.
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.Bottom) {
+            if (!isEditing) Box(Modifier.weight(1f)) { ElapsedClock(startTimeMillis) }
+            else Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.End) {
+                LiveStat(if (liftsWeight) tr("Volume") else tr("Reps"), Modifier) {
+                    LiveNumber(if (liftsWeight) formatVolume(liveTotal) else "$liveTotal")
+                }
             }
-            LiveStat(tr("Sets"), Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    LiveNumber("$doneSets")
-                    Text("/$totalSets", style = AppType.label.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.padding(bottom = 1.dp))
+            Spacer(Modifier.width(20.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                LiveStat(tr("Sets"), Modifier) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        LiveNumber("$doneSets")
+                        Text("/$totalSets", style = AppType.label.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.padding(bottom = 2.dp))
+                    }
                 }
             }
         }
         AnimatedProgressBar(
             progress = if (totalSets == 0) 0f else doneSets / totalSets.toFloat(),
             modifier = Modifier.fillMaxWidth(),
-            height = 2.dp
+            height = 6.dp
         )
     }
 }
@@ -848,7 +861,7 @@ private fun WorkoutTopBar(
 @Composable
 private fun LiveStat(label: String, modifier: Modifier, value: @Composable () -> Unit) {
     val P = LocalPalette.current
-    Column(modifier) {
+    Column(modifier, horizontalAlignment = Alignment.End) {
         Text(label, style = AppType.caption, color = P.textSecondary)
         value()
     }
@@ -869,7 +882,7 @@ private fun ElapsedClock(startTimeMillis: Long) {
             elapsed = ((System.currentTimeMillis() - startTimeMillis) / 1000L).coerceAtLeast(0L)
         }
     }
-    LiveNumber(formatClock(elapsed), P.accentPrimary)
+    Text(formatClock(elapsed), style = AppType.heroNumber.copy(fontSize = 48.sp, lineHeight = 48.sp), color = P.textPrimary, maxLines = 1)
 }
 
 // ============================================================================
@@ -928,12 +941,15 @@ private fun ExerciseCard(
     val allDone = workSets.isNotEmpty() && workSets.all { it.isCompleted }
     val bottomPad by animateDpAsState(if (collapsed) 6.dp else 12.dp, spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow), label = "card_pad")
 
-    AppCard(
+    // A section of the log under a heavy rule, not a card; while dragged it lifts onto a plate.
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.5.dp, borderColor, CardShape),
-        elevated = isDragging,
-        contentPadding = PaddingValues(start = 6.dp, end = 10.dp, top = 6.dp, bottom = bottomPad)
+            .clip(IronShapes.small)
+            .background(if (isDragging) P.bgElevated else Color.Transparent)
+            .border(1.5.dp, borderColor, IronShapes.small)
+            .drawBehind { drawRect(P.borderStrong, size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx())) }
+            .padding(start = 0.dp, end = 2.dp, top = 8.dp, bottom = bottomPad)
     ) {
         AnimatedVisibility(
             visible = inSuperset && !collapsed,

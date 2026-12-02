@@ -101,6 +101,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.health.connect.client.PermissionController
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -466,7 +467,7 @@ fun SettingsOverlay(
                     it != SettingsPage.SPLIT && it != SettingsPage.FRIENDS && (it != SettingsPage.ACCOUNT || Account.available(context))
                 }
                 pages.forEachIndexed { i, entry ->
-                    if (i > 0) Box(Modifier.padding(start = 52.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
+                    if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
                     SettingsRow(entry.icon, entry.title, subtitle = entry.contents) {
                         if (entry == SettingsPage.WHATS_NEW) showWhatsNew = true else SettingsNav.page = entry
                     }
@@ -1007,11 +1008,13 @@ private val LocalOnSettingsPage = staticCompositionLocalOf { false }
 @Composable
 private fun SettingsGroup(title: String, padding: PaddingValues = PaddingValues(16.dp), content: @Composable ColumnScope.() -> Unit) {
     val P = LocalPalette.current
+    // A section of the page under a heavy rule, its name in the condensed face: no card, no small grey label.
     Column {
         if (!LocalOnSettingsPage.current) {
-            Text(title, style = AppType.overline, color = P.textSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+            Text(title, style = AppType.title.copy(fontSize = 22.sp, lineHeight = 24.sp), color = P.textPrimary, modifier = Modifier.padding(bottom = 6.dp))
         }
-        AppCard(Modifier.fillMaxWidth(), contentPadding = padding, content = content)
+        Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
+        Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp), content = content)
     }
 }
 
@@ -1060,13 +1063,12 @@ private fun SettingsRow(icon: ImageVector, text: String, danger: Boolean = false
         Modifier
             .fillMaxWidth()
             .pressable(pressedScale = 0.99f, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = if (danger) P.dangerText else P.textSecondary, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(14.dp))
+        // A directory board: the page's name large, what's on it under; the icon added nothing.
         Column(Modifier.weight(1f)) {
-            Text(text, style = AppType.body, color = if (danger) P.dangerText else P.textPrimary)
+            Text(text, style = AppType.title, color = if (danger) P.dangerText else P.textPrimary)
             if (subtitle != null) Text(subtitle, style = AppType.caption, color = P.textSecondary)
         }
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
@@ -1086,10 +1088,10 @@ private fun SettingsPageScreen(title: String, sections: Boolean, onBack: () -> U
         ) {
             item {
                 Row(Modifier.statusBarsPadding().padding(top = 12.dp)) {
-                    CircleIconButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), onBack)
+                    CircleIconButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), onBack, size = 44.dp, container = androidx.compose.ui.graphics.Color.Transparent)
                 }
             }
-            item { Text(title, style = AppType.display, color = P.textPrimary) }
+            item { Text(title, style = AppType.display.copy(fontSize = 46.sp, lineHeight = 48.sp), color = P.textPrimary) }
             item {
                 if (sections) Column(verticalArrangement = Arrangement.spacedBy(22.dp)) { content() }
                 else CompositionLocalProvider(LocalOnSettingsPage provides true) { content() }
