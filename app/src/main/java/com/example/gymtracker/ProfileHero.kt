@@ -1,5 +1,6 @@
 package com.example.gymtracker
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -78,28 +80,17 @@ fun ProfileHero(
             .take(Rewards.MAX_PINNED)
     }
 
-    AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
-        Box(Modifier.fillMaxWidth()) {
-            Banner(developer, Modifier.fillMaxWidth().height(96.dp))
-            // Photo over the banner's edge, in a ring of your best metal.
-            Box(
-                Modifier.padding(start = 16.dp, top = 52.dp).size(92.dp).clip(CircleShape).background(P.bgCard),
-                contentAlignment = Alignment.Center
-            ) {
-                AvatarRing(developer, best?.tier, Modifier.matchParentSize().padding(3.dp))
-                EditablePhoto { Avatar(user, 76.dp) }
+    // On the page, not a card with a banner: your photo beside your name, like an ID badge.
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) {
+                AvatarRing(developer, best?.tier, Modifier.matchParentSize().padding(2.dp))
+                EditablePhoto { Avatar(user, 70.dp) }
             }
-            // Name, username and bio: beside the photo, where profiles keep it.
-            if (onEditProfile != null) {
-                Text(
-                    tr("Edit profile"), style = AppType.label, color = P.textPrimary,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 4.dp)
-                        .clip(IronShapes.hex).background(P.bgControl).pressable(onClick = onEditProfile)
-                        .padding(horizontal = 16.dp, vertical = 9.dp)
-                )
-            }
+            Spacer(Modifier.weight(1f))
+            if (onEditProfile != null) SecondaryButton(tr("Edit profile"), onClick = onEditProfile, height = 40.dp)
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
             Column(Modifier.fillMaxWidth().clip(IronShapes.control).pressable(pressedScale = 0.98f, onClick = onOpenAccount).padding(vertical = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -131,7 +122,12 @@ fun ProfileHero(
             Spacer(Modifier.height(16.dp))
             // The showcase: the developer's medal first, then the pinned ones; empty slots invite a pin.
             Row(
-                Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgControl).pressable(pressedScale = 0.99f, onClick = onOpenBadges).padding(vertical = 12.dp),
+                Modifier.fillMaxWidth()
+                    .drawBehind {
+                        drawRect(P.borderStrong, size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx()))
+                        drawRect(P.borderSubtle, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx()))
+                    }
+                    .pressable(pressedScale = 0.99f, onClick = onOpenBadges).padding(vertical = 14.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 if (developer) ShowcaseSlot(tr("Developer")) { DeveloperMedal(58.dp) }
@@ -155,10 +151,9 @@ fun ProfileHero(
 private fun RowScope.HeroStat(value: String, label: String, onClick: (() -> Unit)? = null) {
     val P = LocalPalette.current
     Column(
-        Modifier.weight(1f).clip(IronShapes.control).then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        Modifier.weight(1f).clip(IronShapes.small).then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).padding(vertical = 4.dp)
     ) {
-        Text(value, style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textPrimary, maxLines = 1)
+        Text(value, style = AppType.bigNumber.copy(fontSize = 28.sp, lineHeight = 30.sp), color = P.textPrimary, maxLines = 1)
         Text(label, style = AppType.caption, color = P.textSecondary, maxLines = 1)
     }
 }

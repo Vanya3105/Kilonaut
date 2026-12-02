@@ -1,5 +1,7 @@
 package com.example.gymtracker
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -113,7 +115,10 @@ fun ProfileDashboard(history: List<CompletedWorkout>, modifier: Modifier = Modif
     val grow = remember { Animatable(0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, tween(700, delayMillis = 100, easing = FastOutSlowInEasing)) }
 
-    AppCard(modifier.fillMaxWidth()) {
+    // On the page under a rule, like the other boards; no card.
+    Column(modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 Text(buckets[selected].shownValue(metric), style = AppType.bigNumber, color = P.textPrimary, maxLines = 1)
@@ -140,22 +145,21 @@ fun ProfileDashboard(history: List<CompletedWorkout>, modifier: Modifier = Modif
         ) {
             val slot = size.width / buckets.size
             val barW = slot * 0.62f
-            val radius = CornerRadius(barW / 3f)
             val floor = 3.dp.toPx()
             buckets.forEachIndexed { i, b ->
                 val v = b.value(metric)
                 val x = (if (rtl) buckets.lastIndex - i else i) * slot + (slot - barW) / 2f
                 // A stub for a quiet week, so the gap reads as time off, not a missing bar.
                 val h = if (v > 0f) (size.height * v / max * grow.value).coerceAtLeast(floor) else floor
-                drawRoundRect(
+                // Flat-topped, like a stack of plates, not rounded pills.
+                drawRect(
                     color = when {
                         v == 0f -> empty
                         i == selected -> P.accentPrimary
                         else -> muted
                     },
                     topLeft = Offset(x, size.height - h),
-                    size = Size(barW, h),
-                    cornerRadius = radius
+                    size = Size(barW, h)
                 )
             }
         }
@@ -185,19 +189,17 @@ fun ProfileDashboard(history: List<CompletedWorkout>, modifier: Modifier = Modif
 @Composable
 private fun PeriodToggle(byMonth: Boolean, onChange: (Boolean) -> Unit) {
     val P = LocalPalette.current
-    Row(Modifier.clip(IronShapes.control).background(P.bgControl).padding(3.dp)) {
+    // Two words; the picked one bold with a chalk bar under it.
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         listOf(false to tr("Weeks"), true to tr("Months")).forEach { (months, label) ->
             val on = months == byMonth
-            Text(
-                label,
-                style = AppType.label,
-                color = if (on) P.textPrimary else P.textSecondary,
-                modifier = Modifier
-                    .clip(IronShapes.control)
-                    .background(if (on) P.bgCard else androidx.compose.ui.graphics.Color.Transparent)
-                    .pressable(pressedScale = 0.96f) { onChange(months) }
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            )
+            Column(
+                Modifier.clip(IronShapes.small).pressable(pressedScale = 0.96f) { onChange(months) }.padding(vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(label, style = AppType.button.copy(fontSize = 17.sp), color = if (on) P.textPrimary else P.textTertiary)
+                Box(Modifier.padding(top = 3.dp).width(24.dp).height(3.dp).background(if (on) P.accentPrimary else androidx.compose.ui.graphics.Color.Transparent))
+            }
         }
     }
 }

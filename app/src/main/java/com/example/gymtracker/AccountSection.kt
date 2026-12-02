@@ -277,20 +277,21 @@ fun SignInSheet(onDismiss: () -> Unit) {
 fun AccountCard(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
     var signingIn by remember { mutableStateOf(false) }
-    AppCard(modifier.fillMaxWidth(), onClick = { signingIn = true }, contentPadding = PaddingValues(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(P.accentSoft), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.CloudUpload, null, tint = P.accentPrimary, modifier = Modifier.size(20.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(tr("Keep your training safe"), style = AppType.bodyStrong, color = P.textPrimary)
-                Text(tr("Sign in to have it on any phone"), style = AppType.caption, color = P.textSecondary)
-            }
+    // A plain line between rules, saying what's at stake, with the action next to it: not a banner card.
+    Column(modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
+        Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                tr("Your workouts are only on this phone. Sign in so a lost phone doesn't lose them."),
+                style = AppType.caption, color = P.textSecondary, modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(10.dp))
+            SecondaryButton(tr("Sign in"), onClick = { signingIn = true }, height = 40.dp)
             IconButton(onClick = onDismiss) {
-                Icon(Icons.Rounded.Close, tr("Not now"), tint = P.textTertiary, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Close, tr("Not now"), tint = P.textTertiary, modifier = Modifier.size(18.dp))
             }
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
     }
     if (signingIn) SignInSheet(onDismiss = { signingIn = false })
 }

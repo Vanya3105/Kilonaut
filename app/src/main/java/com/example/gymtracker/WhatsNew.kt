@@ -149,42 +149,30 @@ fun WhatsNewSheet(version: String, since: String? = null, onDone: () -> Unit) {
     val sections = WhatsNew.sections(version, since)
     AppBottomSheet(onDismiss = onDone) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 20.dp)) {
+            // A changelog, not a feature grid: ruled entries, titles in the condensed face, no icon tiles.
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                Text(tr("What's new"), style = AppType.overline, color = P.accentPrimary)
                 Text("Kilonaut ${AppUpdate.shownVersion(version)}", style = AppType.display, color = P.textPrimary)
-                Spacer(Modifier.height(20.dp))
+                Text(tr("What's new"), style = AppType.body, color = P.textSecondary)
+                Spacer(Modifier.height(16.dp))
                 sections.firstOrNull()?.second?.forEachIndexed { i, item ->
-                    Row(Modifier.padding(bottom = 18.dp).enterAnimation(i + 1), verticalAlignment = Alignment.Top) {
-                        Box(Modifier.size(44.dp).clip(IronShapes.control).background(P.accentSoft), contentAlignment = Alignment.Center) {
-                            Icon(item.icon, null, tint = P.accentPrimary, modifier = Modifier.size(24.dp))
-                        }
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(item.title, style = AppType.bodyStrong, color = P.textPrimary)
-                            Spacer(Modifier.height(2.dp))
-                            Text(item.text, style = AppType.body, color = P.textSecondary)
-                        }
+                    Column(Modifier.enterAnimation(i + 1)) {
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
+                        Text(item.title, style = AppType.headline, color = P.textPrimary, modifier = Modifier.padding(top = 12.dp))
+                        Text(item.text, style = AppType.body, color = P.textSecondary, modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
                     }
                 }
-                // Versions skipped on the way here (or, from Profile, the ones before): the titles in a card.
+                // Versions skipped on the way here (or, from Profile, the ones before): their titles only.
                 sections.drop(1).forEach { (v, items) ->
-                    Spacer(Modifier.height(6.dp))
-                    Text(tr("Also in {0}", AppUpdate.shownVersion(v)), style = AppType.overline, color = P.textTertiary)
-                    Spacer(Modifier.height(8.dp))
-                    Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgControl).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                        items.forEach { item ->
-                            Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(item.icon, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(12.dp))
-                                Text(item.title, style = AppType.body, color = P.textPrimary)
-                            }
-                        }
+                    Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
+                    Text(tr("Also in {0}", AppUpdate.shownVersion(v)), style = AppType.headline, color = P.textSecondary, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                    items.forEach { item ->
+                        Text(item.title, style = AppType.body, color = P.textPrimary, modifier = Modifier.padding(vertical = 3.dp))
                     }
                     Spacer(Modifier.height(12.dp))
                 }
             }
             Spacer(Modifier.height(12.dp))
-            PrimaryButton(tr("Got it"), onDone, Modifier.fillMaxWidth())
+            PrimaryButton(tr("Got it"), onDone, Modifier.align(Alignment.End).widthIn(min = 160.dp))
         }
     }
 }

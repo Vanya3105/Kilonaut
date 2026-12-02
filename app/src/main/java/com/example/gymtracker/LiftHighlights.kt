@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /*
  * Progress's lifts, not one more list: the strongest lift gets the room (its number, how far it has
@@ -99,54 +100,54 @@ internal fun Sparkline(values: List<Float>, modifier: Modifier, color: Color, st
     }
 }
 
-/** The strongest lift, given the room: what it is, the number, how far it has come, and its line. */
+/**
+ * The top of the record board, like the PR board on a gym wall: the strongest lift's name and
+ * number large on the page (no card), its line underneath on a rule.
+ */
 @Composable
 internal fun FeaturedLift(lift: BestLift, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
-    AppCard(modifier.fillMaxWidth(), elevated = true, onClick = onOpen, contentPadding = PaddingValues(0.dp)) {
-        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp)) {
-            Text(tr("Your strongest lift"), style = AppType.label, color = P.accentPrimary)
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ExerciseThumb(lift.name, Modifier.padding(end = 12.dp), size = 44.dp, showEmpty = false)
-                Column(Modifier.weight(1f)) {
-                    Text(shown(lift.name), style = AppType.headline, color = P.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(tr("Best set {0}", lift.bestSet?.let { formatSet(it, lift.type) } ?: "—"), style = AppType.caption, color = P.textSecondary)
-                }
+    Column(modifier.fillMaxWidth().clip(IronShapes.small).pressable(pressedScale = 0.99f, onClick = onOpen)) {
+        Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Top) {
+            Text("01", style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.width(34.dp).padding(top = 6.dp))
+            Column(Modifier.weight(1f)) {
+                Text(shown(lift.name), style = AppType.title, color = P.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(tr("Best set {0}", lift.bestSet?.let { formatSet(it, lift.type) } ?: "—"), style = AppType.caption, color = P.textSecondary)
+                gainText(lift.gain)?.let { (text, color) -> Text(text, style = AppType.caption, color = color) }
             }
-            Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(lift.headline, style = AppType.bigNumber, color = P.textPrimary)
-                Spacer(Modifier.width(8.dp))
-                Text(lift.headlineLabel, style = AppType.caption, color = P.textTertiary, modifier = Modifier.padding(bottom = 4.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(lift.headline, style = AppType.heroNumber.copy(fontSize = 44.sp, lineHeight = 46.sp), color = P.textPrimary)
+                Text(lift.headlineLabel, style = AppType.caption, color = P.textTertiary)
             }
-            gainText(lift.gain)?.let { (text, color) -> Text(text, style = AppType.label, color = color) }
         }
         Spacer(Modifier.height(8.dp))
-        Sparkline(lift.trend, Modifier.fillMaxWidth().height(72.dp), P.accentPrimary, strokeWidth = 2.5.dp, lowerIsBetter = lift.type == ExerciseType.ASSISTED)
+        Sparkline(lift.trend, Modifier.fillMaxWidth().height(64.dp).padding(start = 34.dp), P.accentPrimary, strokeWidth = 2.5.dp, fill = false, lowerIsBetter = lift.type == ExerciseType.ASSISTED)
         Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
     }
 }
 
-/** A lift as a tile, two to a row: name, number, its own small line. */
+/** A line on the record board: rank, lift, how far it has come, its line, the number. */
 @Composable
-internal fun LiftTile(lift: BestLift, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LiftBoardRow(rank: Int, lift: BestLift, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
-    Column(
-        modifier.clip(IronShapes.card).background(P.bgCard).pressable(pressedScale = 0.97f, onClick = onOpen).padding(14.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ExerciseThumb(lift.name, Modifier.padding(end = 8.dp), size = 28.dp, showEmpty = false)
-            Text(shown(lift.name), style = AppType.label, color = P.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().clip(IronShapes.small).pressable(pressedScale = 0.99f, onClick = onOpen).padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(rank.toString().padStart(2, '0'), style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.width(34.dp))
+            Column(Modifier.weight(1f)) {
+                Text(shown(lift.name), style = AppType.headline, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val gain = gainText(lift.gain)
+                Text(gain?.first ?: lift.headlineLabel, style = AppType.caption, color = gain?.second ?: P.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.width(8.dp))
+            Sparkline(lift.trend, Modifier.size(56.dp, 24.dp), P.textTertiary, strokeWidth = 1.5.dp, fill = false, lowerIsBetter = lift.type == ExerciseType.ASSISTED)
+            Spacer(Modifier.width(10.dp))
+            Text(lift.headline, style = AppType.bigNumber.copy(fontSize = 26.sp, lineHeight = 28.sp), color = P.textPrimary, maxLines = 1)
         }
-        Spacer(Modifier.height(10.dp))
-        Text(lift.headline, style = AppType.title, color = P.textPrimary, maxLines = 1)
-        val gain = gainText(lift.gain)
-        Text(gain?.first ?: lift.headlineLabel, style = AppType.caption, color = gain?.second ?: P.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        // Lines sit on the tile's floor, so two tiles in a row end level when one name wraps.
-        Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
-        Box(Modifier.fillMaxWidth().height(32.dp)) {
-            Sparkline(lift.trend, Modifier.matchParentSize(), P.accentPrimary, strokeWidth = 1.75.dp, fill = false, lowerIsBetter = lift.type == ExerciseType.ASSISTED)
-        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
     }
 }

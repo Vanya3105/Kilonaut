@@ -30,6 +30,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -96,26 +99,34 @@ fun HomeScreen(
         ready = tipsAllowed
     )
 
+    // The day's plan is worked out here, not in its section: the Start dock at the bottom needs it too.
+    val isInProgress = activeSplitTitle != null
+    val plan = remember(upNext.title, isInProgress, history, CoachState.version) {
+        if (isInProgress || upNext.title == QUICK_WORKOUT_TITLE) emptyList() else planFor(upNext)
+    }
+    val minutes = if (plan.isEmpty()) 0 else estimateMinutes(plan)
+    val startUpNext = { if (upNext.title == QUICK_WORKOUT_TITLE) onStartQuickWorkout() else onStartWorkout(upNext) }
+
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            // Room at the bottom for the Start dock.
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            // No greeting: the date, and the settings gear. The day's workout is the headline.
             item {
                 Row(
                     Modifier.fillMaxWidth().statusBarsPadding().enterAnimation(0),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()),
-                            style = AppType.label,
-                            color = P.textSecondary
-                        )
-                        Text(greeting(), style = AppType.screenTitle, color = P.textPrimary)
-                    }
+                    Text(
+                        SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date()),
+                        style = AppType.label,
+                        color = P.textSecondary,
+                        modifier = Modifier.weight(1f)
+                    )
                     SettingsGear()
                 }
             }
@@ -130,13 +141,13 @@ fun HomeScreen(
             }
 
             item {
-                UpNextCard(
+                UpNextSection(
                     split = upNext,
                     history = history,
-                    isInProgress = activeSplitTitle != null,
+                    isInProgress = isInProgress,
                     activeExercises = activeExercises,
-                    onStart = { if (upNext.title == QUICK_WORKOUT_TITLE) onStartQuickWorkout() else onStartWorkout(upNext) },
-                    planFor = planFor,
+                    plan = plan,
+                    minutes = minutes,
                     onStartPlanned = { onStartPlanned(upNext, it) },
                     modifier = Modifier
                         .enterAnimation(1)
@@ -150,9 +161,8 @@ fun HomeScreen(
                 CoachCard(tip, history, userProfile.equipment, Modifier.enterAnimation(2), folded = folded)
             }
 
-            // The week and what's still recovering in one card: two glances, one place.
             item {
-                WeekCard(
+                WeekBoard(
                     week = week,
                     programName = programName,
                     onOpenHistory = onOpenHistory,
@@ -168,11 +178,11 @@ fun HomeScreen(
             val showQuick = activeSplitTitle != QUICK_WORKOUT_TITLE
             if (others.isNotEmpty() || showQuick) {
                 item { SectionHeader(tr("Other workouts"), Modifier.enterAnimation(4)) }
-                // One grouped list rather than a card per day; an empty workout for off-plan days last.
+                // Rows on the page, ruled off like a log; no box around them.
                 item {
-                    AppCard(Modifier.fillMaxWidth().enterAnimation(5).tipTarget(tour, "OTHERS"), contentPadding = PaddingValues(vertical = 4.dp)) {
-                        others.forEachIndexed { i, split ->
-                            if (i > 0) Box(Modifier.padding(start = 74.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
+                    Column(Modifier.fillMaxWidth().enterAnimation(5).tipTarget(tour, "OTHERS")) {
+                        others.forEach { split ->
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
                             SplitRow(
                                 split = split,
                                 doneThisWeek = split.title in week.completedCoreSplits,
@@ -181,13 +191,27 @@ fun HomeScreen(
                             )
                         }
                         if (showQuick) {
-                            if (others.isNotEmpty()) Box(Modifier.padding(start = 74.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
                             QuickWorkoutRow(onClick = onStartQuickWorkout)
                         }
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
                     }
                 }
             }
         }
+
+        // Start sits where the thumb is, docked above the tabs, whatever you've scrolled to.
+        StartDock(
+            title = shown(upNext.title),
+            isInProgress = isInProgress,
+            detail = when {
+                isInProgress -> null
+                minutes > 0 -> if (plan.size == 1) tr("~{0} min, 1 exercise", minutes) else tr("~{0} min, {1} exercises", minutes, plan.size)
+                else -> null
+            },
+            onStart = startUpNext,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
 
         if (showRecovery) RecoverySheet(recovery, onDismiss = { showRecovery = false })
 
@@ -217,13 +241,13 @@ fun relativeDay(timestamp: Long): String {
 }
 
 @Composable
-private fun UpNextCard(
+private fun UpNextSection(
     split: WorkoutSplit,
     history: List<CompletedWorkout>,
     isInProgress: Boolean,
     activeExercises: List<ExerciseEntry>,
-    onStart: () -> Unit,
-    planFor: (WorkoutSplit) -> List<ExerciseEntry>,
+    plan: List<ExerciseEntry>,
+    minutes: Int,
     onStartPlanned: (List<ExerciseEntry>) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -234,62 +258,37 @@ private fun UpNextCard(
         if (isInProgress) 0 else LocalStorage.loadTemplateForSplit(context, split.title).size
     }
     val doing = activeExercises.filter { !it.isSkipped }
-    val exerciseCount = if (isInProgress) doing.size else plannedCount
-    // How long the day takes as planned; the base for "Short on time?".
-    val plan = remember(split.title, isInProgress, history, CoachState.version) {
-        if (isInProgress || split.title == QUICK_WORKOUT_TITLE) emptyList() else planFor(split)
-    }
-    val minutes = if (plan.isEmpty()) 0 else estimateMinutes(plan)
     var budgeting by remember { mutableStateOf(false) }
     val last = history.firstOrNull { it.splitTitle == split.title }
 
-    AppCard(modifier = modifier.fillMaxWidth(), elevated = true, contentPadding = PaddingValues(0.dp)) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isInProgress) tr("In progress") else tr("Up next"), style = AppType.overline, color = P.accentPrimary, modifier = Modifier.weight(1f))
-                if (isInProgress) RunningClock()
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(shown(split.title), style = AppType.display, color = P.textPrimary)
-            if (isInProgress) {
-                // What's happening now, like the bar on the other tabs: the exercise and its next set.
-                val current = doing.firstOrNull { ex -> ex.sets.any { !it.isCompleted } }
-                val done = doing.sumOf { ex -> ex.sets.count { it.isCompleted } }
-                val total = doing.sumOf { it.sets.size }
-                Text(
-                    current?.let { ex -> tr("Now: {0} · set {1} of {2}", shown(ex.name), ex.sets.count { it.isCompleted } + 1, ex.sets.size) }
-                        ?: if (doing.isEmpty()) tr("No exercises yet") else tr("Every set done. Finish when you're ready."),
-                    style = AppType.body, color = P.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill(tr("{0} of {1} sets", done, total), container = P.bgControl)
-                    Pill(if (exerciseCount == 1) tr("1 exercise") else tr("{0} exercises", exerciseCount), container = P.bgControl)
-                }
-            } else {
-                Text(daySubtitle(split), style = AppType.body, color = P.textSecondary)
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // The list below counts the exercises when there is one.
-                    if (plan.isEmpty()) Pill(if (exerciseCount == 1) tr("1 exercise") else tr("{0} exercises", exerciseCount), container = P.bgControl)
-                    if (minutes > 0) Pill(tr("~{0} min", minutes), icon = Icons.Rounded.Schedule, container = P.bgControl)
-                    Pill(
-                        last?.let { tr("Last done {0}", relativeDay(it.id)) } ?: tr("Not done yet"),
-                        container = P.bgControl
-                    )
-                }
-                if (plan.isNotEmpty()) PlanPreview(plan)
-            }
-            Spacer(Modifier.height(18.dp))
-            PrimaryButton(
-                text = if (isInProgress) tr("Resume workout") else tr("Start workout"),
-                icon = Icons.Rounded.PlayArrow,
-                onClick = onStart,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier.fillMaxWidth()) {
+        // The name is the headline, printed big on the page.
+        Text(shown(split.title), style = AppType.display.copy(fontSize = 54.sp, lineHeight = 54.sp), color = P.textPrimary)
+        if (isInProgress) {
+            // What's happening now: the clock large, then the exercise and its next set.
+            val current = doing.firstOrNull { ex -> ex.sets.any { !it.isCompleted } }
+            val done = doing.sumOf { ex -> ex.sets.count { it.isCompleted } }
+            val total = doing.sumOf { it.sets.size }
+            RunningClock()
+            Spacer(Modifier.height(10.dp))
+            AnimatedProgressBar(if (total == 0) 0f else done.toFloat() / total, height = 8.dp)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                current?.let { ex -> tr("Next: {0}, set {1} of {2}", shown(ex.name), ex.sets.count { it.isCompleted } + 1, ex.sets.size) }
+                    ?: if (doing.isEmpty()) tr("No exercises yet") else tr("Every set done. Finish when you're ready."),
+                style = AppType.body, color = P.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+            Text(tr("{0} of {1} sets done", done, total), style = AppType.caption, color = P.textTertiary)
+        } else {
+            Text(daySubtitle(split), style = AppType.body, color = P.textSecondary)
+            Text(
+                last?.let { tr("Last done {0}", relativeDay(it.id)) } ?: tr("Not done yet"),
+                style = AppType.caption, color = P.textTertiary
+            )
+            if (plan.isNotEmpty()) PlanPreview(plan)
+            else if (plannedCount > 0) Text(
+                if (plannedCount == 1) tr("1 exercise") else tr("{0} exercises", plannedCount),
+                style = AppType.caption, color = P.textSecondary, modifier = Modifier.padding(top = 8.dp)
             )
             // Only worth offering when there's something to cut.
             if (minutes > 20) {
@@ -298,11 +297,10 @@ private fun UpNextCard(
                     style = AppType.label,
                     color = P.textSecondary,
                     modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 8.dp)
-                        .clip(IronShapes.control)
+                        .padding(top = 4.dp)
+                        .clip(IronShapes.small)
                         .pressable { budgeting = true }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .padding(vertical = 8.dp)
                 )
             }
         }
@@ -316,40 +314,77 @@ private fun UpNextCard(
 }
 
 /**
- * What the day holds, as Hevy's routine cards show it: each exercise with its sets and the top set
- * planned for today (weights from last time), so you know what you're walking into before Start.
+ * What the day holds, as a numbered list on a rule (the order is the order you'll do them in):
+ * each exercise with its sets and today's top set, weights from last time.
  */
 @Composable
 private fun PlanPreview(plan: List<ExerciseEntry>) {
     val P = LocalPalette.current
     val shownCount = if (plan.size <= 5) plan.size else 4
     Spacer(Modifier.height(14.dp))
-    Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
-    Spacer(Modifier.height(6.dp))
-    plan.take(shownCount).forEach { ex ->
+    Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
+    plan.take(shownCount).forEachIndexed { i, ex ->
         val work = ex.sets.filter { !it.isWarmupSet }
-        Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            ExerciseThumb(ex.name, size = 32.dp, showEmpty = true)
-            Spacer(Modifier.width(10.dp))
+        Row(Modifier.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                tr("{0} × {1}", work.size, shown(ex.name)), style = AppType.body, color = P.textPrimary,
+                (i + 1).toString().padStart(2, '0'),
+                style = AppType.headline.copy(fontFeatureSettings = "tnum"),
+                color = P.textTertiary,
+                modifier = Modifier.width(34.dp)
+            )
+            Text(
+                shown(ex.name), style = AppType.headline, color = P.textPrimary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
             )
+            Spacer(Modifier.width(8.dp))
             // The heaviest set planned: what today asks of you on this lift.
-            work.maxByOrNull { it.weightKg }?.takeIf { it.weight.isNotBlank() || it.reps.isNotBlank() || it.seconds.isNotBlank() }?.let { top ->
-                Spacer(Modifier.width(8.dp))
-                Text(formatSet(top, ex.type), style = AppType.label.copy(fontFeatureSettings = "tnum"), color = P.textSecondary, maxLines = 1)
-            }
+            val top = work.maxByOrNull { it.weightKg }?.takeIf { it.weight.isNotBlank() || it.reps.isNotBlank() || it.seconds.isNotBlank() }
+            Text(
+                top?.let { tr("{0} × {1}", work.size, formatSet(it, ex.type)) } ?: tr("{0} sets", work.size),
+                style = AppType.label.copy(fontFeatureSettings = "tnum"), color = P.textSecondary, maxLines = 1
+            )
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
     }
     if (plan.size > shownCount) Text(
         if (plan.size - shownCount == 1) tr("1 more exercise") else tr("{0} more exercises", plan.size - shownCount),
-        style = AppType.caption, color = P.textTertiary, modifier = Modifier.padding(start = 42.dp, top = 2.dp)
+        style = AppType.caption, color = P.textTertiary, modifier = Modifier.padding(start = 34.dp, top = 6.dp)
     )
 }
 
+/**
+ * Start, docked above the tabs on the thumb's side: the workout named on the left, the button on
+ * the right, instead of a full-width button at the bottom of a card.
+ */
 @Composable
-private fun WeekCard(
+private fun StartDock(title: String, isInProgress: Boolean, detail: String?, onStart: () -> Unit, modifier: Modifier = Modifier) {
+    val P = LocalPalette.current
+    Column(modifier.fillMaxWidth().background(P.bgPrimary)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
+        Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = AppType.headline, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    if (isInProgress) tr("In progress") else detail ?: tr("Ready when you are"),
+                    style = AppType.caption, color = P.textSecondary, maxLines = 1
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            PrimaryButton(
+                text = if (isInProgress) tr("Resume") else tr("Start"),
+                icon = Icons.Rounded.PlayArrow,
+                onClick = onStart,
+                modifier = Modifier.widthIn(min = 132.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeekBoard(
     week: WeekSummaryData,
     programName: String,
     onOpenHistory: () -> Unit,
@@ -367,58 +402,60 @@ private fun WeekCard(
     }
     val today = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
 
-    AppCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
-      Column(weekModifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onOpenHistory).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(tr("This week"), style = AppType.headline, color = P.textPrimary)
+    Column(modifier.fillMaxWidth()) {
+        // Asymmetric on purpose: the count large on one side, the days as a strip of blocks beside it.
+        Row(
+            weekModifier.fillMaxWidth().clip(IronShapes.small).pressable(pressedScale = 0.99f, onClick = onOpenHistory),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Column {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text("$done", style = AppType.heroNumber, color = if (done > 0) P.textPrimary else P.textTertiary)
+                    Text("/$goal", style = AppType.title, color = P.textTertiary, modifier = Modifier.padding(bottom = 6.dp))
+                }
                 Text(
                     when {
-                        done >= goal -> tr("All {0} done. Nice work.", goal)
-                        done == 0 -> tr("{0} workouts planned · {1}", goal, shown(programName))
-                        else -> tr("{0} to go · {1}", goal - done, shown(programName))
+                        done >= goal -> tr("All done this week")
+                        else -> tr("this week")
                     },
-                    style = AppType.caption,
-                    color = P.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    style = AppType.caption, color = P.textSecondary
                 )
             }
-            // A count reads at a glance; an empty ring at the start of the week looked unfinished.
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text("$done", style = AppType.bigNumber, color = if (done > 0) P.textPrimary else P.textTertiary)
-                Text("/$goal", style = AppType.number, color = P.textTertiary, modifier = Modifier.padding(bottom = 3.dp))
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            weekdayLetters().forEachIndexed { i, letter ->
-                val day = i + 1 // Calendar.SUNDAY == 1
-                val trained = day in trainedDays
-                val isToday = day == today
-                Column(Modifier.width(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        letter,
-                        style = AppType.caption.copy(fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal),
-                        color = if (isToday) P.textPrimary else P.textTertiary
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    // Trained days are filled; the rest are small marks, so a fresh week isn't a row of empty buttons.
-                    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                        when {
-                            trained -> Box(Modifier.fillMaxSize().clip(CircleShape).background(P.accentPrimary), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Check, null, tint = P.onAccentPrimary, modifier = Modifier.size(14.dp))
-                            }
-                            isToday -> Box(Modifier.size(8.dp).clip(CircleShape).background(P.accentPrimary))
-                            else -> Box(Modifier.size(6.dp).clip(CircleShape).background(P.borderStrong))
-                        }
+            Spacer(Modifier.width(20.dp))
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
+                weekdayLetters().forEachIndexed { i, letter ->
+                    val day = i + 1 // Calendar.SUNDAY == 1
+                    val trained = day in trainedDays
+                    val isToday = day == today
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        // A trained day is a solid block, today an outlined one, the rest a low stub.
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(if (trained || isToday) 44.dp else 10.dp)
+                                .clip(IronShapes.small)
+                                .background(if (trained) P.accentPrimary else if (isToday) Color.Transparent else P.bgControl)
+                                .then(if (isToday && !trained) Modifier.border(1.5.dp, P.borderStrong, IronShapes.small) else Modifier)
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            letter,
+                            style = AppType.caption.copy(fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal),
+                            color = if (isToday) P.textPrimary else P.textTertiary
+                        )
                     }
                 }
             }
         }
-      }
-        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(P.borderSubtle))
+        Text(
+            if (done >= goal) shown(programName) else tr("{0} to go in {1}", goal - done, shown(programName)),
+            style = AppType.caption, color = P.textTertiary, modifier = Modifier.padding(top = 4.dp),
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
         RecoveryLine(recovery, onOpenRecovery, recoveryModifier)
+        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
     }
 }
 
@@ -428,10 +465,10 @@ private fun RecoveryLine(items: List<MuscleRecoveryItem>, onClick: () -> Unit, m
     val P = LocalPalette.current
     val notReady = items.filter { it.status != RecoveryStatus.READY }.sortedBy { it.recoveryPercent }
     Row(
-        modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(tr("Recovery"), style = AppType.label, color = P.textPrimary)
+        Text(tr("Recovery"), style = AppType.headline, color = P.textPrimary)
         Spacer(Modifier.width(12.dp))
         if (notReady.isEmpty()) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(P.successText))
@@ -475,28 +512,28 @@ private fun SplitRow(
         LocalStorage.existingTemplateForSplit(context, split.title).orEmpty().joinToString(", ") { shown(it.first) }
     }
     Row(
-        modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.Top
     ) {
-            Box(
-                Modifier.size(44.dp).clip(IronShapes.control).background(if (doneThisWeek) P.successSurface else P.bgControl),
-                contentAlignment = Alignment.Center
-            ) {
-                if (doneThisWeek) Icon(Icons.Rounded.Check, tr("Done this week"), tint = P.successText, modifier = Modifier.size(22.dp))
-                // The day's place in the program; letters repeat too often (Push, Pull).
-                else Text(split.code.trimStart('0').ifBlank { shown(split.title).take(1) }, style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textSecondary)
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(shown(split.title), style = AppType.bodyStrong, color = P.textPrimary)
-                if (names.isNotEmpty()) Text(names, style = AppType.caption, color = P.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    if (doneThisWeek) tr("Done this week") else lastDone?.let { tr("Last done {0}", relativeDay(it.id)) } ?: daySubtitle(split),
-                    style = AppType.caption,
-                    color = if (doneThisWeek) P.successText else P.textTertiary
-                )
-            }
-            Icon(Icons.Rounded.PlayArrow, tr("Start {0}", shown(split.title)), tint = P.textTertiary, modifier = Modifier.size(22.dp))
+        // The day's place in the program, printed like a number on a locker; a tick once it's done.
+        Box(Modifier.width(48.dp), contentAlignment = Alignment.TopStart) {
+            if (doneThisWeek) Icon(Icons.Rounded.Check, tr("Done this week"), tint = P.successText, modifier = Modifier.size(28.dp).padding(top = 2.dp))
+            else Text(
+                split.code.trimStart('0').ifBlank { shown(split.title).take(1) }.padStart(2, '0'),
+                style = AppType.bigNumber.copy(fontSize = 30.sp, lineHeight = 30.sp),
+                color = P.textTertiary
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(shown(split.title), style = AppType.headline, color = P.textPrimary)
+            if (names.isNotEmpty()) Text(names, style = AppType.caption, color = P.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (doneThisWeek) tr("Done this week") else lastDone?.let { tr("Last done {0}", relativeDay(it.id)) } ?: daySubtitle(split),
+                style = AppType.caption,
+                color = if (doneThisWeek) P.successText else P.textTertiary
+            )
+        }
+        Text(tr("Start"), style = AppType.button.copy(fontSize = 17.sp), color = P.textSecondary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
     }
 }
 
@@ -505,18 +542,17 @@ private fun SplitRow(
 private fun QuickWorkoutRow(onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.Top
     ) {
-        Box(Modifier.size(44.dp).clip(IronShapes.control).background(P.bgControl), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Add, null, tint = P.textSecondary, modifier = Modifier.size(22.dp))
+        Box(Modifier.width(48.dp)) {
+            Icon(Icons.Rounded.Add, null, tint = P.textTertiary, modifier = Modifier.size(28.dp))
         }
-        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(tr("Empty workout"), style = AppType.bodyStrong, color = P.textPrimary)
+            Text(tr("Empty workout"), style = AppType.headline, color = P.textPrimary)
             Text(tr("Pick exercises as you go"), style = AppType.caption, color = P.textSecondary)
         }
-        Icon(Icons.Rounded.PlayArrow, tr("Start an empty workout"), tint = P.textTertiary, modifier = Modifier.size(22.dp))
+        Text(tr("Start"), style = AppType.button.copy(fontSize = 17.sp), color = P.textSecondary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
     }
 }
 
@@ -602,6 +638,14 @@ private fun RunningClock() {
             kotlinx.coroutines.delay(1000L)
         }
     }
-    if (restLeft > 0) Pill(tr("Rest {0}", formatClock(restLeft)), color = P.accentPrimary, container = P.accentSoft, icon = Icons.Rounded.Timer)
-    else Pill(formatClock((now - startTime) / 1000L), icon = Icons.Rounded.Schedule, container = P.bgControl)
+    // Large, like a gym's wall clock; resting shows the rest left instead.
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(
+            if (restLeft > 0) formatClock(restLeft) else formatClock((now - startTime) / 1000L),
+            style = AppType.heroNumber.copy(fontSize = 40.sp, lineHeight = 42.sp),
+            color = P.textPrimary
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(if (restLeft > 0) tr("rest left") else tr("in the gym"), style = AppType.caption, color = P.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
+    }
 }

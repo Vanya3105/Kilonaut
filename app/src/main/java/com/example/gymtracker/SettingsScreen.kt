@@ -126,7 +126,8 @@ object SettingsNav {
 /** The gear at the top of each tab. */
 @Composable
 fun SettingsGear(modifier: Modifier = Modifier) {
-    CircleIconButton(Icons.Rounded.Settings, tr("Settings"), { SettingsNav.openList() }, modifier)
+    // A bare icon: a filled button for something used once a week drew the eye on every tab.
+    CircleIconButton(Icons.Rounded.Settings, tr("Settings"), { SettingsNav.openList() }, modifier, size = 44.dp, container = androidx.compose.ui.graphics.Color.Transparent, tint = LocalPalette.current.textSecondary)
 }
 
 /** Settings and its pages, over whichever tab opened them. */

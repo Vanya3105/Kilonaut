@@ -1,5 +1,6 @@
 package com.example.gymtracker
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -275,7 +276,7 @@ private fun MonthView(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            AppCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, tr("Previous month"), ::previousMonth, size = 36.dp)
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -416,10 +417,17 @@ fun WorkoutHistoryCard(
     // saved count (prsHit) counted every record-beating set, so older workouts read "9 PRs" for 3.
     val bests = rows.count { it.third }
 
-    AppCard(modifier = modifier.fillMaxWidth(), onClick = onOpen) {
+    // An entry in a training log, ruled off above, not a card in a stack.
+    Column(
+        modifier.fillMaxWidth()
+            .drawBehind { drawRect(P.borderStrong, size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx())) }
+            .clip(IronShapes.small)
+            .pressable(pressedScale = 0.99f, onClick = onOpen)
+            .padding(top = 12.dp, bottom = 8.dp)
+    ) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(shown(workout.splitTitle), style = AppType.headline, color = P.textPrimary)
+                Text(shown(workout.splitTitle), style = AppType.title, color = P.textPrimary)
                 Text(DateUtils.dateTimeOf(workout.displayDate, workout.id), style = AppType.caption, color = P.textSecondary)
             }
             if (bests > 0) {

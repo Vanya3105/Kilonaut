@@ -1,5 +1,6 @@
 package com.example.gymtracker
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -92,16 +93,16 @@ fun ProgressScreen(
         if (bestLifts.isEmpty()) {
             item { EmptyState(Icons.Rounded.EmojiEvents, tr("No lifts yet"), tr("Finish a workout and your best sets show up here.")) }
         } else {
-            // The strongest lift gets the room; the next ones two to a row, each with its own line.
+            // A record board: the strongest lift at the top, the rest ranked under it on rules.
             item {
                 FeaturedLift(bestLifts.first(), onOpen = { onOpenExercise(bestLifts.first().name) }, Modifier.enterAnimation(1).tipTarget(tour, "LIFTS"))
             }
             val rest = (if (showAllLifts) bestLifts else bestLifts.take(5)).drop(1)
-            rest.chunked(2).forEachIndexed { row, pair ->
-                item(key = "lifts-" + pair.first().name) {
-                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).enterAnimation(2 + row.coerceAtMost(2)).animateItem(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        pair.forEach { lift -> LiftTile(lift, onOpen = { onOpenExercise(lift.name) }, Modifier.weight(1f).fillMaxHeight()) }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+            // One block, so the rows sit flush on their rules instead of the list's gaps.
+            if (rest.isNotEmpty()) item(key = "lifts-board") {
+                Column(Modifier.animateContentSize().offset(y = (-14).dp)) {
+                    rest.forEachIndexed { i, lift ->
+                        LiftBoardRow(i + 2, lift, onOpen = { onOpenExercise(lift.name) }, Modifier.enterAnimation(2 + i.coerceAtMost(3)))
                     }
                 }
             }

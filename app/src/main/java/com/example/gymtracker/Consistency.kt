@@ -138,7 +138,8 @@ fun TrainingDaysCard(history: List<CompletedWorkout>, selectedDayKey: String?, o
             }
         }
     }
-    AppCard(modifier.fillMaxWidth()) {
+    // On the page: the grid carries itself, a box round it only added an edge.
+    Column(modifier.fillMaxWidth()) {
         StreakHeadline(c)
         Spacer(Modifier.height(12.dp))
         TrainingCalendar(c.days, selected, onTap = { index ->
