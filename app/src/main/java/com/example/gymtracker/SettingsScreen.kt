@@ -906,7 +906,9 @@ private const val APACHE = "Apache License 2.0"
 private const val OFL = "SIL Open Font License 1.1"
 
 private val OPEN_SOURCE_PARTS = listOf(
-    OpenSourcePart("Inter (font)", "The Inter Project Authors", OFL),
+    OpenSourcePart("IBM Plex Sans (font)", "IBM Corp.", OFL),
+    OpenSourcePart("Barlow Condensed (font)", "The Barlow Project Authors", OFL),
+    OpenSourcePart("Inter (font, watch app)", "The Inter Project Authors", OFL),
     OpenSourcePart("Jetpack Compose, Material 3", "The Android Open Source Project", APACHE),
     OpenSourcePart("Material Icons", "Google", APACHE),
     OpenSourcePart("AndroidX Core, Activity, Lifecycle, Splash Screen", "The Android Open Source Project", APACHE),

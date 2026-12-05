@@ -147,28 +147,21 @@ val LocalPalette = staticCompositionLocalOf { DarkPalette }
 
 // ============================================================================
 // TYPE — Barlow Condensed for headings and the numbers you lift (gym-signage voice, fits big
-// weights on one line); Inter for reading. Both bundled, OFL (licenses/). Sentence case.
+// weights on one line); IBM Plex Sans for reading. Both bundled, OFL (licenses/). Sentence case.
 // ============================================================================
 
 /**
- * Fixed weights of Inter rather than its variable font: laying out text with a variable font
- * (each weight computed from one file at run time) measured ~40% slower, and every screen lays
- * out dozens of texts on its first frame. The files are instances of the variable font at these
- * weights, trimmed to Latin, Cyrillic, Greek and the symbols the app uses.
+ * IBM Plex Sans, in its Hebrew build: the same Latin as Plex Sans plus a Hebrew drawn to match,
+ * so Hebrew text is no longer the system font beside it. Chosen over Inter, the default face of
+ * nearly every generated app: Plex is an engineered grotesque that suits the machined shapes, and
+ * its digits are all one width, so numbers don't shift as they change. Fixed weights, not a
+ * variable font (laying out a variable font measured ~40% slower).
  */
-val Inter = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
-    Font(R.font.inter_bold, FontWeight.Bold)
-)
-
-/** Headings and big numbers: Inter's display cut, tighter and crisper when large. */
-val InterDisplay = FontFamily(
-    Font(R.font.inter_display_regular, FontWeight.Normal),
-    Font(R.font.inter_display_semibold, FontWeight.SemiBold),
-    Font(R.font.inter_display_bold, FontWeight.Bold),
-    Font(R.font.inter_display_extrabold, FontWeight.ExtraBold)
+val Plex = FontFamily(
+    Font(R.font.plex_sans_regular, FontWeight.Normal),
+    Font(R.font.plex_sans_medium, FontWeight.Medium),
+    Font(R.font.plex_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.plex_sans_bold, FontWeight.Bold)
 )
 
 /** Headings and big numbers. Scripts it lacks (Hebrew) fall back to the system font. */
@@ -178,21 +171,36 @@ val Condensed = FontFamily(
     Font(R.font.barlow_condensed_extrabold, FontWeight.ExtraBold)
 )
 
+/**
+ * Barlow Condensed has no Hebrew, and the system's Hebrew set at condensed sizes runs far wider
+ * than the Latin: in Hebrew, headings and buttons use Plex's Hebrew a step smaller instead.
+ * Numbers stay condensed in both languages (digits are Latin). The app restarts when the language
+ * changes, so reading it once is enough.
+ */
+private val hebrewHeadings by lazy { hebrewOn() }
+
+private fun heading(size: Float, line: Float, weight: FontWeight, spacing: Float = 0f): TextStyle =
+    if (hebrewHeadings) TextStyle(fontFamily = Plex, fontSize = (size * 0.84f).sp, lineHeight = (line * 0.92f).sp, fontWeight = weight)
+    else TextStyle(fontFamily = Condensed, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, letterSpacing = spacing.sp)
+
+/** The face for headings in the current language: Barlow Condensed, or Plex in Hebrew. */
+val HeadingFamily: FontFamily get() = if (hebrewHeadings) Plex else Condensed
+
 object AppType {
-    val display = TextStyle(fontFamily = Condensed, fontSize = 36.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp)
+    val display = heading(36f, 38f, FontWeight.Bold)
     /** A tab's own name at its top: smaller than [display], so the tab's content starts higher. */
-    val screenTitle = TextStyle(fontFamily = Condensed, fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp)
-    val title = TextStyle(fontFamily = Condensed, fontSize = 25.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp)
+    val screenTitle = heading(30f, 32f, FontWeight.Bold)
+    val title = heading(25f, 28f, FontWeight.SemiBold, 0.1f)
     // List titles (exercise names, rows) in the condensed face too: signage, not a web app.
-    val headline = TextStyle(fontFamily = Condensed, fontSize = 20.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp)
-    val body = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal, letterSpacing = (-0.1).sp)
-    val bodyStrong = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp)
-    val label = TextStyle(fontFamily = Inter, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
-    val caption = TextStyle(fontFamily = Inter, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
-    val overline = TextStyle(fontFamily = Inter, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+    val headline = heading(20f, 23f, FontWeight.SemiBold, 0.1f)
+    val body = TextStyle(fontFamily = Plex, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp)
+    val bodyStrong = TextStyle(fontFamily = Plex, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp)
+    val label = TextStyle(fontFamily = Plex, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
+    val caption = TextStyle(fontFamily = Plex, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
+    val overline = TextStyle(fontFamily = Plex, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
     /** Button labels: condensed and a touch spaced, like lettering stamped on equipment. */
-    val button = TextStyle(fontFamily = Condensed, fontSize = 19.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp)
-    val number = TextStyle(fontFamily = Inter, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
+    val button = heading(19f, 22f, FontWeight.SemiBold, 0.3f)
+    val number = TextStyle(fontFamily = Plex, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
     val bigNumber = TextStyle(fontFamily = Condensed, fontSize = 34.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp, fontFeatureSettings = "tnum")
     /** The next set's weight on the loaded bar: the one loud number on the workout screen. */
     val heroNumber = TextStyle(fontFamily = Condensed, fontSize = 56.sp, lineHeight = 56.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.sp, fontFeatureSettings = "tnum")
@@ -238,21 +246,21 @@ fun GymTheme(palette: GymPalette, content: @Composable () -> Unit) {
     // Every Material slot in the app's two families, so text fields, menus and dialogs match the rest.
     val base = Typography()
     val typography = Typography(
-        displayLarge = base.displayLarge.copy(fontFamily = Condensed),
-        displayMedium = base.displayMedium.copy(fontFamily = Condensed),
-        displaySmall = base.displaySmall.copy(fontFamily = Condensed),
-        headlineLarge = base.headlineLarge.copy(fontFamily = Condensed),
-        headlineMedium = base.headlineMedium.copy(fontFamily = Condensed),
+        displayLarge = base.displayLarge.copy(fontFamily = HeadingFamily),
+        displayMedium = base.displayMedium.copy(fontFamily = HeadingFamily),
+        displaySmall = base.displaySmall.copy(fontFamily = HeadingFamily),
+        headlineLarge = base.headlineLarge.copy(fontFamily = HeadingFamily),
+        headlineMedium = base.headlineMedium.copy(fontFamily = HeadingFamily),
         headlineSmall = AppType.title,
         titleLarge = AppType.title,
         titleMedium = AppType.headline,
-        titleSmall = base.titleSmall.copy(fontFamily = Inter),
+        titleSmall = base.titleSmall.copy(fontFamily = Plex),
         bodyLarge = AppType.body,
         bodyMedium = AppType.body,
-        bodySmall = base.bodySmall.copy(fontFamily = Inter),
+        bodySmall = base.bodySmall.copy(fontFamily = Plex),
         labelLarge = AppType.label,
-        labelMedium = base.labelMedium.copy(fontFamily = Inter),
-        labelSmall = base.labelSmall.copy(fontFamily = Inter)
+        labelMedium = base.labelMedium.copy(fontFamily = Plex),
+        labelSmall = base.labelSmall.copy(fontFamily = Plex)
     )
     CompositionLocalProvider(LocalPalette provides palette) {
         MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)

@@ -256,11 +256,11 @@ private fun ColumnScope.DaysStep(dayCount: Int, haptics: Haptics, onChange: (Int
     Spacer(Modifier.height(40.dp))
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        CircleIconButton(Icons.Rounded.Remove, tr("Fewer days"), { haptics.tick(); onChange(dayCount - 1) }, enabled = dayCount > 1, size = 56.dp)
+        CircleIconButton(Icons.Rounded.Remove, tr("Fewer days"), { haptics.tick(); onChange(dayCount - 1) }, enabled = dayCount > 1, size = 56.dp, container = P.bgControl)
         Box(Modifier.width(120.dp), contentAlignment = Alignment.Center) {
             RollingText("$dayCount", style = AppType.bigNumber.copy(fontSize = 72.sp, lineHeight = 80.sp), color = P.textPrimary)
         }
-        CircleIconButton(Icons.Rounded.Add, tr("More days"), { haptics.tick(); onChange(dayCount + 1) }, enabled = dayCount < 7, size = 56.dp)
+        CircleIconButton(Icons.Rounded.Add, tr("More days"), { haptics.tick(); onChange(dayCount + 1) }, enabled = dayCount < 7, size = 56.dp, container = P.bgControl)
     }
     Text(
         if (dayCount == 1) tr("day a week") else tr("days a week"),

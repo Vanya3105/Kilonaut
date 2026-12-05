@@ -258,7 +258,7 @@ internal fun BodyWeightCard(current: Float, weightHistory: List<WeightLogEntry>,
     val change = if (shown.size >= 2 && first != null && current > 0f) current - first.weightKg else null
     val unit = Units.current.label
 
-    AppCard(modifier.fillMaxWidth(), elevated = true) {
+    RuledSection(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(tr("Body weight"), style = AppType.label, color = P.textSecondary)
@@ -385,7 +385,7 @@ private fun WeeklySetsCard(items: List<MuscleRecoveryItem>, modifier: Modifier =
     val trained = remember(items) { items.filter { it.weeklyWorkingSets > 0 }.sortedByDescending { it.weeklyWorkingSets } }
     val none = remember(items) { items.filter { it.weeklyWorkingSets == 0 }.map { it.muscleGroup } }
     val scale = maxOf(WEEKLY_SET_TARGET.last + 4, trained.maxOfOrNull { it.weeklyWorkingSets } ?: 0).toFloat()
-    AppCard(modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))) {
+    RuledSection(modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 tr("Last 7 days · aim for {0}–{1}", WEEKLY_SET_TARGET.first, WEEKLY_SET_TARGET.last),

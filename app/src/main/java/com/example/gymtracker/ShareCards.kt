@@ -226,31 +226,29 @@ private class Ink(private val context: Context, val bg: ShareBackground) {
         runCatching { ResourcesCompat.getFont(context, res) }.getOrNull() ?: Typeface.DEFAULT
     }
 
-    /** The app's Inter files: the display cut for big type, the nearest weight to [weight]. */
-    private fun interFor(weight: Int, display: Boolean): Typeface = face(
+    /** The app's fonts: Barlow Condensed for big type, IBM Plex Sans for the rest, nearest weight. */
+    private fun faceFor(weight: Int, display: Boolean): Typeface = face(
         if (display) when {
-            weight <= 500 -> com.example.gymtracker.R.font.inter_display_regular
-            weight <= 650 -> com.example.gymtracker.R.font.inter_display_semibold
-            weight <= 750 -> com.example.gymtracker.R.font.inter_display_bold
-            else -> com.example.gymtracker.R.font.inter_display_extrabold
+            weight <= 650 -> com.example.gymtracker.R.font.barlow_condensed_semibold
+            weight <= 750 -> com.example.gymtracker.R.font.barlow_condensed_bold
+            else -> com.example.gymtracker.R.font.barlow_condensed_extrabold
         } else when {
-            weight <= 450 -> com.example.gymtracker.R.font.inter_regular
-            weight <= 550 -> com.example.gymtracker.R.font.inter_medium
-            weight <= 650 -> com.example.gymtracker.R.font.inter_semibold
-            else -> com.example.gymtracker.R.font.inter_bold
+            weight <= 450 -> com.example.gymtracker.R.font.plex_sans_regular
+            weight <= 550 -> com.example.gymtracker.R.font.plex_sans_medium
+            weight <= 650 -> com.example.gymtracker.R.font.plex_sans_semibold
+            else -> com.example.gymtracker.R.font.plex_sans_bold
         }
     )
 
-    /** Inter at a weight; display sizes use its display cut and tighter spacing. */
+    /** Text at a weight; display sizes are condensed, like the app's headings. */
     fun type(color: Int, size: Float, weight: Int = 500, align: Paint.Align = Paint.Align.LEFT): Paint =
         Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             val display = size >= 64f
-            typeface = interFor(weight, display)
+            typeface = faceFor(weight, display)
             textSize = size
             this.color = color
             textAlign = align
             fontFeatureSettings = "tnum"
-            if (display) letterSpacing = -0.02f
             // Over someone's photo the text has to stand on its own.
             if (clear) setShadowLayer(16f, 0f, 3f, Color.argb(130, 0, 0, 0))
         }

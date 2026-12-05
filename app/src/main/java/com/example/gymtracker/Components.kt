@@ -222,6 +222,18 @@ fun AppCard(
     )
 }
 
+/** Content straight on the page under a heavy rule: the app's section, where a card would be the template look. */
+@Composable
+fun RuledSection(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val P = LocalPalette.current
+    Column(
+        modifier
+            .drawBehind { drawRect(P.borderStrong, size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx())) }
+            .padding(top = 14.dp, bottom = 4.dp),
+        content = content
+    )
+}
+
 /** How far a [PrimaryButton]'s face stands above its edge; pressing sinks it flush. */
 private val ButtonDepth = 4.dp
 
@@ -323,7 +335,8 @@ fun CircleIconButton(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(container ?: P.bgControl)
+            // Bare by default, like the gear: a box round every icon is the template look.
+            .background(container ?: Color.Transparent)
             .pressable(enabled = enabled, pressedScale = 0.9f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

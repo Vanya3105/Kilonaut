@@ -87,38 +87,43 @@ fun ProfileHero(
                 AvatarRing(developer, best?.tier, Modifier.matchParentSize().padding(2.dp))
                 EditablePhoto { Avatar(user, 70.dp) }
             }
-            Spacer(Modifier.weight(1f))
-            if (onEditProfile != null) SecondaryButton(tr("Edit profile"), onClick = onEditProfile, height = 40.dp)
-        }
-        Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            Column(Modifier.fillMaxWidth().clip(IronShapes.control).pressable(pressedScale = 0.98f, onClick = onOpenAccount).padding(vertical = 2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        user?.let { Friends.myName?.takeIf { n -> n.isNotBlank() } ?: it.name ?: it.email ?: tr("Signed in") } ?: tr("You"),
-                        style = AppType.title, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (developer) { Spacer(Modifier.width(8.dp)); DeveloperTag() }
-                    // Your name leads somewhere: your page, or the account before you have one.
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
-                }
-                Text(
-                    when {
-                        user == null -> tr("Sign in to save your training and add friends")
-                        sync.running -> tr("Syncing…")
-                        sync.error != null -> tr("Not synced")
-                        Friends.myHandle != null -> "@${Friends.myHandle}"
-                        sync.waiting -> tr("Syncs after your workout")
-                        sync.lastSyncAt > 0L -> syncedText(sync.lastSyncAt)
-                        else -> user.email ?: ""
-                    },
-                    style = AppType.caption,
-                    color = when {
-                        user == null -> P.accentPrimary
-                        sync.error != null && !sync.running -> P.dangerText
-                        else -> P.textSecondary
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Column(Modifier.fillMaxWidth().clip(IronShapes.control).pressable(pressedScale = 0.98f, onClick = onOpenAccount).padding(vertical = 2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            user?.let { Friends.myName?.takeIf { n -> n.isNotBlank() } ?: it.name ?: it.email ?: tr("Signed in") } ?: tr("You"),
+                            style = AppType.title, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (developer) { Spacer(Modifier.width(8.dp)); DeveloperTag() }
+                        // Your name leads somewhere: your page, or the account before you have one.
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
                     }
-                )
+                    Text(
+                        when {
+                            user == null -> tr("Sign in to save your training and add friends")
+                            sync.running -> tr("Syncing…")
+                            sync.error != null -> tr("Not synced")
+                            Friends.myHandle != null -> "@${Friends.myHandle}"
+                            sync.waiting -> tr("Syncs after your workout")
+                            sync.lastSyncAt > 0L -> syncedText(sync.lastSyncAt)
+                            else -> user.email ?: ""
+                        },
+                        style = AppType.caption,
+                        color = when {
+                            user == null -> P.accentPrimary
+                            sync.error != null && !sync.running -> P.dangerText
+                            else -> P.textSecondary
+                        }
+                    )
+                }
+                if (onEditProfile != null) {
+                    Spacer(Modifier.height(8.dp))
+                    SecondaryButton(tr("Edit profile"), onClick = onEditProfile, height = 40.dp)
+                }
             }
+        }
+        Column(Modifier.fillMaxWidth()) {
             Spacer(Modifier.height(16.dp))
             // The showcase: the developer's medal first, then the pinned ones; empty slots invite a pin.
             Row(

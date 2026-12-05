@@ -81,8 +81,9 @@ private fun ActivityBucket.value(m: ActivityMetric): Float = when (m) {
 
 private fun ActivityBucket.shownValue(m: ActivityMetric): String = when (m) {
     ActivityMetric.WORKOUTS -> if (workouts == 1) tr("1 workout") else tr("{0} workouts", workouts)
-    ActivityMetric.DURATION -> if (seconds > 0) formatDuration(seconds) else "—"
-    ActivityMetric.VOLUME -> if (volumeKg > 0) formatVolume(volumeKg) else "—"
+    // A real zero, not a dash: at headline size a lone dash reads as something broken.
+    ActivityMetric.DURATION -> if (seconds > 0) formatDuration(seconds) else tr("{0} min", 0)
+    ActivityMetric.VOLUME -> formatVolume(volumeKg.coerceAtLeast(0))
 }
 
 /** "This week", "Last month", "Oct 12 – Oct 18", "September 2026". */

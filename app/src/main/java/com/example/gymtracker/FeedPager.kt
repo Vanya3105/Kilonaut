@@ -222,7 +222,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                 // Friends live here, next to their workouts: your list, requests, and adding someone.
                 Box {
                     Box(
-                        Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onFindFriends),
+                        Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else Color.Transparent).pressable(onClick = onFindFriends),
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Rounded.Group, tr("Friends"), tint = ink, modifier = Modifier.size(22.dp)) }
                     if (Friends.requestCount > 0) Box(
@@ -234,7 +234,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
             }
             Box {
                 Box(
-                    Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onFriends),
+                    Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else Color.Transparent).pressable(onClick = onFriends),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Rounded.Notifications, tr("Activity"), tint = ink, modifier = Modifier.size(22.dp)) }
                 if ((onFindFriends == null && Friends.requestCount > 0) || ActivityLog.unread > 0) Box(
@@ -253,7 +253,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                 // The gear sits at the end on every tab.
                 Spacer(Modifier.width(8.dp))
                 Box(
-                    Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else P.bgControl).pressable(onClick = onSettings),
+                    Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else Color.Transparent).pressable(onClick = onSettings),
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Rounded.Settings, tr("Settings"), tint = ink, modifier = Modifier.size(22.dp)) }
             }
@@ -675,23 +675,22 @@ private fun CaughtUp(onFriends: () -> Unit, onNewPost: () -> Unit) {
 @Composable
 private fun FeedEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, body: String, actions: @Composable ColumnScope.() -> Unit) {
     val P = LocalPalette.current
-    val float = rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f, infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "empty_y")
     Box(Modifier.fillMaxSize().padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // Three phone-shaped cards fanned out, the middle one with the icon: a feed, empty for now.
+            // Still and flat, like the rest of the app (no gradient, no endless bobbing).
             Box(Modifier.height(170.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 listOf(-14f to -64, 14f to 64).forEach { (angle, x) ->
                     Box(
                         Modifier.offset(x = x.dp).size(92.dp, 140.dp)
-                            .graphicsLayer { rotationZ = angle; translationY = (6 * float.value).dp.toPx() }
+                            .graphicsLayer { rotationZ = angle }
                             .clip(IronShapes.card).background(P.bgControl)
                     )
                 }
                 Box(
-                    Modifier.size(100.dp, 150.dp).graphicsLayer { translationY = (-6 * float.value).dp.toPx() }
-                        .clip(IronShapes.card).background(Brush.verticalGradient(listOf(P.accentPrimary, lerp(P.accentPrimary, Scrim, 0.35f)))),
+                    Modifier.size(100.dp, 150.dp).clip(IronShapes.card).background(P.accentPrimary),
                     contentAlignment = Alignment.Center
-                ) { Icon(icon, null, tint = White, modifier = Modifier.size(40.dp)) }
+                ) { Icon(icon, null, tint = P.onAccentPrimary, modifier = Modifier.size(40.dp)) }
             }
             Spacer(Modifier.height(24.dp))
             Text(title, style = AppType.title, color = P.textPrimary, textAlign = TextAlign.Center)

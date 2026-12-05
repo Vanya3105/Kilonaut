@@ -1,5 +1,8 @@
 package com.example.gymtracker
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.contentDescription
@@ -843,10 +846,11 @@ private fun WorkoutTopBar(
             Spacer(Modifier.width(20.dp))
             Column(horizontalAlignment = Alignment.End) {
                 LiveStat(tr("Sets"), Modifier) {
-                    Row(verticalAlignment = Alignment.Bottom) {
+                    // "0/19" stays left to right in Hebrew, or it reads "19/0".
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Row(verticalAlignment = Alignment.Bottom) {
                         LiveNumber("$doneSets")
                         Text("/$totalSets", style = AppType.label.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.padding(bottom = 2.dp))
-                    }
+                    } }
                 }
             }
         }

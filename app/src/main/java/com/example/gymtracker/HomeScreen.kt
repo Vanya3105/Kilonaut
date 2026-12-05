@@ -1,5 +1,8 @@
 package com.example.gymtracker
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -134,7 +137,8 @@ fun HomeScreen(
             // Friends where the app opens, not four tabs away (Hevy and Strava open on them).
             if (showTodayFriends()) item(key = "friends") { TodayFriends(Modifier.enterAnimation(1)) }
 
-            item { UpdateCard() }
+            // Only when there is one: an empty item would still take the list's spacing.
+            if (AppUpdate.available != null) item(key = "update") { UpdateCard() }
 
             if (askToSignIn) item(key = "account") {
                 AccountCard(onDismiss = { AccountPrompt.dismiss(context); notNow = true }, modifier = Modifier.enterAnimation(1))
@@ -292,16 +296,21 @@ private fun UpNextSection(
             )
             // Only worth offering when there's something to cut.
             if (minutes > 20) {
-                Text(
-                    tr("Short on time?"),
-                    style = AppType.label,
-                    color = P.textSecondary,
-                    modifier = Modifier
+                // A link, so it has to look like one: the clock, the question, an arrow.
+                Row(
+                    Modifier
                         .padding(top = 4.dp)
                         .clip(IronShapes.small)
                         .pressable { budgeting = true }
-                        .padding(vertical = 8.dp)
-                )
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.Timer, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Short on time?"), style = AppType.bodyStrong, color = P.textPrimary)
+                    Spacer(Modifier.width(6.dp))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
+                }
             }
         }
     }
@@ -362,7 +371,7 @@ private fun StartDock(title: String, isInProgress: Boolean, detail: String?, onS
     Column(modifier.fillMaxWidth().background(P.bgPrimary)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
         Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
@@ -409,9 +418,12 @@ private fun WeekBoard(
             verticalAlignment = Alignment.Bottom
         ) {
             Column {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("$done", style = AppType.heroNumber, color = if (done > 0) P.textPrimary else P.textTertiary)
-                    Text("/$goal", style = AppType.title, color = P.textTertiary, modifier = Modifier.padding(bottom = 6.dp))
+                // "0/4" reads left to right in Hebrew too, or it shows as "4/0".
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text("$done", style = AppType.heroNumber, color = if (done > 0) P.textPrimary else P.textTertiary)
+                        Text("/$goal", style = AppType.title.copy(fontFamily = Condensed), color = P.textTertiary, modifier = Modifier.padding(bottom = 6.dp))
+                    }
                 }
                 Text(
                     when {

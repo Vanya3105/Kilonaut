@@ -107,7 +107,7 @@ internal fun Sparkline(values: List<Float>, modifier: Modifier, color: Color, st
 @Composable
 internal fun FeaturedLift(lift: BestLift, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
-    Column(modifier.fillMaxWidth().clip(IronShapes.small).pressable(pressedScale = 0.99f, onClick = onOpen)) {
+    Column(modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onOpen)) {
         Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Top) {
             Text("01", style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.width(34.dp).padding(top = 6.dp))
