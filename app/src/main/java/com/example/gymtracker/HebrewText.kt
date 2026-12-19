@@ -746,6 +746,8 @@ internal object HebrewText {
         m["All done this week"] = "הכול בוצע השבוע"
         m["{0} of {1} this week"] = "{0} מתוך {1} השבוע"
         m["PR"] = "שיא"
+        m["Workouts logged"] = "אימונים שנרשמו"
+        m["sets"] = "סטים"
         m["Logged"] = "נרשם"
         m["{0} to go in {1}"] = "עוד {0} ב{1}"
         m["rest left"] = "מנוחה נותרה"

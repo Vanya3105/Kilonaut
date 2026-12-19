@@ -67,6 +67,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
@@ -660,6 +662,8 @@ fun GymTrackerApp(
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).onSizeChanged { tabsHeight = it.height }) {
             TabHost(selected = selectedTab, modifier = Modifier.fillMaxSize()) { tab ->
+                // Your own log (not Feed, which is friends' posts) is written on a page with a margin.
+                Box(if (tab == AppTab.FEED) Modifier.fillMaxSize() else Modifier.fillMaxSize().notebookMargin()) {
                 when (tab) {
                     AppTab.TODAY -> HomeScreen(
                         splits = splits,
@@ -699,6 +703,7 @@ fun GymTrackerApp(
                     )
                     AppTab.FEED -> FeedScreen(history = history, active = selectedTab == AppTab.FEED, onTryWorkout = { repeatWorkout(it) })
                     AppTab.PROFILE -> ProfileScreen(userProfile = userProfile, history = history)
+                }
                 }
             }
             // Settings, from the gear on any tab: over the tab, under the tab bar.
@@ -1457,34 +1462,22 @@ private fun ResumeWorkoutBarContent(splitTitle: String, exercises: List<Exercise
     val total = active.sumOf { it.sets.size }
     val done = active.sumOf { ex -> ex.sets.count { it.isCompleted } }
 
-    AppCard(
-        modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp).fillMaxWidth(),
-        elevated = true,
-        onClick = onResume,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ProgressRing(
-                progress = if (total == 0) 0f else done / total.toFloat(),
-                modifier = Modifier.size(40.dp),
-                strokeWidth = 4.dp
-            ) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(P.accentPrimary))
+    // The running workout as a sticky note on whichever page you're on, as on Today.
+    Box(Modifier.fillMaxWidth().padding(start = PageStart, end = 16.dp, bottom = 10.dp), contentAlignment = Alignment.BottomEnd) {
+        StickyNote(Modifier.widthIn(max = 320.dp).pressable(pressedScale = 0.98f, onClick = onResume)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    Text(tr("{0} in progress", shown(splitTitle)), style = AppType.handStrong.copy(fontSize = 19.sp, lineHeight = 22.sp), color = StickyInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        if (restLeft > 0) tr("Rest {0}", formatClock(restLeft)) + " · ⁦$done/$total⁩"
+                        else tr("{0} · {1} of {2} sets", formatClock((now - startTime) / 1000L), done, total),
+                        style = AppType.number.copy(fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal),
+                        color = StickyInk.copy(alpha = 0.7f), maxLines = 1
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                StickyAction(tr("Resume"), onResume)
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(tr("{0} in progress", shown(splitTitle)), style = AppType.bodyStrong, color = P.textPrimary)
-                Text(
-                    tr("{0} · {1} of {2} sets", formatClock((now - startTime) / 1000L), done, total),
-                    style = AppType.caption.copy(fontFeatureSettings = "tnum"),
-                    color = P.textSecondary
-                )
-            }
-            if (restLeft > 0) {
-                Pill(formatClock(restLeft), color = P.accentPrimary, container = P.accentSoft, icon = Icons.Rounded.Timer)
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(tr("Resume"), style = AppType.label, color = P.accentPrimary)
         }
     }
 }

@@ -112,9 +112,9 @@ internal fun Sparkline(values: List<Float>, modifier: Modifier, color: Color, st
 internal fun FeaturedLift(lift: BestLift, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
     Column(modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onOpen)) {
-        Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Top) {
-            Text("1", style = AppType.handStrong, color = P.textTertiary, modifier = Modifier.width(34.dp).padding(top = 2.dp))
+            // Ranks in the margin, like a numbered list in the log.
+            Text("1", style = AppType.handStrong, color = P.pen, modifier = Modifier.inMargin().padding(top = 2.dp))
             Column(Modifier.weight(1f)) {
                 Text(shown(lift.name), style = AppType.title, color = P.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(tr("Best set {0}", lift.bestSet?.let { formatSet(it, lift.type) } ?: "—"), style = AppType.caption, color = P.textSecondary)
@@ -126,7 +126,7 @@ internal fun FeaturedLift(lift: BestLift, onOpen: () -> Unit, modifier: Modifier
             }
         }
         Spacer(Modifier.height(8.dp))
-        Sparkline(lift.trend, Modifier.fillMaxWidth().height(64.dp).padding(start = 34.dp), P.pen, strokeWidth = 2.5.dp, fill = false, lowerIsBetter = lift.type == ExerciseType.ASSISTED)
+        Sparkline(lift.trend, Modifier.fillMaxWidth().height(64.dp), P.pen, strokeWidth = 2.5.dp, fill = false, lowerIsBetter = lift.type == ExerciseType.ASSISTED)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
     }
@@ -138,10 +138,11 @@ internal fun LiftBoardRow(rank: Int, lift: BestLift, onOpen: () -> Unit, modifie
     val P = LocalPalette.current
     Column(modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().clip(InkShapes.small).pressable(pressedScale = 0.99f, onClick = onOpen).padding(vertical = 10.dp),
+            // Not clipped: the rank hangs out into the margin.
+            Modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onOpen).padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(rank.toString(), style = AppType.handStrong, color = P.textTertiary, modifier = Modifier.width(34.dp))
+            Text(rank.toString(), style = AppType.handStrong, color = P.pen, modifier = Modifier.inMargin())
             Column(Modifier.weight(1f)) {
                 Text(shown(lift.name), style = AppType.headline, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val gain = gainText(lift.gain)

@@ -116,22 +116,18 @@ fun HomeScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            // Room at the bottom for the Start dock.
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 104.dp),
+            // Writing starts past the margin line; room at the bottom for the sticky note.
+            contentPadding = PaddingValues(start = PageStart, end = PageEnd, top = 12.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // No greeting: the date, and the settings gear. The day's workout is the headline.
+            // No greeting: the page is dated with a rubber stamp, the way a log page is; the gear beside it.
             item {
                 Row(
-                    Modifier.fillMaxWidth().statusBarsPadding().enterAnimation(0),
+                    Modifier.fillMaxWidth().statusBarsPadding().padding(top = 6.dp).enterAnimation(0),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date()),
-                        style = AppType.label,
-                        color = P.textSecondary,
-                        modifier = Modifier.weight(1f)
-                    )
+                    InkStamp(SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date()), angle = -3f)
+                    Spacer(Modifier.weight(1f))
                     SettingsGear()
                 }
             }
@@ -187,8 +183,9 @@ fun HomeScreen(
                 // Rows on the page, ruled off like a log; no box around them.
                 item {
                     Column(Modifier.fillMaxWidth().enterAnimation(5).tipTarget(tour, "OTHERS")) {
-                        others.forEach { split ->
-                            Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
+                        others.forEachIndexed { i, split ->
+                            // The heading's underline opens the list; rules between entries after that.
+                            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
                             SplitRow(
                                 split = split,
                                 doneThisWeek = split.title in week.completedCoreSplits,
@@ -333,7 +330,12 @@ private fun PlanPreview(plan: List<ExerciseEntry>) {
     val P = LocalPalette.current
     val shownCount = if (plan.size <= 5) plan.size else 4
     Spacer(Modifier.height(14.dp))
-    Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
+    // A log sheet: typed column heads, the exercises numbered in the margin.
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+        Text(tr("Exercise").uppercase(), style = AppType.typed, color = P.textTertiary, modifier = Modifier.weight(1f))
+        Text(tr("Today").uppercase(), style = AppType.typed, color = P.textTertiary)
+    }
+    Box(Modifier.fillMaxWidth().height(1.5.dp).background(P.borderStrong))
     plan.take(shownCount).forEachIndexed { i, ex ->
         val work = ex.sets.filter { !it.isWarmupSet }
         Row(Modifier.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -341,7 +343,7 @@ private fun PlanPreview(plan: List<ExerciseEntry>) {
                 (i + 1).toString(),
                 style = AppType.handStrong,
                 color = P.pen,
-                modifier = Modifier.width(34.dp)
+                modifier = Modifier.inMargin()
             )
             Text(
                 shown(ex.name), style = AppType.headline, color = P.textPrimary,
@@ -352,44 +354,36 @@ private fun PlanPreview(plan: List<ExerciseEntry>) {
             val top = work.maxByOrNull { it.weightKg }?.takeIf { it.weight.isNotBlank() || it.reps.isNotBlank() || it.seconds.isNotBlank() }
             Text(
                 top?.let { tr("{0} × {1}", work.size, formatSet(it, ex.type)) } ?: tr("{0} sets", work.size),
-                style = AppType.label.copy(fontFeatureSettings = "tnum"), color = P.textSecondary, maxLines = 1
+                style = AppType.number.copy(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = P.textSecondary, maxLines = 1
             )
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
     }
     if (plan.size > shownCount) Text(
         if (plan.size - shownCount == 1) tr("1 more exercise") else tr("{0} more exercises", plan.size - shownCount),
-        style = AppType.caption, color = P.textTertiary, modifier = Modifier.padding(start = 34.dp, top = 6.dp)
+        style = AppType.hand.copy(fontSize = 15.sp), color = P.textTertiary, modifier = Modifier.padding(top = 6.dp)
     )
 }
 
 /**
- * Start, docked above the tabs on the thumb's side: the workout named on the left, the button on
- * the right, instead of a full-width button at the bottom of a card.
+ * What to do next, on a sticky note stuck to the foot of the page on the thumb's side: the day
+ * written on it, how long it takes, and Start. It stays put while the page scrolls under it.
  */
 @Composable
 private fun StartDock(title: String, isInProgress: Boolean, detail: String?, onStart: () -> Unit, modifier: Modifier = Modifier) {
-    val P = LocalPalette.current
-    Column(modifier.fillMaxWidth().background(P.bgPrimary)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
-        Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = AppType.headline, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    if (isInProgress) tr("In progress") else detail ?: tr("Ready when you are"),
-                    style = AppType.caption, color = P.textSecondary, maxLines = 1
-                )
+    Box(modifier.fillMaxWidth().padding(start = PageStart, end = 16.dp, bottom = 14.dp), contentAlignment = Alignment.BottomEnd) {
+        StickyNote(Modifier.widthIn(max = 320.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    Text(title, style = AppType.handStrong.copy(fontSize = 20.sp, lineHeight = 23.sp), color = StickyInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        if (isInProgress) tr("In progress") else detail ?: tr("Ready when you are"),
+                        style = AppType.hand.copy(fontSize = 14.sp, lineHeight = 17.sp), color = StickyInk.copy(alpha = 0.7f), maxLines = 1
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                StickyAction(if (isInProgress) tr("Resume") else tr("Start"), onStart)
             }
-            Spacer(Modifier.width(12.dp))
-            PrimaryButton(
-                text = if (isInProgress) tr("Resume") else tr("Start"),
-                icon = Icons.Rounded.PlayArrow,
-                onClick = onStart,
-                modifier = Modifier.widthIn(min = 132.dp)
-            )
         }
     }
 }
@@ -516,7 +510,7 @@ private fun SplitRow(
         verticalAlignment = Alignment.Top
     ) {
         // The day's place in the program, numbered in the margin; ticked in pen once it's done this week.
-        Box(Modifier.width(48.dp), contentAlignment = Alignment.TopStart) {
+        Box(Modifier.inMargin(), contentAlignment = Alignment.TopCenter) {
             if (doneThisWeek) InkTick(true, Modifier.size(30.dp).semantics { contentDescription = tr("Done this week") })
             else Text(
                 split.code.trimStart('0').ifBlank { shown(split.title).take(1) },
@@ -545,8 +539,8 @@ private fun QuickWorkoutRow(onClick: () -> Unit) {
         Modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Box(Modifier.width(48.dp)) {
-            Icon(Icons.Rounded.Add, null, tint = P.textTertiary, modifier = Modifier.size(28.dp))
+        Box(Modifier.inMargin()) {
+            Icon(Icons.Rounded.Add, null, tint = P.textTertiary, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(tr("Empty workout"), style = AppType.headline, color = P.textPrimary)

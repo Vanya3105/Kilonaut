@@ -72,7 +72,7 @@ fun ProgressScreen(
     Box(Modifier.fillMaxSize()) {
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = PageStart, end = PageEnd, bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {

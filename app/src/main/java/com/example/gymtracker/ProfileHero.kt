@@ -142,11 +142,12 @@ fun ProfileHero(
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                HeroStat("${c.total}", if (c.total == 1) tr("workout") else tr("workouts"))
-                HeroStat("⁦$thisWeek/$weeklyGoal⁩", tr("this week"))
-                HeroStat(tr("{0} wk", c.weekStreak), tr("in a row"))
-                HeroStat("${earned.size + if (developer) 1 else 0}", tr("badges"), onOpenBadges)
+            // The front page of the log book: each count filled in on its own line.
+            Column(Modifier.fillMaxWidth()) {
+                LeaderRow(tr("Workouts logged"), value = "${c.total}")
+                LeaderRow(tr("This week"), value = tr("{0} of {1}", thisWeek, weeklyGoal))
+                LeaderRow(tr("Weeks in a row"), value = "${c.weekStreak}")
+                LeaderRow(tr("Badges"), value = "${earned.size + if (developer) 1 else 0} →", valueColor = P.pen, onClick = onOpenBadges)
             }
         }
     }

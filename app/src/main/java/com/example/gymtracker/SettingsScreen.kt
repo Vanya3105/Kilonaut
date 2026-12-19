@@ -559,7 +559,7 @@ fun ProfileScreen(
     if (editProfileOpen) EditProfilePage(onClose = { editProfileOpen = false })
 
     LazyColumn(
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
+        contentPadding = PaddingValues(start = PageStart, end = PageEnd, bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -1061,12 +1061,14 @@ private fun SettingsRow(icon: ImageVector, text: String, danger: Boolean = false
             .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // A directory board: the page's name large, what's on it under; the icon added nothing.
-        Column(Modifier.weight(1f)) {
-            Text(text, style = AppType.title, color = if (danger) P.dangerText else P.textPrimary)
-            if (subtitle != null) Text(subtitle, style = AppType.caption, color = P.textSecondary)
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
+        // A table of contents: the page's name, a dotted leader across, what's on it under.
+        LeaderRow(
+            text,
+            labelStyle = AppType.title,
+            labelColor = if (danger) P.dangerText else P.textPrimary,
+            subtitle = subtitle,
+            trailing = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp)) }
+        )
     }
 }
 

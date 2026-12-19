@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.util.Calendar
 import kotlin.math.roundToInt
 
@@ -99,8 +100,8 @@ private fun StreakHeadline(c: Consistency) {
     Text(
         // One week isn't a streak yet.
         if (c.weekStreak >= 2) tr("{0} weeks in a row", c.weekStreak) else tr("Training days"),
-        style = AppType.headline,
-        color = if (c.weekStreak >= 2) P.accentPrimary else P.textPrimary
+        style = AppType.handStrong.copy(fontSize = 22.sp, lineHeight = 26.sp),
+        color = if (c.weekStreak >= 2) P.pen else P.textPrimary
     )
     Text(
         when {

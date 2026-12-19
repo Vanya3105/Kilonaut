@@ -368,25 +368,10 @@ fun Pill(
     }
 }
 
+/** A section's heading: written by hand and underlined, see [PageHeading]. */
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
-    val P = LocalPalette.current
-    Row(
-        modifier = modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.Bottom
-    ) {
-        Text(title, style = AppType.title.copy(fontSize = 22.sp, lineHeight = 24.sp), color = P.textPrimary, modifier = Modifier.weight(1f))
-        if (action != null && onAction != null) {
-            // Quiet on purpose: the accent is kept for the screen's main action.
-            Text(
-                action,
-                style = AppType.label,
-                color = P.textSecondary,
-                modifier = Modifier.clip(InkShapes.small).pressable(onClick = onAction).padding(horizontal = 6.dp, vertical = 4.dp)
-            )
-        }
-    }
-}
+fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) =
+    PageHeading(title, modifier, action, onAction)
 
 /** A number on a rule, like a reading on a scale: no box, the line above carries it. */
 @Composable
@@ -402,21 +387,27 @@ fun StatTile(value: String, label: String, modifier: Modifier = Modifier, valueC
     }
 }
 
-/** An icon circled in pencil, a title and a line under it. */
+/**
+ * Nothing here yet, said the way you'd leave a note on an empty page: the icon circled in pencil
+ * beside it, the note written by hand, the detail under it. Starts at the page's edge like the
+ * writing around it, instead of a centred icon over a title.
+ */
 @Composable
 fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
-    Column(modifier = modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize().padding(14.dp)) {
-                drawInk(inkLoop(size, 21), P.textTertiary, 1.6.dp.toPx())
+    Row(modifier = modifier.fillMaxWidth().padding(vertical = 20.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize().padding(6.dp)) {
+                drawInk(inkLoop(size, 21), P.textTertiary, 1.5.dp.toPx())
             }
-            Icon(icon, null, tint = P.textSecondary, modifier = Modifier.size(30.dp))
+            Icon(icon, null, tint = P.textSecondary, modifier = Modifier.size(20.dp))
         }
-        Spacer(Modifier.height(14.dp))
-        Text(title, style = AppType.headline, color = P.textPrimary)
-        Spacer(Modifier.height(4.dp))
-        Text(body, style = AppType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = P.textSecondary, textAlign = TextAlign.Center)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f).padding(top = 4.dp)) {
+            Text(title, style = AppType.handStrong.copy(fontSize = 21.sp, lineHeight = 25.sp), color = P.textPrimary)
+            Spacer(Modifier.height(2.dp))
+            Text(body, style = AppType.body, color = P.textSecondary)
+        }
     }
 }
 

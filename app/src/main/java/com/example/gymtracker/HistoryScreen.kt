@@ -116,7 +116,7 @@ fun HistoryScreen(
                     layout(p.width, p.height + off) { p.place(0, off) }
                 }
                 .onSizeChanged { headerHeight = it.height }
-                .padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 12.dp)
+                .padding(start = PageStart, end = PageEnd).padding(top = 10.dp, bottom = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("History"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f))
@@ -193,34 +193,39 @@ private fun WeekView(
     val stats = remember(week) { week.workouts.map { computeWorkoutStats(it.exercises, emptyList()) } }
 
     Column(Modifier.fillMaxSize().swipeToPage({ weekOffset-- }, { weekOffset++ }, canGoNext = weekOffset < 0)) {
-        Row(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, tr("Previous week"), { weekOffset-- })
-            AnimatedContent(weekOffset, transitionSpec = { pageTransition(rtl) }, modifier = Modifier.weight(1f), label = "week_title") { offset ->
+        Row(Modifier.padding(start = PageStart - 8.dp, end = PageEnd - 6.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The week written at the head of the page, the arrows to turn it on the far side.
+            AnimatedContent(weekOffset, transitionSpec = { pageTransition(rtl) }, modifier = Modifier.weight(1f).padding(start = 8.dp), label = "week_title") { offset ->
                 // The title sliding out keeps its own week's name.
                 val shownWeek = if (offset == weekOffset) week else remember(offset, history) { computeWeekSummary(history, offset, userProfile.splitProgram) }
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(shownWeek.titleLabel, style = AppType.bodyStrong, color = P.textPrimary)
+                Column(Modifier.fillMaxWidth()) {
+                    Text(shownWeek.titleLabel, style = AppType.handStrong.copy(fontSize = 22.sp, lineHeight = 26.sp), color = P.textPrimary)
                     Text(shownWeek.dateRangeLabel, style = AppType.caption, color = P.textSecondary)
                 }
             }
+            CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, tr("Previous week"), { weekOffset-- })
             CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, tr("Next week"), { weekOffset++ }, enabled = weekOffset < 0)
         }
         // A row of zeros says nothing: the totals only show for weeks with workouts.
         AnimatedVisibility(week.workouts.isNotEmpty(), enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-            Row(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("${week.workouts.size}", if (week.workouts.size == 1) tr("Workout") else tr("Workouts"), Modifier.weight(1f))
-                StatTile("${stats.sumOf { it.workSets }}", tr("Sets"), Modifier.weight(1f))
-                // Bodyweight weeks lift no weight: "0 kg" says nothing, the reps do.
-                val volume = stats.sumOf { it.volumeKg }
-                if (volume > 0) StatTile(formatVolume(volume), tr("Volume"), Modifier.weight(1f))
-                else StatTile("${week.workouts.sumOf { totalWorkReps(it.exercises) }}", tr("Reps"), Modifier.weight(1f))
-            }
+            // The week added up, as at the foot of a page: a rule, the figures, a double rule.
+            val volume = stats.sumOf { it.volumeKg }
+            TotalsLine(
+                listOf(
+                    "${week.workouts.size}" to (if (week.workouts.size == 1) tr("workout") else tr("workouts")),
+                    "${stats.sumOf { it.workSets }}" to tr("sets"),
+                    // Bodyweight weeks lift no weight: "0 kg" says nothing, the reps do.
+                    if (volume > 0) formatVolume(volume) to tr("lifted") else "${week.workouts.sumOf { totalWorkReps(it.exercises) }}" to tr("reps")
+                ),
+                Modifier.padding(start = PageStart, end = PageEnd).padding(bottom = 12.dp),
+                label = tr("Week")
+            )
         }
         AnimatedContent(weekOffset, transitionSpec = { pageTransition(rtl) }, modifier = Modifier.weight(1f), label = "week_list") { offset ->
             val workouts = remember(history, offset, program) { computeWeekSummary(history, offset, userProfile.splitProgram).workouts }
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = PageStart, end = PageEnd, bottom = 110.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 workoutList(
@@ -273,17 +278,17 @@ private fun MonthView(
     val workoutsThisMonth = byDate.keys.count { it.startsWith(monthPrefix) }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = PageStart, end = PageEnd, bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, tr("Previous month"), ::previousMonth, size = 36.dp)
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(monthTitle, style = AppType.bodyStrong, color = P.textPrimary)
+                    Column(Modifier.weight(1f)) {
+                        Text(monthTitle, style = AppType.handStrong.copy(fontSize = 22.sp, lineHeight = 26.sp), color = P.textPrimary)
                         Text(if (workoutsThisMonth == 1) tr("1 training day") else tr("{0} training days", workoutsThisMonth), style = AppType.caption, color = P.textSecondary)
                     }
+                    CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, tr("Previous month"), ::previousMonth, size = 36.dp)
                     CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, tr("Next month"), ::nextMonth, size = 36.dp)
                 }
                 Spacer(Modifier.height(14.dp))
@@ -390,6 +395,7 @@ private fun LazyListScope.workoutList(
                 onOpen = { onOpen(workout) },
                 onDelete = { onDelete(workout) },
                 onViewPhoto = onViewPhoto,
+                dateInMargin = true,
                 modifier = Modifier.animateItem().enterAnimation(i).then(if (i == 0) Modifier.tipTarget(LocalHistoryTip.current, "CARD") else Modifier)
             )
         }
@@ -406,7 +412,9 @@ fun WorkoutHistoryCard(
     onOpen: () -> Unit,
     onDelete: () -> Unit,
     onViewPhoto: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** On a notebook page: the day written in the margin beside the entry, as in a log. */
+    dateInMargin: Boolean = false
 ) {
     val P = LocalPalette.current
     val context = LocalContext.current
@@ -422,11 +430,18 @@ fun WorkoutHistoryCard(
     Column(
         modifier.fillMaxWidth()
             .drawBehind { drawRect(P.borderStrong, size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx())) }
-            .clip(InkShapes.small)
+            // Not clipped: the date hangs out into the margin.
             .pressable(pressedScale = 0.99f, onClick = onOpen)
             .padding(top = 12.dp, bottom = 8.dp)
     ) {
         Row(verticalAlignment = Alignment.Top) {
+            if (dateInMargin) {
+                val day = remember(workout.id) { java.util.Calendar.getInstance().apply { timeInMillis = workout.id } }
+                Column(Modifier.inMargin(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("${day.get(java.util.Calendar.DAY_OF_MONTH)}", style = AppType.handStrong.copy(fontSize = 22.sp, lineHeight = 22.sp), color = P.pen)
+                    Text(java.text.SimpleDateFormat("MMM", Locale.getDefault()).format(day.time), style = AppType.hand.copy(fontSize = 13.sp, lineHeight = 14.sp), color = P.pen)
+                }
+            }
             Column(Modifier.weight(1f)) {
                 Text(shown(workout.splitTitle), style = AppType.title, color = P.textPrimary)
                 Text(DateUtils.dateTimeOf(workout.displayDate, workout.id), style = AppType.caption, color = P.textSecondary)
@@ -463,12 +478,12 @@ fun WorkoutHistoryCard(
                 }
             }
         }
-        // The numbers as Hevy's cards show them: a label over each, read across in one glance.
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            CardStat(tr("Duration"), formatDuration(workout.durationSeconds))
-            if (workout.totalVolumeKg > 0) CardStat(tr("Volume"), formatVolume(workout.totalVolumeKg))
-            CardStat(tr("Sets"), sets.toString())
+        // The numbers as one typed line of the log, each followed by what it counts.
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Bottom) {
+            CardStat(tr("time"), formatDuration(workout.durationSeconds))
+            if (workout.totalVolumeKg > 0) CardStat(tr("lifted"), formatVolume(workout.totalVolumeKg))
+            CardStat(tr("sets"), sets.toString())
         }
         ExerciseSummary(rows)
         val muscles = remember(workout) { musclesWorked(workout) }
@@ -525,9 +540,10 @@ private const val SUMMARY_ROWS = 4
 @Composable
 private fun CardStat(label: String, value: String) {
     val P = LocalPalette.current
-    Column {
-        Text(label, style = AppType.caption, color = P.textSecondary)
-        Text(value, style = AppType.number.copy(fontSize = 16.sp), color = P.textPrimary, maxLines = 1)
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(value, style = AppType.number.copy(fontSize = 16.sp), color = P.textPrimary, maxLines = 1, modifier = Modifier.alignByBaseline())
+        Spacer(Modifier.width(4.dp))
+        Text(label, style = AppType.caption, color = P.textSecondary, maxLines = 1, modifier = Modifier.alignByBaseline())
     }
 }
 

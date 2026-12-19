@@ -370,14 +370,15 @@ fun ActiveWorkoutScreen(
 
             LazyColumn(
                 state = listState,
-                modifier = Modifier.weight(1f),
+                // The log sheet's margin: set numbers and drag handles left of the line, the sets right of it.
+                modifier = Modifier.weight(1f).notebookMargin(WorkoutMarginLine),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (!isEditingPastWorkout && canCopyLast && previousSplitWorkout != null && doneSets == 0 && !reordering) {
                     item(key = "copy_last") {
                         // A line with its action beside it, not a banner card.
-                        Row(Modifier.fillMaxWidth().animateItem().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().animateItem().padding(vertical = 2.dp).padding(start = WorkoutMarginLine - 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 tr("Fill in weights and reps from {0}", DateUtils.shortDayOf(previousSplitWorkout.displayDate, previousSplitWorkout.id)),
                                 style = AppType.caption, color = P.textSecondary, modifier = Modifier.weight(1f)
@@ -989,7 +990,7 @@ private fun ExerciseCard(
             val pillUnderName = isLargeText() && !collapsed
             ExerciseThumb(
                 exercise.name,
-                Modifier.padding(end = 10.dp).clip(InkShapes.control).pressable(pressedScale = 0.95f, onClick = onOpenDetails),
+                Modifier.padding(start = 8.dp, end = 10.dp).clip(InkShapes.control).pressable(pressedScale = 0.95f, onClick = onOpenDetails),
                 size = if (collapsed) 32.dp else 40.dp,
                 showEmpty = false
             )
@@ -1205,7 +1206,8 @@ private fun ExerciseCard(
                 }
             }
 
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Right of the margin line, with the sets.
+            Row(Modifier.padding(top = 8.dp, start = WorkoutMarginLine - 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SecondaryButton(tr("Add set"), {
                     haptics.tick()
                     onUpdate { ex ->
@@ -1410,6 +1412,9 @@ private fun SetRow(
 }
 
 private val PREVIOUS_WIDTH = 68.dp
+
+/** The workout sheet's margin line: just past the set-number column (16 dp list edge + 40 dp column). */
+private val WorkoutMarginLine = 55.dp
 
 /** Last time's numbers for this set, quiet; a tap copies them into the set. "—" if there was none. */
 @Composable
