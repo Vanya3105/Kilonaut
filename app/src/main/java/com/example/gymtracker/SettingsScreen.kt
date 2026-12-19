@@ -564,7 +564,7 @@ fun ProfileScreen(
     ) {
         item {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Profile"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f))
+                Text(tr("Profile"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start).writeOn("title:Profile"))
                 SettingsGear()
             }
         }
@@ -1088,7 +1088,7 @@ private fun SettingsPageScreen(title: String, sections: Boolean, onBack: () -> U
                     CircleIconButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back"), onBack, size = 44.dp, container = androidx.compose.ui.graphics.Color.Transparent)
                 }
             }
-            item { Text(title, style = AppType.display.copy(fontSize = 46.sp, lineHeight = 48.sp), color = P.textPrimary) }
+            item { Text(title, style = AppType.display.copy(fontSize = 46.sp, lineHeight = 48.sp), color = P.textPrimary, modifier = Modifier.writeOn("page:$title")) }
             item {
                 if (sections) Column(verticalArrangement = Arrangement.spacedBy(22.dp)) { content() }
                 else CompositionLocalProvider(LocalOnSettingsPage provides true) { content() }

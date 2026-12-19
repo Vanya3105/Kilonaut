@@ -77,7 +77,7 @@ fun ProgressScreen(
     ) {
         item {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Progress"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f))
+                Text(tr("Progress"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start).writeOn("title:Progress"))
                 SettingsGear()
             }
         }

@@ -618,14 +618,17 @@ private fun StepperButton(icon: ImageVector, description: String, enabled: Boole
 // DATA VISUALS
 // ============================================================================
 
-/** Text that rolls vertically when its value changes (counts, timers). */
+/**
+ * A number that changes the way a typewriter changes it: the old figure lifts away and the new
+ * one is struck in, landing a touch big and settling (a key hitting the page), instead of rolling.
+ */
 @Composable
 fun RollingText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     AnimatedContent(
         targetState = text,
         transitionSpec = {
-            (slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(220)))
-                .togetherWith(slideOutVertically(tween(180)) { -it / 2 } + fadeOut(tween(150)))
+            (androidx.compose.animation.scaleIn(spring(dampingRatio = 0.55f, stiffness = 900f), initialScale = 1.22f) + fadeIn(tween(70)))
+                .togetherWith(fadeOut(tween(90)))
         },
         modifier = modifier,
         label = "rolling_text"
@@ -876,9 +879,10 @@ private class EnterAnimationNode(private val index: Int) : Modifier.Node(), Layo
         val placeable = measurable.measure(constraints)
         return layout(placeable.width, placeable.height) {
             placeable.placeWithLayer(0, 0) {
+                // Laid onto the page: a short settle, not a slide up from the bottom.
                 val p = progress.value
                 alpha = p
-                translationY = (1f - p) * 24.dp.toPx()
+                translationY = (1f - p) * 10.dp.toPx()
             }
         }
     }

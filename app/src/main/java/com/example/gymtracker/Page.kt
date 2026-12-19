@@ -80,11 +80,15 @@ fun Modifier.inMargin(maxWidth: Dp = MarginLine - 4.dp): Modifier = layout { mea
 fun PageHeading(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
     val P = LocalPalette.current
     Row(modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
+        // Written on the first time it shows this session, then underlined.
+        val first = androidx.compose.runtime.remember { FirstSight.claim("heading:$title") }
         Text(
             title,
             style = AppType.handStrong.copy(fontSize = 24.sp, lineHeight = 28.sp),
             color = P.textPrimary,
-            modifier = Modifier.inkUnderline(true, seed = title.hashCode(), width = 1.8.dp)
+            modifier = Modifier
+                .writeOn("heading:$title")
+                .inkUnderline(true, seed = title.hashCode(), width = 1.8.dp, fromStart = first, delayMs = 480)
         )
         Spacer(Modifier.weight(1f))
         if (action != null && onAction != null) {
@@ -140,13 +144,20 @@ val StickyInk = Color(0xFF1E2128)
  * do next (Start, Resume). Text on it is [StickyInk] in both themes.
  */
 @Composable
-fun StickyNote(modifier: Modifier = Modifier, angle: Float = -1.5f, content: @Composable ColumnScope.() -> Unit) {
+fun StickyNote(modifier: Modifier = Modifier, angle: Float = -1.5f, key: String = "sticky", content: @Composable ColumnScope.() -> Unit) {
     val P = LocalPalette.current
+    // Stuck on the page: comes down from a little above, lifted (bigger shadow), and presses flat.
+    val stick = rememberStickOn(key, delayMs = 250)
     Column(
         modifier
             .graphicsLayer {
-                rotationZ = angle
-                shadowElevation = 8.dp.toPx()
+                val s = stick.value
+                rotationZ = angle - 4f * (1f - s)
+                scaleX = 1.08f - 0.08f * s
+                scaleY = 1.08f - 0.08f * s
+                translationY = (1f - s) * -14.dp.toPx()
+                alpha = (s * 2.5f).coerceAtMost(1f)
+                shadowElevation = (8f + 14f * (1f - s)).dp.toPx()
                 shape = InkShapes.small
                 clip = true
             }

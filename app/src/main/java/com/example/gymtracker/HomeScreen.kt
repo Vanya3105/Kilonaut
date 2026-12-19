@@ -126,7 +126,7 @@ fun HomeScreen(
                     Modifier.fillMaxWidth().statusBarsPadding().padding(top = 6.dp).enterAnimation(0),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    InkStamp(SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date()), angle = -3f)
+                    InkStamp(SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date()), angle = -3f, pressKey = "date:" + SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()))
                     Spacer(Modifier.weight(1f))
                     SettingsGear()
                 }
@@ -304,11 +304,8 @@ private fun UpNextSection(
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.Timer, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(tr("Short on time?"), style = AppType.bodyStrong, color = P.textPrimary)
-                    Spacer(Modifier.width(6.dp))
-                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
+                    // A note in pen under the plan, the way you'd scribble "short on time?" beside it.
+                    Text(tr("Short on time?") + " →", style = AppType.hand.copy(fontSize = 18.sp), color = P.pen)
                 }
             }
         }

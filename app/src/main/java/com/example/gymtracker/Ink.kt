@@ -179,8 +179,8 @@ fun DrawScope.drawHatchedBar(topLeft: Offset, size: Size, color: Color, seed: In
  * [shown] turns true while you watch, rubbed out at once when it turns false.
  */
 @Composable
-fun rememberPenStroke(shown: Boolean, delayMs: Int = 0): Float {
-    val drawn = remember { Animatable(if (shown) 1f else 0f) }
+fun rememberPenStroke(shown: Boolean, delayMs: Int = 0, fromStart: Boolean = false): Float {
+    val drawn = remember { Animatable(if (shown && !fromStart) 1f else 0f) }
     LaunchedEffect(shown) {
         if (shown) drawn.animateTo(1f, tween(PEN_MS, delayMs, FastOutSlowInEasing)) else drawn.snapTo(0f)
     }
@@ -213,9 +213,9 @@ fun Modifier.inkCircle(circled: Boolean, color: Color? = null, seed: Int = 11, p
 }
 
 /** A pen line under this content, drawn on when [shown] turns true. */
-fun Modifier.inkUnderline(shown: Boolean = true, color: Color? = null, seed: Int = 5, width: Dp = 2.dp): Modifier = composed {
+fun Modifier.inkUnderline(shown: Boolean = true, color: Color? = null, seed: Int = 5, width: Dp = 2.dp, fromStart: Boolean = false, delayMs: Int = 0): Modifier = composed {
     val c = color ?: LocalPalette.current.pen
-    val drawn = rememberPenStroke(shown)
+    val drawn = rememberPenStroke(shown, delayMs, fromStart)
     drawWithContent {
         drawContent()
         if (drawn > 0f) {
@@ -229,9 +229,12 @@ fun Modifier.inkUnderline(shown: Boolean = true, color: Color? = null, seed: Int
  * A highlighter streak behind this content: a slanted band, wider at one end, edges a little
  * uneven, as a chisel tip leaves it.
  */
-fun Modifier.highlighter(color: Color? = null, seed: Int = 2): Modifier = composed {
+fun Modifier.highlighter(color: Color? = null, seed: Int = 2, drawKey: String? = null): Modifier = composed {
     val c = color ?: LocalPalette.current.highlighter
-    val drawn = rememberPenStroke(true)
+    // Swept on (left to right) the first time [drawKey] is highlighted this session: when the
+    // mark moves on to the next set, not when a list scrolls it back.
+    val sweep = remember { drawKey != null && FirstSight.claim("hl:$drawKey") }
+    val drawn = rememberPenStroke(true, fromStart = sweep)
     drawBehind {
         val r = Random(seed)
         val h = size.height
@@ -266,10 +269,16 @@ fun InkStamp(
     color: Color = LocalPalette.current.stamp,
     angle: Float = -8f,
     big: Boolean = false,
-    seed: Int = text.hashCode()
+    seed: Int = text.hashCode(),
+    /**
+     * Stamped down (a quick press) the first time this key shows in the session; null: just
+     * there. Lists pass a key per item, so scrolling back doesn't stamp it again.
+     */
+    pressKey: String? = null
 ) {
-    val press = remember { Animatable(1.35f) }
-    LaunchedEffect(Unit) { press.animateTo(1f, tween(180, easing = FastOutSlowInEasing)) }
+    val pressing = remember { pressKey != null && FirstSight.claim("stamp:$pressKey") }
+    val press = remember { Animatable(if (pressing) 1.35f else 1f) }
+    LaunchedEffect(Unit) { if (pressing) press.animateTo(1f, tween(180, easing = FastOutSlowInEasing)) }
     val style = if (big) AppType.typed.copy(fontSize = 26.sp, lineHeight = 28.sp, letterSpacing = 4.sp) else AppType.typed
     Box(
         modifier
@@ -320,9 +329,20 @@ private val TapeShape = GenericShape { size, _ ->
 @Composable
 fun TapeLabel(text: String, modifier: Modifier = Modifier, style: TextStyle = AppType.marker, angle: Float = -2f) {
     val P = LocalPalette.current
+    // Pressed onto the page the first time it shows this session: lands from a little above, turned
+    // further, and settles at its angle.
+    val stick = rememberStickOn("tape:$text")
     Box(
         modifier
-            .graphicsLayer { rotationZ = angle; shape = TapeShape; clip = true }
+            .graphicsLayer {
+                val s = stick.value
+                rotationZ = angle - 5f * (1f - s)
+                scaleX = 1.12f - 0.12f * s
+                scaleY = 1.12f - 0.12f * s
+                alpha = (s * 3f).coerceAtMost(1f)
+                shape = TapeShape
+                clip = true
+            }
             .drawBehind {
                 drawRect(P.tape)
                 val fibre = Color.White.copy(alpha = 0.07f)
@@ -383,6 +403,50 @@ fun TallyMarks(done: Int, goal: Int, modifier: Modifier = Modifier, height: Dp =
     }
 }
 
+/**
+ * Marks that play once per app session: a heading is written the first time you see it, not
+ * every time a list scrolls it back into view or a tab is revisited.
+ */
+object FirstSight {
+    private val seen = HashSet<String>()
+    /** True the first time [key] is asked about this session. */
+    fun claim(key: String): Boolean = seen.add(key)
+}
+
+/** 0 → 1 the first time [key] shows this session (a quick press, slightly springy); 1 after that. */
+@Composable
+fun rememberStickOn(key: String, delayMs: Int = 0): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
+    val first = remember { FirstSight.claim(key) }
+    val a = remember { Animatable(if (first) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (!first) return@LaunchedEffect
+        if (delayMs > 0) kotlinx.coroutines.delay(delayMs.toLong())
+        a.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 420f, visibilityThreshold = 0.001f))
+    }
+    return a
+}
+
+/**
+ * Handwriting written on: the words appear from their start to their end (right to left in
+ * Hebrew), as a pen moves, the first time [key] shows this session.
+ */
+fun Modifier.writeOn(key: String, durationMs: Int = 520, delayMs: Int = 0): Modifier = composed {
+    val first = remember { FirstSight.claim("write:$key") }
+    val p = remember { Animatable(if (first) 0f else 1f) }
+    LaunchedEffect(Unit) { if (first) p.animateTo(1f, tween(durationMs, delayMs, androidx.compose.animation.core.LinearOutSlowInEasing)) }
+    drawWithContent {
+        val v = p.value
+        if (v >= 1f) drawContent()
+        else if (v > 0f) {
+            val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+            // A little past the glyphs at both ends so descenders and loops aren't cut.
+            val pad = 8.dp.toPx()
+            if (rtl) clipRect(left = size.width * (1f - v), top = -pad, right = size.width + pad, bottom = size.height + pad) { this@drawWithContent.drawContent() }
+            else clipRect(left = -pad, top = -pad, right = size.width * v, bottom = size.height + pad) { this@drawWithContent.drawContent() }
+        }
+    }
+}
+
 /** A short note in the margin, in pen. */
 @Composable
 fun PenNote(text: String, modifier: Modifier = Modifier, color: Color = LocalPalette.current.pen, angle: Float = -2f) {
@@ -391,4 +455,4 @@ fun PenNote(text: String, modifier: Modifier = Modifier, color: Color = LocalPal
 
 /** A small "record" stamp beside a set or lift. */
 @Composable
-fun RecordStamp(modifier: Modifier = Modifier) = InkStamp(tr("PR"), modifier, angle = -9f)
+fun RecordStamp(modifier: Modifier = Modifier, pressKey: String? = null) = InkStamp(tr("PR"), modifier, angle = -9f, pressKey = pressKey)

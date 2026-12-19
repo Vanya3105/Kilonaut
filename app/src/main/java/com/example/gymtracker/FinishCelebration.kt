@@ -96,11 +96,12 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
             Box(Modifier.size(width = 200.dp, height = 156.dp)) {
                 CheerFigure(Modifier.fillMaxSize(), look = look)
                 // Stamped like a page of the log: LOGGED, and PR when a record was set.
-                InkStamp(tr("Logged"), Modifier.align(Alignment.BottomStart).offset(x = (-36).dp), angle = -12f, big = true)
+                InkStamp(tr("Logged"), Modifier.align(Alignment.BottomStart).offset(x = (-36).dp), angle = -12f, big = true, pressKey = "logged:${data.workoutNumber}")
                 if (bests.isNotEmpty()) InkStamp(
                     tr("PR"),
                     Modifier.align(Alignment.TopEnd).graphicsLayer { scaleX = badge.value; scaleY = badge.value },
-                    angle = 9f
+                    angle = 9f,
+                    pressKey = "finish-pr:${data.workoutNumber}"
                 )
             }
             Spacer(Modifier.height(16.dp))

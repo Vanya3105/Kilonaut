@@ -119,7 +119,7 @@ fun HistoryScreen(
                 .padding(start = PageStart, end = PageEnd).padding(top = 10.dp, bottom = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("History"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f))
+                Text(tr("History"), style = AppType.screenTitle, color = P.textPrimary, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start).writeOn("title:History"))
                 SettingsGear()
             }
             Spacer(Modifier.height(14.dp))
@@ -447,7 +447,7 @@ fun WorkoutHistoryCard(
                 Text(DateUtils.dateTimeOf(workout.displayDate, workout.id), style = AppType.caption, color = P.textSecondary)
             }
             if (bests > 0) {
-                InkStamp(if (bests == 1) tr("1 PR") else tr("{0} PRs", bests), angle = -4f)
+                InkStamp(if (bests == 1) tr("1 PR") else tr("{0} PRs", bests), angle = -4f, pressKey = "hist:${workout.id}")
             }
             Box {
                 CircleIconButton(Icons.Rounded.MoreVert, tr("More"), { menuOpen = true }, size = 34.dp, container = Color.Transparent, tint = P.textSecondary)

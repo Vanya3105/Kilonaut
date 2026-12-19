@@ -219,7 +219,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
             Box(Modifier.weight(1f)) {
                 Text(
                     tr("Feed"), style = AppType.screenTitle, color = ink,
-                    modifier = if (onTitleLongPress != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onTitleLongPress() }) } else Modifier
+                    modifier = (if (onTitleLongPress != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onTitleLongPress() }) } else Modifier).writeOn("title:Feed")
                 )
             }
             if (onFindFriends != null) {

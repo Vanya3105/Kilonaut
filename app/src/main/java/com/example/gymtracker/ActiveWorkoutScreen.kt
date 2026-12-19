@@ -89,6 +89,8 @@ import java.io.File
 import android.content.ActivityNotFoundException
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -606,7 +608,7 @@ fun ActiveWorkoutScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // A new best is stamped, as on its set row.
-                        if (b.isPr) RecordStamp() else Icon(b.icon, null, tint = P.textSecondary, modifier = Modifier.size(22.dp))
+                        if (b.isPr) RecordStamp(pressKey = "banner:${b.message}") else Icon(b.icon, null, tint = P.textSecondary, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(12.dp))
                         Text(b.message, style = AppType.bodyStrong, color = P.textPrimary)
                     }
@@ -815,7 +817,8 @@ private fun WorkoutTopBar(
                 tint = P.textSecondary
             )
             Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(title, style = AppType.headline, color = P.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // The workout's name on its strip of tape, as on Today, small at the head of the sheet.
+                TapeLabel(title, style = AppType.marker.copy(fontSize = AppType.marker.fontSize * 0.68f, lineHeight = AppType.marker.lineHeight * 0.7f))
                 if (isEditing) Text(tr("Editing a logged workout"), style = AppType.caption, color = P.textTertiary)
             }
             // Editing a past workout keeps Save up here; a live workout finishes at the end of its list.
@@ -1337,7 +1340,7 @@ private fun SetRow(
         rowModifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .then(if (isNext && !set.isCompleted) Modifier.highlighter() else Modifier)
+            .then(if (isNext && !set.isCompleted) Modifier.highlighter(drawKey = refFor(SetField.REPS).toString()) else Modifier)
             .padding(vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1350,7 +1353,7 @@ private fun SetRow(
                     .pressable(pressedScale = 0.88f) { haptics.tick(); menuOpen = true },
                 contentAlignment = Alignment.Center
             ) {
-                if (isPr && set.intensityType == "NORMAL") RecordStamp(Modifier.semantics { contentDescription = tr("Personal best") })
+                if (isPr && set.intensityType == "NORMAL") RecordStamp(Modifier.semantics { contentDescription = tr("Personal best") }, pressKey = "set:${set.setNumber}:${set.weight}:${set.reps}:${set.seconds}")
                 else Text(badgeText, style = if (badgeBg == Color.Transparent) AppType.handStrong.copy(fontSize = 18.sp, lineHeight = 20.sp) else AppType.label.copy(fontWeight = FontWeight.SemiBold), color = badgeFg)
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = InkShapes.control) {
@@ -1514,52 +1517,61 @@ private fun RestTimerBar(
         exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(180)),
         modifier = modifier
     ) {
-        AppCard(
-            Modifier.navigationBarsPadding().padding(12.dp).fillMaxWidth().then(cardModifier),
-            elevated = true,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ProgressRing(
-                    progress = remaining / totalMillis.toFloat(),
-                    modifier = Modifier.size(56.dp),
-                    strokeWidth = 5.dp,
-                    color = P.accentPrimary
-                ) {
-                    Text(formatClock((remaining + 999) / 1000), style = AppType.number.copy(fontSize = 14.sp), color = P.textPrimary)
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(tr("Resting"), style = AppType.bodyStrong, color = P.textPrimary)
-                    if (next != null) Text(tr("Next: {0}", next), style = AppType.caption, color = P.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Text(
-                    "−15",
-                    style = AppType.label,
-                    color = P.textPrimary,
-                    modifier = Modifier.clip(CircleShape).background(P.bgControl).pressable {
+        // The rest is a sticky note stuck to the foot of the sheet: the time counting down in a
+        // pencilled ring, what's next, and the adjustments written as pen-ringed marks.
+        Box(Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().then(cardModifier)) {
+            StickyNote(Modifier.fillMaxWidth(), angle = -1f, key = "rest:$next") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ProgressRing(
+                        progress = remaining / totalMillis.toFloat(),
+                        modifier = Modifier.size(54.dp),
+                        strokeWidth = 4.dp,
+                        color = StickyInk,
+                        trackColor = StickyInk.copy(alpha = 0.45f)
+                    ) {
+                        Text(formatClock((remaining + 999) / 1000), style = AppType.number.copy(fontSize = 14.sp), color = StickyInk)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Resting"), style = AppType.handStrong.copy(fontSize = 19.sp, lineHeight = 22.sp), color = StickyInk)
+                        if (next != null) Text(tr("Next: {0}", next), style = AppType.caption, color = StickyInk.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    StickyMark("−15") {
                         haptics.tick()
                         val newEnd = endMillis - 15_000L
                         LocalStorage.setRestEndTimeMillis(context, if (newEnd - System.currentTimeMillis() < 1000) 0L else newEnd, fromWidget = true)
-                    }.padding(horizontal = 10.dp, vertical = 8.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "+15",
-                    style = AppType.label,
-                    color = P.textPrimary,
-                    modifier = Modifier.clip(CircleShape).background(P.bgControl).pressable {
+                    }
+                    StickyMark("+15") {
                         haptics.tick()
                         LocalStorage.setRestEndTimeMillis(context, endMillis + 15_000L, fromWidget = true)
-                    }.padding(horizontal = 10.dp, vertical = 8.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                CircleIconButton(Icons.Rounded.SkipNext, tr("Skip rest"), {
-                    haptics.tick()
-                    LocalStorage.setRestEndTimeMillis(context, 0L, fromWidget = true)
-                }, size = 36.dp, container = P.bgControl, tint = P.textPrimary)
+                    }
+                    CircleIconButton(Icons.Rounded.SkipNext, tr("Skip rest"), {
+                        haptics.tick()
+                        LocalStorage.setRestEndTimeMillis(context, 0L, fromWidget = true)
+                    }, size = 40.dp, container = Color.Transparent, tint = StickyInk)
+                }
             }
         }
+    }
+}
+
+/** A small adjustment on a sticky note: typed, ringed in pencil. */
+@Composable
+private fun StickyMark(text: String, onClick: () -> Unit) {
+    val seed = remember(text) { text.hashCode() }
+    Box(
+        Modifier
+            .padding(horizontal = 2.dp)
+            .clip(InkShapes.hex)
+            .pressable(pressedScale = 0.9f, onClick = onClick)
+            .drawBehind {
+                val inset = 2.dp.toPx()
+                translate(inset, inset) { drawInk(inkRoundBox(Size(size.width - 2 * inset, size.height - 2 * inset), size.height / 2, seed, 0.5.dp.toPx(), tail = false), StickyInk.copy(alpha = 0.6f), 1.3.dp.toPx()) }
+            }
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, style = AppType.number.copy(fontSize = 14.sp), color = StickyInk)
     }
 }
 
@@ -1743,7 +1755,7 @@ private fun FinishSheet(
 @Composable
 private fun FinishBadge(trophy: Boolean) {
     Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
-        if (trophy) InkStamp(tr("PR"), big = true, angle = -10f)
+        if (trophy) InkStamp(tr("PR"), big = true, angle = -10f, pressKey = "finish:${remember { System.nanoTime() }}")
         else {
             InkBox(Modifier.size(40.dp))
             InkTick(true, Modifier.size(52.dp).offset(x = 4.dp, y = (-4).dp))

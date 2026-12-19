@@ -10,6 +10,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -672,9 +673,9 @@ fun ExerciseThumb(name: String, modifier: Modifier = Modifier, size: Dp = 44.dp,
     val P = LocalPalette.current
     val shape = RoundedCornerShape(size * 0.24f)
     if (ExerciseFigures.has(name)) {
-        ExerciseFigure(name, modifier.size(size).clip(shape).background(P.bgControl).padding(size * 0.1f), moving = false)
+        ExerciseFigure(name, modifier.size(size).clip(shape).background(P.bgCard).border(1.dp, P.borderSubtle, shape).padding(size * 0.1f), moving = false)
     } else if (showEmpty) {
-        Box(modifier.size(size).clip(shape).background(P.bgControl), contentAlignment = Alignment.Center) {
+        Box(modifier.size(size).clip(shape).background(P.bgCard).border(1.dp, P.borderSubtle, shape), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.FitnessCenter, null, tint = P.textTertiary, modifier = Modifier.size(size * 0.42f))
         }
     }

@@ -33,7 +33,8 @@ private class ConfettiPiece(
     val height: Float,
     val color: Color,
     val drift: Float,
-    val round: Boolean,
+    /** Which doodle: 0 tick, 1 star, 2 squiggle, 3 loop, 4 scrap of tape. */
+    val kind: Int,
     /** Seconds after the start that this piece is fired. */
     val delay: Float
 )
@@ -41,14 +42,16 @@ private class ConfettiPiece(
 private const val CONFETTI_SECONDS = 3.2f
 
 /**
- * A one-off burst of confetti over [modifier]'s area that falls under gravity and fades out:
+ * A one-off burst of the notebook's own marks, not party confetti: pen ticks, stars, squiggles
+ * and loops in pen, stamp red and highlighter, and scraps of tape, over [modifier]'s area. They
+ * fly out, then flutter down under gravity and fade:
  * from the top, and with [cannons] also from both bottom corners, aimed up and in. Draws nothing
  * once it's over. Doesn't take touches.
  */
 @Composable
 fun ConfettiBurst(modifier: Modifier = Modifier, pieces: Int = 80, cannons: Boolean = false) {
     val P = LocalPalette.current
-    val colors = listOf(P.accentPrimary, P.warningText, P.successText, P.accentSecondary, Color.White)
+    val colors = listOf(P.pen, P.stamp, Color(0xFFF2D43C), P.pen, P.stamp, Plates.blue, P.textPrimary)
     val parts = remember {
         val rnd = Random(System.nanoTime())
         fun piece(originX: Float, originY: Float, angleDeg: Double, spreadDeg: Double, speed: Float, delay: Float) = ConfettiPiece(
@@ -61,7 +64,7 @@ fun ConfettiBurst(modifier: Modifier = Modifier, pieces: Int = 80, cannons: Bool
             height = 10f + rnd.nextFloat() * 8f,
             color = colors[rnd.nextInt(colors.size)],
             drift = (rnd.nextFloat() - 0.5f) * 2f,
-            round = rnd.nextFloat() < 0.3f,
+            kind = rnd.nextInt(5),
             delay = delay
         )
         val top = List(pieces) { piece(0.3f + rnd.nextFloat() * 0.4f, 0.08f, -90.0, 130.0, 700f, 0f) }
@@ -90,10 +93,31 @@ fun ConfettiBurst(modifier: Modifier = Modifier, pieces: Int = 80, cannons: Bool
             val w = p.width * scale * 1.6f
             val h = p.height * scale * 1.6f
             val color = p.color.copy(alpha = fade)
-            if (p.round) {
-                drawCircle(color, w * 0.45f, Offset(x, y))
-            } else rotate(degrees = p.spin * t * 360f, pivot = Offset(x, y)) {
-                drawRect(color, topLeft = Offset(x - w / 2, y - h / 2), size = Size(w, h * (0.35f + 0.65f * kotlin.math.abs(cos(t * 6f + p.drift * 5f)))))
+            val r = (w + h) * 0.5f
+            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(r * 0.16f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+            // Doodles turn slowly as they fall (paper scraps tumble faster).
+            rotate(degrees = p.spin * t * (if (p.kind == 4) 360f else 120f), pivot = Offset(x, y)) {
+                when (p.kind) {
+                    0 -> drawPath(androidx.compose.ui.graphics.Path().apply {
+                        moveTo(x - r * 0.5f, y); lineTo(x - r * 0.12f, y + r * 0.4f); lineTo(x + r * 0.6f, y - r * 0.5f)
+                    }, color, style = stroke)
+                    1 -> drawPath(androidx.compose.ui.graphics.Path().apply {
+                        for (i in 0 until 10) {
+                            val a = Math.toRadians(-90.0 + i * 36.0)
+                            val rr = if (i % 2 == 0) r * 0.6f else r * 0.26f
+                            val px = x + cos(a).toFloat() * rr; val py = y + sin(a).toFloat() * rr
+                            if (i == 0) moveTo(px, py) else lineTo(px, py)
+                        }
+                        close()
+                    }, color, style = stroke)
+                    2 -> drawPath(androidx.compose.ui.graphics.Path().apply {
+                        moveTo(x - r * 0.7f, y)
+                        quadraticTo(x - r * 0.35f, y - r * 0.5f, x, y)
+                        quadraticTo(x + r * 0.35f, y + r * 0.5f, x + r * 0.7f, y)
+                    }, color, style = stroke)
+                    3 -> drawCircle(color, r * 0.42f, Offset(x, y), style = stroke)
+                    else -> drawRect(P.tape.copy(alpha = fade * 0.95f), topLeft = Offset(x - w * 0.9f, y - h * 0.3f), size = Size(w * 1.8f, h * 0.6f))
+                }
             }
         }
     }
