@@ -600,11 +600,12 @@ fun ActiveWorkoutScreen(
                 AppCard(
                     Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
                     elevated = true,
-                    color = if (b.isPr) P.warningSurface else P.bgElevated,
+                    color = P.bgElevated,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(b.icon, null, tint = if (b.isPr) P.warningText else P.textSecondary, modifier = Modifier.size(22.dp))
+                        // A new best is stamped, as on its set row.
+                        if (b.isPr) RecordStamp() else Icon(b.icon, null, tint = P.textSecondary, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(12.dp))
                         Text(b.message, style = AppType.bodyStrong, color = P.textPrimary)
                     }
@@ -849,7 +850,7 @@ private fun WorkoutTopBar(
                     // "0/19" stays left to right in Hebrew, or it reads "19/0".
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Row(verticalAlignment = Alignment.Bottom) {
                         LiveNumber("$doneSets")
-                        Text("/$totalSets", style = AppType.label.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.padding(bottom = 2.dp))
+                        Text("/$totalSets", style = AppType.number.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal), color = P.textTertiary, modifier = Modifier.padding(bottom = 2.dp))
                     } }
                 }
             }
@@ -873,7 +874,7 @@ private fun LiveStat(label: String, modifier: Modifier, value: @Composable () ->
 
 @Composable
 private fun LiveNumber(text: String, color: Color = LocalPalette.current.textPrimary) {
-    Text(text, style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = color, maxLines = 1)
+    Text(text, style = AppType.number.copy(fontSize = 19.sp, lineHeight = 22.sp), color = color, maxLines = 1)
 }
 
 @Composable
@@ -1231,19 +1232,9 @@ private fun RestChooser(label: String, current: Int, onPick: (Int) -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(label, style = AppType.caption, color = P.textSecondary)
         Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
             REST_PRESETS.forEach { sec ->
-                val sel = sec == current
-                Text(
-                    formatRestShort(sec),
-                    style = AppType.caption.copy(fontWeight = FontWeight.SemiBold),
-                    color = if (sel) P.onAccentPrimary else P.textPrimary,
-                    modifier = Modifier
-                        .clip(InkShapes.hex)
-                        .background(if (sel) P.accentPrimary else P.bgControl)
-                        .pressable(pressedScale = 0.9f) { onPick(sec) }
-                        .padding(horizontal = 9.dp, vertical = 6.dp)
-                )
+                InkChoice(formatRestShort(sec), sec == current, { onPick(sec) }, Modifier.padding(horizontal = (-4).dp), style = AppType.caption.copy(fontWeight = FontWeight.Medium))
             }
         }
     }
@@ -1530,7 +1521,7 @@ private fun RestTimerBar(
                     strokeWidth = 5.dp,
                     color = P.accentPrimary
                 ) {
-                    Text(formatClock((remaining + 999) / 1000), style = AppType.caption.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"), color = P.textPrimary)
+                    Text(formatClock((remaining + 999) / 1000), style = AppType.number.copy(fontSize = 14.sp), color = P.textPrimary)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -1683,10 +1674,10 @@ private fun FinishSheet(
                     Text(tr("New bests"), style = AppType.overline, color = P.warningText)
                     bests.forEach { (ex, set) ->
                         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.EmojiEvents, null, tint = P.warningText, modifier = Modifier.size(16.dp))
+                            RecordStamp(Modifier.padding(end = 6.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(shown(ex.name), style = AppType.body, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Text(formatSet(set, ex.type), style = AppType.bodyStrong.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+                            Text(formatSet(set, ex.type), style = AppType.number.copy(fontSize = 16.sp), color = P.textPrimary)
                         }
                     }
                 }
@@ -1743,33 +1734,15 @@ private fun FinishSheet(
     }
 }
 
-/** A check (or a trophy for new bests) that pops in with a little twist. */
+/** A pen tick drawn in a box, or a PR stamp for new bests. */
 @Composable
 private fun FinishBadge(trophy: Boolean) {
-    val P = LocalPalette.current
-    val pop = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        delay(120)
-        pop.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
-    }
-    Box(
-        Modifier
-            .size(60.dp)
-            .graphicsLayer {
-                scaleX = pop.value
-                scaleY = pop.value
-                rotationZ = (1f - pop.value) * -35f
-            }
-            .clip(CircleShape)
-            .background(if (trophy) P.warningSurface else P.successSurface),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            if (trophy) Icons.Rounded.EmojiEvents else Icons.Rounded.Check,
-            null,
-            tint = if (trophy) P.warningText else P.successText,
-            modifier = Modifier.size(32.dp)
-        )
+    Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
+        if (trophy) InkStamp(tr("PR"), big = true, angle = -10f)
+        else {
+            InkBox(Modifier.size(40.dp))
+            InkTick(true, Modifier.size(52.dp).offset(x = 4.dp, y = (-4).dp))
+        }
     }
 }
 

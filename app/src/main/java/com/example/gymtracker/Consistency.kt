@@ -188,27 +188,23 @@ private fun TrainingCalendar(days: List<List<Int>>, selected: Int?, onTap: (Int)
             week.forEachIndexed { row, count ->
                 if (count < 0) return@forEachIndexed
                 val y = row * (cell + gap)
-                drawRoundRect(P.bgControl, Offset(x, y), Size(cell, cell), radius)
+                // A habit tracker in a notebook: a pencil dot per day, a pen cross on the days you trained.
+                val c = Offset(x + cell / 2, y + cell / 2)
+                if (count == 0) drawCircle(P.textTertiary.copy(alpha = 0.55f), cell * 0.09f, c)
                 if (count > 0) {
                     val t = ((sweep - col) / SWEEP_TAIL).coerceIn(0f, 1f)
                     if (t > 0f) {
-                        // Each day grows in and settles.
-                        val grow = cell * (0.4f + 0.6f * SettleEase.transform(t))
-                        val inset = (cell - grow) / 2
-                        drawRoundRect(
-                            P.accentPrimary.copy(alpha = (if (count == 1) 0.75f else 1f) * t),
-                            Offset(x + inset, y + inset), Size(grow, grow), CornerRadius(grow * 0.28f)
-                        )
+                        val h = cell * 0.36f
+                        val seed = col * 7 + row
+                        val pen = cell * (if (count == 1) 0.1f else 0.14f)
+                        drawInk(inkPath(listOf(Offset(c.x - h, c.y - h), c, Offset(c.x + h, c.y + h)), cell * 0.04f, seed), P.pen, pen, t)
+                        drawInk(inkPath(listOf(Offset(c.x + h, c.y - h), c, Offset(c.x - h, c.y + h)), cell * 0.04f, seed + 500), P.pen, pen, (t * 2f - 1f).coerceAtLeast(0f))
                     }
                 }
-                val w = cell * 0.12f
                 if (selected == col * 7 + row) {
-                    drawRoundRect(P.textPrimary, Offset(x - w / 2, y - w / 2), Size(cell + w, cell + w), CornerRadius(cell * 0.32f), style = Stroke(w))
+                    drawInk(inkLoop(Size(cell, cell), col * 7 + row, cell * 0.12f).also { it.translate(Offset(x, y)) }, P.textPrimary, cell * 0.09f)
                 } else if (count == 0 && col == lastCol && row == todayRow) {
-                    drawRoundRect(
-                        P.accentPrimary.copy(alpha = 0.6f * reveal()),
-                        Offset(x + w / 2, y + w / 2), Size(cell - w, cell - w), CornerRadius(cell * 0.24f), style = Stroke(w)
-                    )
+                    drawCircle(P.stamp.copy(alpha = reveal()), cell * 0.34f, c, style = Stroke(cell * 0.08f))
                 }
             }
         }

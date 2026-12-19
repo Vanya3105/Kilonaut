@@ -329,17 +329,7 @@ private fun <T> ToggleChips(options: List<Pair<T, String>>, selected: Set<T>, on
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (value, label) ->
             val on = value in selected
-            Text(
-                label,
-                style = AppType.label,
-                color = if (on) P.bgPrimary else P.textPrimary,
-                modifier = Modifier
-                    .clip(InkShapes.hex)
-                    .background(if (on) P.textPrimary else P.bgControl)
-                    .pressable(pressedScale = 0.94f, role = Role.Checkbox) { onToggle(value) }
-                    .semantics { toggleableState = ToggleableState(on) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-            )
+            InkChoice(label, on, { onToggle(value) }, Modifier.semantics { toggleableState = ToggleableState(on) }, role = Role.Checkbox)
         }
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -64,7 +65,7 @@ fun AboutYouHero(age: String, weightKg: String) {
             Text(tr("You"), style = AppType.overline, color = P.accentPrimary)
             Spacer(Modifier.height(6.dp))
             Text(tr("{0} years", age.ifBlank { "–" }), style = AppType.title, color = P.textPrimary)
-            Text(formatWeightKg(weightKg.toFloatOrNull() ?: 0f), style = AppType.title.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+            Text(formatWeightKg(weightKg.toFloatOrNull() ?: 0f), style = AppType.number.copy(fontSize = 21.sp, lineHeight = 24.sp), color = P.textPrimary)
             Spacer(Modifier.height(4.dp))
             Text(tr("Your starting weights come from this"), style = AppType.caption, color = P.textSecondary)
         }
@@ -136,11 +137,10 @@ fun WeekHero(days: Int, minutes: Int, equipment: Equipment?) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(letters.getValue(d), style = AppType.caption, color = P.textSecondary)
                         Spacer(Modifier.height(6.dp))
-                        Box(
-                            Modifier.size(34.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape).background(bg),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (on) Icon(Icons.Rounded.FitnessCenter, null, tint = P.onAccentPrimary, modifier = Modifier.size(16.dp))
+                        // A training day ticked in pen in its box, as in the log.
+                        Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                            InkBox(Modifier.size(26.dp), color = P.textTertiary, seed = d.hashCode())
+                            InkTick(on, Modifier.size(32.dp).offset(x = 2.dp, y = (-2).dp), seed = d.hashCode() + 9)
                         }
                     }
                 }

@@ -120,19 +120,7 @@ fun ExercisePickerSheet(
             // Muscle filter
             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(listOf<String?>(null) + ExerciseDatabase.muscleGroups) { group ->
-                    val selected = muscle == group
-                    val bg by animateColorAsState(if (selected) P.textPrimary else P.bgControl, label = "filter_bg")
-                    val fg by animateColorAsState(if (selected) P.bgPrimary else P.textSecondary, label = "filter_fg")
-                    Text(
-                        group?.let(::shown) ?: tr("All"),
-                        style = AppType.label,
-                        color = fg,
-                        modifier = Modifier
-                            .clip(InkShapes.hex)
-                            .background(bg)
-                            .pressable(pressedScale = 0.94f) { muscle = group }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                    )
+                    InkChoice(group?.let(::shown) ?: tr("All"), muscle == group, { muscle = group })
                 }
             }
             Spacer(Modifier.height(8.dp))

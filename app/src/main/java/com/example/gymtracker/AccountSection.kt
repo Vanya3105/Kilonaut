@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 /** Profile → Account: who is signed in, sync and sign out; a way to sign in when not. Hidden without Firebase. */
@@ -477,7 +478,7 @@ fun ProfileStats(history: List<CompletedWorkout>, weeklyGoal: Int) {
             @Composable
             fun Stat(value: String, label: String) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(value, style = AppType.title.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+                    Text(value, style = AppType.number.copy(fontSize = 21.sp, lineHeight = 24.sp), color = P.textPrimary)
                     Text(label, style = AppType.caption, color = P.textSecondary)
                 }
             }

@@ -338,9 +338,9 @@ private fun PlanPreview(plan: List<ExerciseEntry>) {
         val work = ex.sets.filter { !it.isWarmupSet }
         Row(Modifier.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                (i + 1).toString().padStart(2, '0'),
-                style = AppType.headline.copy(fontFeatureSettings = "tnum"),
-                color = P.textTertiary,
+                (i + 1).toString(),
+                style = AppType.handStrong,
+                color = P.pen,
                 modifier = Modifier.width(34.dp)
             )
             Text(
@@ -515,12 +515,12 @@ private fun SplitRow(
         modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.Top
     ) {
-        // The day's place in the program, printed like a number on a locker; a tick once it's done.
+        // The day's place in the program, numbered in the margin; ticked in pen once it's done this week.
         Box(Modifier.width(48.dp), contentAlignment = Alignment.TopStart) {
-            if (doneThisWeek) Icon(Icons.Rounded.Check, tr("Done this week"), tint = P.successText, modifier = Modifier.size(28.dp).padding(top = 2.dp))
+            if (doneThisWeek) InkTick(true, Modifier.size(30.dp).semantics { contentDescription = tr("Done this week") })
             else Text(
-                split.code.trimStart('0').ifBlank { shown(split.title).take(1) }.padStart(2, '0'),
-                style = AppType.bigNumber.copy(fontSize = 30.sp, lineHeight = 30.sp),
+                split.code.trimStart('0').ifBlank { shown(split.title).take(1) },
+                style = AppType.handStrong.copy(fontSize = 24.sp, lineHeight = 26.sp),
                 color = P.textTertiary
             )
         }

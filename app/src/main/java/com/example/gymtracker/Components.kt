@@ -345,10 +345,18 @@ fun Pill(
     container: Color = LocalPalette.current.bgControl,
     icon: ImageVector? = null
 ) {
+    // The plain tag is a word ringed in pencil; a coloured one (a record, a warning) keeps its fill.
+    val plain = container == LocalPalette.current.bgControl
+    val ring = LocalPalette.current.textTertiary
+    val seed = remember(text) { text.hashCode() }
     Row(
         modifier = modifier
-            .clip(InkShapes.hex)
-            .background(container)
+            .then(
+                if (plain) Modifier.drawBehind {
+                    val inset = 1.dp.toPx()
+                    translate(inset, inset) { drawInk(inkRoundBox(Size(size.width - 2 * inset, size.height - 2 * inset), size.height / 2, seed, 0.5.dp.toPx(), tail = false), ring, 1.2.dp.toPx()) }
+                } else Modifier.clip(InkShapes.hex).background(container)
+            )
             .padding(horizontal = 13.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -466,6 +474,39 @@ fun <T> SegmentedControl(
     }
 }
 
+/**
+ * One option on a form: the word written plain, circled in pen when chosen (the loop drawn on
+ * as you pick it). The app's one look for a choice, so chips, days and plates all read alike.
+ */
+@Composable
+fun InkChoice(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    style: TextStyle = AppType.label,
+    role: Role = Role.RadioButton,
+    seed: Int = label.hashCode()
+) {
+    val P = LocalPalette.current
+    Box(
+        modifier
+            .clip(InkShapes.hex)
+            .pressable(pressedScale = 0.94f, role = role, onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            style = style.copy(fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else style.fontWeight),
+            color = if (selected) P.textPrimary else P.textSecondary,
+            maxLines = 1,
+            modifier = Modifier.inkCircle(selected, seed = seed, pad = 8.dp)
+        )
+    }
+}
+
 @Composable
 fun ToggleRow(title: String, subtitle: String? = null, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val P = LocalPalette.current
@@ -487,34 +528,23 @@ fun ToggleRow(title: String, subtitle: String? = null, checked: Boolean, onCheck
 }
 
 /**
- * On/off: a pencil-outlined track the knob slides along; switched on, the track fills with ink.
- * Replaces Material's switch.
+ * On/off as a box on a form: drawn freehand, ticked in pen when on (the tick drawn on as you
+ * switch). The same mark as a done set. Replaces Material's switch.
  */
 @Composable
 fun InkSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val P = LocalPalette.current
-    val t by animateFloatAsState(if (checked) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium), label = "switch")
-    val slot = lerp(Color.Transparent, P.accentPrimary, t)
-    val block = lerp(P.textTertiary, P.onAccentPrimary, t)
     Box(
         modifier
-            .size(52.dp, 30.dp)
-            .clip(InkShapes.hex)
-            .background(slot)
-            .border(1.6.dp, lerp(P.textTertiary, P.accentPrimary, t), InkShapes.hex)
+            .size(48.dp)
             .then(
                 if (onCheckedChange != null) Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
                 else Modifier
-            )
-            .padding(4.dp)
+            ),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            Modifier
-                .offset(x = 22.dp * t)
-                .size(22.dp)
-                .clip(CircleShape)
-                .background(block)
-        )
+        InkBox(Modifier.size(28.dp), color = if (enabled) P.textPrimary else P.textTertiary)
+        InkTick(checked, Modifier.size(34.dp).offset(x = 3.dp, y = (-3).dp))
     }
 }
 
@@ -617,7 +647,7 @@ fun ProgressRing(
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 10.dp,
     color: Color = LocalPalette.current.accentPrimary,
-    trackColor: Color = LocalPalette.current.bgControl,
+    trackColor: Color = LocalPalette.current.textTertiary,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
     val animated by animateFloatAsState(
@@ -630,7 +660,11 @@ fun ProgressRing(
             val stroke = strokeWidth.toPx()
             val inset = stroke / 2
             val arcSize = Size(size.width - stroke, size.height - stroke)
-            drawArc(trackColor, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+            // The track dotted in pencil; the arc drawn over it.
+            drawArc(
+                trackColor, 0f, 360f, false, Offset(inset, inset), arcSize,
+                style = Stroke(stroke * 0.35f, cap = StrokeCap.Round, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(0.1f, stroke * 0.9f)))
+            )
             if (animated > 0f) {
                 drawArc(color, -90f, 360f * animated, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
             }

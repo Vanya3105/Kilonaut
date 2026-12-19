@@ -55,6 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.sp
 import java.util.Date
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -436,7 +438,7 @@ private fun SessionCard(session: ExerciseSession) {
                 Text(shown(session.splitTitle), style = AppType.caption, color = P.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (session.isRecord) {
-                Pill(tr("Best yet"), color = P.warningText, container = P.warningSurface, icon = Icons.Rounded.EmojiEvents)
+                InkStamp(tr("Best yet"), angle = -4f)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -840,20 +842,24 @@ fun ExerciseGuideBody(exerciseName: String, muscle: String, modifier: Modifier =
             Spacer(Modifier.height(16.dp))
             guide.steps.forEachIndexed { i, step ->
                 Row(Modifier.padding(bottom = 10.dp)) {
-                    Box(Modifier.size(22.dp).clip(CircleShape).background(P.bgControl), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", style = AppType.caption.copy(fontFeatureSettings = "tnum"), color = P.textSecondary)
+                    // Steps numbered by hand in the margin, as in the workout's set rows.
+                    Box(Modifier.width(22.dp), contentAlignment = Alignment.TopCenter) {
+                        Text("${i + 1}", style = AppType.handStrong.copy(fontSize = 18.sp, lineHeight = 22.sp), color = P.pen)
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(step, style = AppType.body, color = P.textPrimary, modifier = Modifier.weight(1f))
                 }
             }
+            // The tip on a sticky note, stuck on a little crooked, written by hand.
             Row(
-                Modifier.fillMaxWidth().padding(top = 4.dp).clip(InkShapes.card).background(P.bgControl).padding(12.dp),
+                Modifier.fillMaxWidth().padding(top = 6.dp, start = 4.dp, end = 4.dp)
+                    .graphicsLayer { rotationZ = -1f }
+                    .clip(InkShapes.small).background(P.warningSurface).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.Top
             ) {
-                Icon(Icons.Rounded.Lightbulb, null, tint = P.warningText, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Lightbulb, null, tint = P.warningText, modifier = Modifier.size(18.dp).padding(top = 2.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(guide.tip, style = AppType.label.copy(fontWeight = FontWeight.Normal), color = P.textPrimary)
+                Text(guide.tip, style = AppType.hand.copy(fontSize = 16.sp, lineHeight = 21.sp), color = P.textPrimary)
             }
         }
     }

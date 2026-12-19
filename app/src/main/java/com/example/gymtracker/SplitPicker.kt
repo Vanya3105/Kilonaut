@@ -219,18 +219,7 @@ fun SplitPickerSheet(
             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(listOf<Int?>(null) + dayOptions) { d ->
                     val isSel = days == d
-                    val bg by animateColorAsState(if (isSel) P.textPrimary else P.bgControl, label = "days_bg")
-                    val fg by animateColorAsState(if (isSel) P.bgPrimary else P.textSecondary, label = "days_fg")
-                    Text(
-                        if (d == null) tr("Any days") else if (d == 1) tr("1 day") else tr("{0} days", d),
-                        style = AppType.label,
-                        color = fg,
-                        modifier = Modifier
-                            .clip(InkShapes.hex)
-                            .background(bg)
-                            .pressable(pressedScale = 0.94f) { days = if (isSel) null else d }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                    )
+                    InkChoice(if (d == null) tr("Any days") else if (d == 1) tr("1 day") else tr("{0} days", d), isSel, { days = if (isSel) null else d })
                 }
             }
             Spacer(Modifier.height(8.dp))

@@ -350,7 +350,7 @@ private fun CountUpText(value: Int?, placeholder: String) {
     val shown by animateFloatAsState((value ?: 0).toFloat(), tween(700), label = "count")
     Text(
         if (value == null) placeholder else "${shown.toInt()}",
-        style = AppType.title.copy(fontFeatureSettings = "tnum", fontSize = 26.sp), color = P.textPrimary
+        style = AppType.bigNumber.copy(fontSize = 26.sp, lineHeight = 28.sp), color = P.textPrimary
     )
 }
 
@@ -477,7 +477,7 @@ private fun Training(s: FriendStats?) {
         }
         if (s.bests.isNotEmpty()) Column(Modifier.fillMaxWidth().clip(InkShapes.card).background(P.bgCard).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.EmojiEvents, null, tint = P.warningText, modifier = Modifier.size(18.dp))
+                RecordStamp(Modifier.padding(end = 6.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(tr("Best sets"), style = AppType.overline, color = P.textSecondary)
             }
@@ -488,7 +488,7 @@ private fun Training(s: FriendStats?) {
                     ExerciseThumb(name, size = 40.dp)
                     Spacer(Modifier.width(14.dp))
                     Text(shown(name), style = AppType.body, color = P.textPrimary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(set, style = AppType.bodyStrong.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+                    Text(set, style = AppType.number.copy(fontSize = 16.sp), color = P.textPrimary)
                 }
             }
         }

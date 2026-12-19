@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -49,7 +51,7 @@ private fun gainText(gain: LiftGain?): Pair<String, Color>? {
     gain ?: return null
     if (gain.kg < 0.25f) return tr("Holding steady") to P.textTertiary
     val amount = "⁦+${formatWeightKg(gain.kg)}⁩"
-    return (if (gain.sinceStart) tr("{0} since you started", amount) else tr("{0} in 3 months", amount)) to P.successText
+    return (if (gain.sinceStart) tr("{0} since you started", amount) else tr("{0} in 3 months", amount)) to P.pen
 }
 
 /** A session-by-session line, drawn in once when it first shows. Higher is better unless [lowerIsBetter]. */
@@ -93,9 +95,11 @@ internal fun Sparkline(values: List<Float>, modifier: Modifier, color: Color, st
             drawPath(line, color, style = Stroke(strokeWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         if (reveal.value >= 1f) {
+            // The latest session circled, as you'd ring the newest number in the log.
             val last = points.last()
-            drawCircle(color, radius = strokeWidth.toPx() * 2.2f, center = last)
-            drawCircle(Color.White.copy(alpha = 0.9f), radius = strokeWidth.toPx() * 1f, center = last)
+            val r = strokeWidth.toPx() * 3.2f
+            drawCircle(color, radius = strokeWidth.toPx() * 1.1f, center = last)
+            translate(last.x - r, last.y - r) { drawInk(inkLoop(Size(r * 2, r * 2), 3), color, strokeWidth.toPx() * 0.7f) }
         }
     }
 }
@@ -110,11 +114,11 @@ internal fun FeaturedLift(lift: BestLift, onOpen: () -> Unit, modifier: Modifier
     Column(modifier.fillMaxWidth().pressable(pressedScale = 0.99f, onClick = onOpen)) {
         Box(Modifier.fillMaxWidth().height(2.dp).background(P.borderStrong))
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Top) {
-            Text("01", style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.width(34.dp).padding(top = 6.dp))
+            Text("1", style = AppType.handStrong, color = P.textTertiary, modifier = Modifier.width(34.dp).padding(top = 2.dp))
             Column(Modifier.weight(1f)) {
                 Text(shown(lift.name), style = AppType.title, color = P.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(tr("Best set {0}", lift.bestSet?.let { formatSet(it, lift.type) } ?: "—"), style = AppType.caption, color = P.textSecondary)
-                gainText(lift.gain)?.let { (text, color) -> Text(text, style = AppType.caption, color = color) }
+                gainText(lift.gain)?.let { (text, color) -> Text(text, style = AppType.hand.copy(fontSize = 16.sp), color = color) }
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(lift.headline, style = AppType.heroNumber.copy(fontSize = 44.sp, lineHeight = 46.sp), color = P.textPrimary)
@@ -122,7 +126,7 @@ internal fun FeaturedLift(lift: BestLift, onOpen: () -> Unit, modifier: Modifier
             }
         }
         Spacer(Modifier.height(8.dp))
-        Sparkline(lift.trend, Modifier.fillMaxWidth().height(64.dp).padding(start = 34.dp), P.accentPrimary, strokeWidth = 2.5.dp, fill = false, lowerIsBetter = lift.type == ExerciseType.ASSISTED)
+        Sparkline(lift.trend, Modifier.fillMaxWidth().height(64.dp).padding(start = 34.dp), P.pen, strokeWidth = 2.5.dp, fill = false, lowerIsBetter = lift.type == ExerciseType.ASSISTED)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
     }
@@ -137,11 +141,11 @@ internal fun LiftBoardRow(rank: Int, lift: BestLift, onOpen: () -> Unit, modifie
             Modifier.fillMaxWidth().clip(InkShapes.small).pressable(pressedScale = 0.99f, onClick = onOpen).padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(rank.toString().padStart(2, '0'), style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.width(34.dp))
+            Text(rank.toString(), style = AppType.handStrong, color = P.textTertiary, modifier = Modifier.width(34.dp))
             Column(Modifier.weight(1f)) {
                 Text(shown(lift.name), style = AppType.headline, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val gain = gainText(lift.gain)
-                Text(gain?.first ?: lift.headlineLabel, style = AppType.caption, color = gain?.second ?: P.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(gain?.first ?: lift.headlineLabel, style = if (gain != null) AppType.hand.copy(fontSize = 15.sp, lineHeight = 18.sp) else AppType.caption, color = gain?.second ?: P.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
             Sparkline(lift.trend, Modifier.size(56.dp, 24.dp), P.textTertiary, strokeWidth = 1.5.dp, fill = false, lowerIsBetter = lift.type == ExerciseType.ASSISTED)

@@ -81,7 +81,8 @@ fun inkLoop(size: Size, seed: Int, pad: Float = 0f): Path {
     val r = Random(seed)
     val cx = size.width / 2f
     val cy = size.height / 2f
-    val rx = size.width / 2f + pad
+    // Wider words get a little more room at the ends, where an ellipse hugs text tightest.
+    val rx = size.width / 2f + pad + size.width * 0.07f
     val ry = size.height / 2f + pad
     val start = (PI * (1.05 + r.nextDouble() * 0.15)).toFloat()
     val turns = (2 * PI + 0.45 + r.nextDouble() * 0.25).toFloat()
@@ -122,7 +123,7 @@ fun inkBox(size: Size, seed: Int, inset: Float): Path {
  * A rounded box drawn in one go round, as you'd ring a word: the corners soft, the sides bowed a
  * little, and the end running just past the start instead of closing neatly.
  */
-fun inkRoundBox(size: Size, radius: Float, seed: Int, wobble: Float): Path {
+fun inkRoundBox(size: Size, radius: Float, seed: Int, wobble: Float, tail: Boolean = true): Path {
     val w = size.width
     val h = size.height
     val r = radius.coerceAtMost(minOf(w, h) / 2f)
@@ -134,7 +135,7 @@ fun inkRoundBox(size: Size, radius: Float, seed: Int, wobble: Float): Path {
     side(Offset(w - r, h), Offset(r, h)); corner(r, h - r, PI / 2)
     side(Offset(0f, h - r), Offset(0f, r)); corner(r, r, PI)
     // Past the start, drifting a hair outward: the stroke didn't stop exactly where it began.
-    pts += Offset(r + 2f, -1.5f); pts += Offset(minOf(r + w * 0.12f, w / 2f), -2.5f)
+    if (tail) { pts += Offset(r + 2f, -1.5f); pts += Offset(minOf(r + w * 0.12f, w / 2f), -2.5f) } else pts += Offset(r, 0f)
     return inkPath(pts, wobble, seed)
 }
 
@@ -289,8 +290,10 @@ fun InkStamp(
                 drawContent()
                 // Where the stamp didn't take: small specks knocked out of the ink.
                 val r = Random(seed)
-                repeat(if (big) 46 else 16) {
-                    drawCircle(Color.Black, (0.4f + r.nextFloat() * 1.1f) * density, Offset(r.nextFloat() * size.width, r.nextFloat() * size.height), blendMode = BlendMode.DstOut)
+                // Small stamps get fewer, finer specks, or the letters stop reading ("PR" turned into "PK").
+                repeat(if (big) 46 else 7) {
+                    val radius = if (big) 0.4f + r.nextFloat() * 1.1f else 0.3f + r.nextFloat() * 0.45f
+                    drawCircle(Color.Black, radius * density, Offset(r.nextFloat() * size.width, r.nextFloat() * size.height), blendMode = BlendMode.DstOut)
                 }
             }
             .padding(horizontal = if (big) 14.dp else 7.dp, vertical = if (big) 9.dp else 5.dp)

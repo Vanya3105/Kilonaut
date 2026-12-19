@@ -7,14 +7,16 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- Launch screen, same in light and dark: the brand mark on the icon's own background. -->
+    <!-- Launch screen, same in light and dark: a page of the log, the bar drawn on in pen. -->
     <style name="Theme.GymTracker.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/brand_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
         <item name="windowSplashScreenAnimationDuration">700</item>
         <item name="postSplashScreenTheme">@style/Theme.GymTracker</item>
+        <!-- The page is paper in both themes: dark status icons on it. -->
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <color name="window_background">#F5F3EF</color>
-    <color name="brand_background">#1A2029</color>
+    <color name="window_background">#F7F7F3</color>
+    <color name="brand_background">#F7F7F3</color>
 </resources>

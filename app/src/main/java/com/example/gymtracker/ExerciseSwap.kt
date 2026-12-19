@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * The kind of movement, read from the name: a busy leg press is best swapped for another squat
@@ -136,7 +137,7 @@ fun SwapExerciseSheet(
                         }
                         if (first != null && entry.type.hasWeightSuggestions && first.weightKg > 0f) {
                             Spacer(Modifier.width(8.dp))
-                            Text(formatSet(first, entry.type), style = AppType.label.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+                            Text(formatSet(first, entry.type), style = AppType.number.copy(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = P.textPrimary)
                         }
                     }
                 }

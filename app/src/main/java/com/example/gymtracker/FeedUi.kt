@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -132,17 +133,14 @@ internal fun WorkoutBlock(w: WorkoutPost, full: Boolean) {
                 Text(shown(w.title), style = AppType.bodyStrong, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(DateUtils.formatDisplayDate(java.util.Date(w.at)), style = AppType.caption, color = P.textSecondary)
             }
-            if (w.bests > 0) Pill(
-                if (w.bests == 1) tr("New best") else tr("{0} new bests", w.bests),
-                icon = Icons.Rounded.EmojiEvents, color = P.warningText, container = P.warningSurface
-            )
+            if (w.bests > 0) InkStamp(if (w.bests == 1) tr("New best") else tr("{0} new bests", w.bests), angle = -4f)
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth()) {
             @Composable
             fun Stat(value: String, label: String, modifier: Modifier) {
                 Column(modifier) {
-                    Text(value, style = AppType.title.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+                    Text(value, style = AppType.number.copy(fontSize = 21.sp, lineHeight = 24.sp), color = P.textPrimary)
                     Text(label, style = AppType.caption, color = P.textSecondary)
                 }
             }
@@ -165,8 +163,8 @@ internal fun WorkoutBlock(w: WorkoutPost, full: Boolean) {
                     )
                     e.best?.let { b ->
                         Spacer(Modifier.width(8.dp))
-                        if (e.isBest) Icon(Icons.Rounded.EmojiEvents, tr("New best"), tint = P.warningText, modifier = Modifier.size(15.dp).padding(end = 3.dp))
-                        Text(formatSet(b, e.type), style = AppType.label.copy(fontFeatureSettings = "tnum"), color = if (e.isBest) P.warningText else P.textSecondary)
+                        if (e.isBest) RecordStamp(Modifier.padding(end = 6.dp))
+                        Text(formatSet(b, e.type), style = AppType.number.copy(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = if (e.isBest) P.stamp else P.textSecondary)
                     }
                 }
             }

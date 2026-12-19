@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import java.util.Calendar
 import kotlinx.coroutines.launch
@@ -242,7 +243,7 @@ fun FriendsSection() {
 private fun Count(n: Int, label: String) {
     val P = LocalPalette.current
     Row(verticalAlignment = Alignment.Bottom) {
-        Text("$n", style = AppType.title.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+        Text("$n", style = AppType.number.copy(fontSize = 21.sp, lineHeight = 24.sp), color = P.textPrimary)
         Spacer(Modifier.width(5.dp))
         Text(label, style = AppType.caption, color = P.textSecondary, modifier = Modifier.padding(bottom = 3.dp))
     }

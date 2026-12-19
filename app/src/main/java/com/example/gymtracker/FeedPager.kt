@@ -29,6 +29,9 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Add
@@ -56,6 +59,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
@@ -149,7 +153,7 @@ fun FeedScreen(history: List<CompletedWorkout>, active: Boolean = true, onTryWor
         Box(Modifier.weight(1f)) {
         when {
             Feed.demo && !posts.isNullOrEmpty() -> FeedList(posts, Feed.people, onFriends = { friendsOpen = true }, onNewPost = { composing = ComposeStart(null) }, onOpenPerson = { person = it })
-            user == null -> FeedEmpty(Icons.Rounded.Group, tr("Your friends' training"), tr("Sign in and add friends to see their workouts here, and share yours.")) {
+            user == null -> FeedEmpty(Icons.Outlined.Group, tr("Your friends' training"), tr("Sign in and add friends to see their workouts here, and share yours.")) {
                 PrimaryButton(tr("Sign in"), { friendsOpen = true }, Modifier.fillMaxWidth())
             }
             handle == null -> FeedEmpty(Icons.Rounded.PersonAdd, tr("Set up Friends"), tr("Pick a username so friends can find you. Then their workouts show up here.")) {
@@ -224,7 +228,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                     Box(
                         Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else Color.Transparent).pressable(onClick = onFindFriends),
                         contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Rounded.Group, tr("Friends"), tint = ink, modifier = Modifier.size(22.dp)) }
+                    ) { Icon(Icons.Outlined.Group, tr("Friends"), tint = ink, modifier = Modifier.size(22.dp)) }
                     if (Friends.requestCount > 0) Box(
                         Modifier.align(Alignment.TopEnd).size(11.dp).clip(CircleShape).background(P.accentPrimary)
                             .border(2.dp, if (onPosts) Scrim else P.bgPrimary, CircleShape)
@@ -236,7 +240,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                 Box(
                     Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else Color.Transparent).pressable(onClick = onFriends),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Rounded.Notifications, tr("Activity"), tint = ink, modifier = Modifier.size(22.dp)) }
+                ) { Icon(Icons.Outlined.Notifications, tr("Activity"), tint = ink, modifier = Modifier.size(22.dp)) }
                 if ((onFindFriends == null && Friends.requestCount > 0) || ActivityLog.unread > 0) Box(
                     Modifier.align(Alignment.TopEnd).size(11.dp).clip(CircleShape).background(P.accentPrimary)
                         .border(2.dp, if (onPosts) Scrim else P.bgPrimary, CircleShape)
@@ -255,7 +259,7 @@ internal fun FeedTopBar(onPosts: Boolean, canPost: Boolean, onFriends: () -> Uni
                 Box(
                     Modifier.size(40.dp).clip(CircleShape).background(if (onPosts) White.copy(alpha = 0.18f) else Color.Transparent).pressable(onClick = onSettings),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Rounded.Settings, tr("Settings"), tint = ink, modifier = Modifier.size(22.dp)) }
+                ) { Icon(Icons.Outlined.Settings, tr("Settings"), tint = ink, modifier = Modifier.size(22.dp)) }
             }
         }
     }
@@ -594,7 +598,7 @@ private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
             @Composable
             fun Big(value: String, label: String, modifier: Modifier) {
                 Column(modifier) {
-                    Text(value, color = White, fontSize = 26.sp, style = AppType.title.copy(fontFeatureSettings = "tnum"))
+                    Text(value, color = White, fontSize = 26.sp, style = AppType.number.copy(fontSize = 21.sp, lineHeight = 24.sp))
                     Text(label, style = AppType.caption, color = White.copy(alpha = 0.7f))
                 }
             }
@@ -614,7 +618,7 @@ private fun WorkoutHero(w: WorkoutPost, onOpen: () -> Unit) {
                 Text(tr("{0} × {1}", e.sets, shown(e.name)), style = AppType.body, color = White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 e.best?.let { b ->
                     if (e.isBest) Icon(Icons.Rounded.EmojiEvents, tr("New best"), tint = Color(0xFFFFC53D), modifier = Modifier.size(16.dp).padding(end = 3.dp))
-                    Text(formatSet(b, e.type), style = AppType.label.copy(fontFeatureSettings = "tnum"), color = if (e.isBest) Color(0xFFFFC53D) else White)
+                    Text(formatSet(b, e.type), style = AppType.number.copy(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = if (e.isBest) Color(0xFFFFC53D) else White)
                 }
             }
         }
@@ -677,20 +681,26 @@ private fun FeedEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
     val P = LocalPalette.current
     Box(Modifier.fillMaxSize().padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Three phone-shaped cards fanned out, the middle one with the icon: a feed, empty for now.
-            // Still and flat, like the rest of the app (no gradient, no endless bobbing).
+            // Three ruled index cards fanned out, the middle one taped down with the icon pencilled
+            // on: a feed with nothing pinned up yet. Still and flat (no gradient, no endless bobbing).
             Box(Modifier.height(170.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val ruled = Modifier.drawBehind {
+                    val step = 14.dp.toPx()
+                    var y = 30.dp.toPx()
+                    while (y < size.height - 8.dp.toPx()) { drawLine(P.borderSubtle, Offset(10.dp.toPx(), y), Offset(size.width - 10.dp.toPx(), y), 1.dp.toPx()); y += step }
+                }
                 listOf(-14f to -64, 14f to 64).forEach { (angle, x) ->
                     Box(
                         Modifier.offset(x = x.dp).size(92.dp, 140.dp)
                             .graphicsLayer { rotationZ = angle }
-                            .clip(InkShapes.card).background(P.bgControl)
+                            .clip(InkShapes.card).background(P.bgCard).border(1.dp, P.borderStrong, InkShapes.card).then(ruled)
                     )
                 }
                 Box(
-                    Modifier.size(100.dp, 150.dp).clip(InkShapes.card).background(P.accentPrimary),
+                    Modifier.size(100.dp, 150.dp).clip(InkShapes.card).background(P.bgCard).border(1.5.dp, P.textTertiary, InkShapes.card).then(ruled),
                     contentAlignment = Alignment.Center
-                ) { Icon(icon, null, tint = P.onAccentPrimary, modifier = Modifier.size(40.dp)) }
+                ) { Icon(icon, null, tint = P.textSecondary, modifier = Modifier.size(40.dp)) }
+                Box(Modifier.offset(y = (-72).dp).size(58.dp, 18.dp).graphicsLayer { rotationZ = -4f }.background(P.tape.copy(alpha = 0.9f)))
             }
             Spacer(Modifier.height(24.dp))
             Text(title, style = AppType.title, color = P.textPrimary, textAlign = TextAlign.Center)

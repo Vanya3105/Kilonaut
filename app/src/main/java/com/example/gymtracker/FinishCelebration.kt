@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
 import java.util.Calendar
@@ -159,13 +160,13 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
                         bests.take(4).forEachIndexed { i, b ->
                             if (i > 0) Spacer(Modifier.height(12.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.EmojiEvents, null, tint = P.warningText, modifier = Modifier.size(18.dp))
+                                RecordStamp(Modifier.padding(end = 6.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(shown(b.name), style = AppType.bodyStrong, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(b.before?.let { tr("Was {0}", it) } ?: tr("First time logged"), style = AppType.caption, color = P.textSecondary)
                                 }
-                                Text(b.set, style = AppType.bodyStrong.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+                                Text(b.set, style = AppType.number.copy(fontSize = 16.sp), color = P.textPrimary)
                             }
                         }
                         if (bests.size > 4) Text(tr("and {0} more", bests.size - 4), style = AppType.caption, color = P.textTertiary, modifier = Modifier.padding(top = 10.dp))
@@ -250,7 +251,7 @@ private fun WeekProgress(days: Set<Int>, done: Int, goal: Int, next: String) {
             Text(tr("This week"), style = AppType.bodyStrong, color = P.textPrimary, modifier = Modifier.weight(1f))
             Text(
                 if (goal > 0) tr("{0} of {1}", done, goal) else "$done",
-                style = AppType.bodyStrong.copy(fontFeatureSettings = "tnum"),
+                style = AppType.number.copy(fontSize = 16.sp),
                 color = if (goal in 1..done) P.successText else P.textPrimary
             )
         }
@@ -260,13 +261,10 @@ private fun WeekProgress(days: Set<Int>, done: Int, goal: Int, next: String) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(letter, style = AppType.caption, color = if (d == today) P.textPrimary else P.textTertiary)
                     Spacer(Modifier.height(6.dp))
-                    Box(
-                        Modifier.size(22.dp).clip(CircleShape)
-                            .background(if (d in days) P.accentPrimary else P.bgControl)
-                            .then(if (d == today && d !in days) Modifier.border(1.5.dp, P.textTertiary, CircleShape) else Modifier),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (d in days) Icon(Icons.Rounded.Check, null, tint = P.onAccentPrimary, modifier = Modifier.size(14.dp))
+                    // The week in the log: a pen tick on each day trained, an empty pencil box otherwise.
+                    Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
+                        InkBox(Modifier.size(20.dp), color = if (d == today) P.textPrimary else P.textTertiary, seed = d)
+                        InkTick(d in days, Modifier.size(26.dp).offset(x = 2.dp, y = (-2).dp), seed = d + 20)
                     }
                 }
             }

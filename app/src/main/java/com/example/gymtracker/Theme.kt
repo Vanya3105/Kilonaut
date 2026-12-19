@@ -310,7 +310,15 @@ fun GymTheme(palette: GymPalette, content: @Composable () -> Unit) {
         labelSmall = base.labelSmall.copy(fontFamily = Plex)
     )
     CompositionLocalProvider(LocalPalette provides palette) {
-        MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)
+        // Dialogs, menus and fields cut by hand like the rest.
+        val shapes = androidx.compose.material3.Shapes(
+            extraSmall = InkShapes.small,
+            small = InkShapes.small,
+            medium = InkShapes.control,
+            large = InkShapes.card,
+            extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 24.dp, bottomEnd = 20.dp, bottomStart = 22.dp)
+        )
+        MaterialTheme(colorScheme = colorScheme, typography = typography, shapes = shapes, content = content)
     }
 }
 

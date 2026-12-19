@@ -143,7 +143,7 @@ fun WorkoutSummaryScreen(
                     if (s.bests > 0 || hr != null) {
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (s.bests > 0) Pill(if (s.bests == 1) tr("1 PR") else tr("{0} PRs", s.bests), icon = Icons.Rounded.EmojiEvents, color = P.warningText, container = P.warningSurface)
+                            if (s.bests > 0) InkStamp(if (s.bests == 1) tr("1 PR") else tr("{0} PRs", s.bests), angle = -4f)
                             if (hr != null) Pill(tr("{0} bpm avg · {1} max", hr.average, hr.max), icon = Icons.Rounded.Favorite, color = P.dangerText, container = P.dangerSurface)
                         }
                     }
@@ -300,7 +300,7 @@ private fun ExerciseSetsCard(ex: ExerciseEntry, bestSets: Set<Int>, onOpen: () -
                         modifier = Modifier.weight(1f)
                     )
                     if (best) {
-                        Icon(Icons.Rounded.EmojiEvents, null, tint = P.warningText, modifier = Modifier.size(16.dp))
+                        RecordStamp(Modifier.padding(end = 6.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(tr("New best"), style = AppType.caption, color = P.warningText)
                     }

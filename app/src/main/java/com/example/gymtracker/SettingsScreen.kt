@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AccountCircle
@@ -128,7 +129,7 @@ object SettingsNav {
 @Composable
 fun SettingsGear(modifier: Modifier = Modifier) {
     // A bare icon: a filled button for something used once a week drew the eye on every tab.
-    CircleIconButton(Icons.Rounded.Settings, tr("Settings"), { SettingsNav.openList() }, modifier, size = 44.dp, container = androidx.compose.ui.graphics.Color.Transparent, tint = LocalPalette.current.textSecondary)
+    CircleIconButton(Icons.Outlined.Settings, tr("Settings"), { SettingsNav.openList() }, modifier, size = 44.dp, container = androidx.compose.ui.graphics.Color.Transparent, tint = LocalPalette.current.textSecondary)
 }
 
 /** Settings and its pages, over whichever tab opened them. */
@@ -645,22 +646,11 @@ private fun RemindersGroup(settings: AppSettings, perWeek: Int, onUpdateSettings
                     weekdayLetters().forEachIndexed { i, letter ->
                         val day = i + 1 // Calendar.SUNDAY == 1
                         val picked = day in settings.reminderDays
-                        // Inverted like every other choice in the app; orange is for actions.
-                        val bg by animateColorAsState(if (picked) P.textPrimary else P.bgControl, label = "reminder_day")
-                        Box(
-                            Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(bg)
-                                .pressable(pressedScale = 0.9f, role = Role.Checkbox) {
-                                    val days = if (picked) settings.reminderDays - day else settings.reminderDays + day
-                                    onUpdateSettings(settings.copy(reminderDays = days))
-                                }
-                                .semantics { this.selected = picked },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(letter, style = AppType.label, color = if (picked) P.bgPrimary else P.textSecondary)
-                        }
+                        // Circled in pen like every other choice in the app.
+                        InkChoice(letter, picked, {
+                            val days = if (picked) settings.reminderDays - day else settings.reminderDays + day
+                            onUpdateSettings(settings.copy(reminderDays = days))
+                        }, style = AppType.typed.copy(fontSize = 14.sp, letterSpacing = 0.sp), role = Role.Checkbox, seed = 60 + i)
                     }
                 }
                 Spacer(Modifier.height(12.dp))

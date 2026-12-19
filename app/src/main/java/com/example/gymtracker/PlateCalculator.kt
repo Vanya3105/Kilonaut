@@ -203,18 +203,9 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 unit.plateOptions.forEach { plate ->
                     val on = plate in setup.plates
-                    Text(
-                        formatKgClean(plate),
-                        style = AppType.number,
-                        color = if (on) P.onAccentPrimary else P.textSecondary,
-                        modifier = Modifier
-                            .clip(InkShapes.card)
-                            .background(if (on) P.accentPrimary else P.bgControl)
-                            .pressable(pressedScale = 0.9f) {
-                                update(setup.copy(plates = if (on) setup.plates - plate else (setup.plates + plate).sortedDescending()))
-                            }
-                            .padding(horizontal = 14.dp, vertical = 9.dp)
-                    )
+                    InkChoice(formatKgClean(plate), on, {
+                        update(setup.copy(plates = if (on) setup.plates - plate else (setup.plates + plate).sortedDescending()))
+                    }, style = AppType.number, role = androidx.compose.ui.semantics.Role.Checkbox)
                 }
             }
         }

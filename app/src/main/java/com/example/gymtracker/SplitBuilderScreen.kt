@@ -35,6 +35,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -272,8 +275,13 @@ private fun ColumnScope.DaysStep(dayCount: Int, haptics: Haptics, onChange: (Int
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(7) { i ->
             val on = i < dayCount
-            val bg by animateColorAsState(if (on) P.accentPrimary else P.bgControl, label = "day_pip")
-            Box(Modifier.weight(1f).height(8.dp).clip(CircleShape).background(bg))
+            // A pen stroke per training day, a dotted pencil line for the rest.
+            val drawn = rememberPenStroke(on)
+            Canvas(Modifier.weight(1f).height(10.dp)) {
+                val y = size.height / 2
+                drawLine(P.textTertiary, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), cap = StrokeCap.Round, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(0.1f, 5.dp.toPx())))
+                drawInk(inkPath(inkLine(Offset(2.dp.toPx(), y), Offset(size.width - 2.dp.toPx(), y), 4), 1.dp.toPx(), i), P.pen, 4.dp.toPx(), drawn)
+            }
         }
     }
     Spacer(Modifier.height(24.dp))

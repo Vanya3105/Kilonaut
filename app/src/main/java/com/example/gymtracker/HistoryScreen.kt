@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Calendar
@@ -431,7 +432,7 @@ fun WorkoutHistoryCard(
                 Text(DateUtils.dateTimeOf(workout.displayDate, workout.id), style = AppType.caption, color = P.textSecondary)
             }
             if (bests > 0) {
-                Pill(if (bests == 1) tr("1 PR") else tr("{0} PRs", bests), icon = Icons.Rounded.EmojiEvents, color = P.warningText, container = P.warningSurface)
+                InkStamp(if (bests == 1) tr("1 PR") else tr("{0} PRs", bests), angle = -4f)
             }
             Box {
                 CircleIconButton(Icons.Rounded.MoreVert, tr("More"), { menuOpen = true }, size = 34.dp, container = Color.Transparent, tint = P.textSecondary)
@@ -526,7 +527,7 @@ private fun CardStat(label: String, value: String) {
     val P = LocalPalette.current
     Column {
         Text(label, style = AppType.caption, color = P.textSecondary)
-        Text(value, style = AppType.bodyStrong.copy(fontFeatureSettings = "tnum"), color = P.textPrimary, maxLines = 1)
+        Text(value, style = AppType.number.copy(fontSize = 16.sp), color = P.textPrimary, maxLines = 1)
     }
 }
 
@@ -574,9 +575,9 @@ private fun ExerciseSummary(rows: List<Triple<ExerciseEntry, SetEntry?, Boolean>
                 Text("$count ${shown(ex.name)}", style = AppType.body, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))
                 if (isBest) {
-                    Icon(Icons.Rounded.EmojiEvents, tr("New best"), tint = P.warningText, modifier = Modifier.padding(end = 4.dp).size(14.dp))
+                    RecordStamp(Modifier.padding(end = 6.dp))
                 }
-                if (best != null) Text(formatSet(best, ex.type), style = AppType.label.copy(fontFeatureSettings = "tnum"), color = if (isBest) P.warningText else P.textSecondary)
+                if (best != null) Text(formatSet(best, ex.type), style = AppType.number.copy(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = if (isBest) P.stamp else P.textSecondary)
             }
         }
         if (rows.size > SUMMARY_ROWS) {
