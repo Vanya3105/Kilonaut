@@ -193,11 +193,11 @@ private class PressScaleNode(
 // SURFACES
 // ============================================================================
 
-val CardShape: Shape = IronShapes.card
+val CardShape: Shape = InkShapes.card
 
 /**
- * The app's base card: a flat steel tag, one corner cut. No shadow in either theme: a hairline
- * edge separates it, the way plates sit flat on a rack.
+ * The app's base card: a slip of paper on the page, corners cut by hand. No shadow in either
+ * theme: a hairline in the notebook's rule blue separates it.
  */
 @Composable
 fun AppCard(
@@ -222,24 +222,21 @@ fun AppCard(
     )
 }
 
-/** Content straight on the page under a heavy rule: the app's section, where a card would be the template look. */
+/** Content straight on the page under a rule of the notebook: the app's section, where a card would be the template look. */
 @Composable
 fun RuledSection(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val P = LocalPalette.current
     Column(
         modifier
-            .drawBehind { drawRect(P.borderStrong, size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx())) }
+            .drawBehind { drawRect(P.borderStrong, size = androidx.compose.ui.geometry.Size(size.width, 1.5.dp.toPx())) }
             .padding(top = 14.dp, bottom = 4.dp),
         content = content
     )
 }
 
-/** How far a [PrimaryButton]'s face stands above its edge; pressing sinks it flush. */
-private val ButtonDepth = 4.dp
-
 /**
- * The main action: a chalk plate with a darker edge under it. Pressing pushes the face down onto
- * the edge, a physical press rather than a ripple-and-shrink.
+ * The main action: a block of ink (light) or gel white (dark) with one tight corner, where the
+ * pen stroke ended. Pressing presses it down a little, like a stamp.
  */
 @Composable
 fun PrimaryButton(
@@ -248,32 +245,17 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    height: Dp = 56.dp
+    height: Dp = 54.dp
 ) {
     val P = LocalPalette.current
-    val shape = IronShapes.control
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val depth = if (enabled) ButtonDepth else 0.dp
-    val sink by animateDpAsState(if (pressed && enabled) depth else 0.dp, spring(dampingRatio = 0.7f, stiffness = 1600f), label = "button_sink")
     val face = if (enabled) P.accentPrimary else P.bgControl
-    val edge = if (P.isDark) face.darken(0.42f) else face.darken(0.55f)
     Row(
         modifier = modifier
             .height(height)
-            .drawBehind {
-                if (depth > 0.dp) {
-                    val d = depth.toPx()
-                    translate(top = d) {
-                        drawOutline(shape.createOutline(Size(size.width, size.height - d), layoutDirection, this), edge)
-                    }
-                }
-            }
-            .padding(top = sink, bottom = depth - sink)
-            .clip(shape)
+            .clip(InkShapes.button)
             .background(face)
-            .clickable(interactionSource = source, indication = ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .pressable(enabled = enabled, pressedScale = 0.95f, onClick = onClick)
+            .padding(horizontal = 22.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -298,14 +280,20 @@ fun SecondaryButton(
 ) {
     val P = LocalPalette.current
     val fg = if (enabled) contentColor ?: P.textPrimary else P.textTertiary
-    // An outlined plate: the edge carries it, no fill, so it never competes with the main action.
+    // Drawn round in pen, no fill, so it never competes with the main action. The outline's
+    // wobble is seeded by the label, so each button keeps its own hand-drawn box.
+    val edge = if (enabled) P.textSecondary else P.borderStrong
+    val seed = remember(text) { text.hashCode() }
     Row(
         modifier = modifier
             .height(height)
-            .clip(IronShapes.control)
-            .border(1.5.dp, if (enabled) P.borderStrong else P.borderSubtle, IronShapes.control)
+            .drawBehind {
+                val inset = 2.dp.toPx()
+                translate(inset, inset) { drawInk(inkRoundBox(Size(size.width - 2 * inset, size.height - 2 * inset), 16.dp.toPx(), seed, 0.9.dp.toPx()), edge, 1.6.dp.toPx()) }
+            }
+            .clip(InkShapes.button)
             .pressable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 18.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -313,7 +301,7 @@ fun SecondaryButton(
             Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = AppType.button.copy(fontSize = 17.sp), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = AppType.button.copy(fontSize = 15.sp), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -330,7 +318,7 @@ fun CircleIconButton(
     enabled: Boolean = true
 ) {
     val P = LocalPalette.current
-    val shape = if (size < 40.dp) IronShapes.small else IronShapes.control
+    val shape = if (size < 40.dp) InkShapes.small else InkShapes.control
     Box(
         modifier = modifier
             .size(size)
@@ -348,7 +336,7 @@ fun CircleIconButton(
     }
 }
 
-/** A small hex tag, the shape of a hex dumbbell's head. */
+/** A small tag. */
 @Composable
 fun Pill(
     text: String,
@@ -359,7 +347,7 @@ fun Pill(
 ) {
     Row(
         modifier = modifier
-            .clip(IronShapes.hex)
+            .clip(InkShapes.hex)
             .background(container)
             .padding(horizontal = 13.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -386,7 +374,7 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? 
                 action,
                 style = AppType.label,
                 color = P.textSecondary,
-                modifier = Modifier.clip(IronShapes.small).pressable(onClick = onAction).padding(horizontal = 6.dp, vertical = 4.dp)
+                modifier = Modifier.clip(InkShapes.small).pressable(onClick = onAction).padding(horizontal = 6.dp, vertical = 4.dp)
             )
         }
     }
@@ -406,16 +394,14 @@ fun StatTile(value: String, label: String, modifier: Modifier = Modifier, valueC
     }
 }
 
-/** An icon on a plate (a disc with its inner rim), a title and a line under it. */
+/** An icon circled in pencil, a title and a line under it. */
 @Composable
 fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifier = Modifier) {
     val P = LocalPalette.current
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val r = size.minDimension * 0.44f
-                drawCircle(P.bgControl, r, center)
-                drawCircle(P.borderStrong, r * 0.74f, center, style = Stroke(1.5.dp.toPx()))
+            Canvas(Modifier.fillMaxSize().padding(14.dp)) {
+                drawInk(inkLoop(size, 21), P.textTertiary, 1.6.dp.toPx())
             }
             Icon(icon, null, tint = P.textSecondary, modifier = Modifier.size(30.dp))
         }
@@ -431,8 +417,8 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
 // ============================================================================
 
 /**
- * Options on a rail: the picked one is marked by a chalk bar sliding along the bottom (a sleeve
- * on a bar), not a raised pill.
+ * Options written side by side; the picked one is circled in pen, the loop drawn on when you
+ * pick it, as you'd circle an answer on a form.
  */
 @Composable
 fun <T> SegmentedControl(
@@ -449,23 +435,6 @@ fun <T> SegmentedControl(
             .fillMaxWidth()
             .heightIn(min = 42.dp)
     ) {
-        val segmentWidth = maxWidth / options.size
-        val indicatorOffset by animateDpAsState(
-            targetValue = segmentWidth * selectedIndex,
-            animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
-            label = "segment_indicator"
-        )
-        Box(Modifier.matchParentSize()) {
-            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp).background(P.borderSubtle))
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .offset(x = indicatorOffset)
-                    .width(segmentWidth)
-                    .height(4.dp)
-                    .background(P.accentPrimary)
-            )
-        }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             options.forEachIndexed { i, (value, label) ->
                 val isSel = i == selectedIndex
@@ -485,10 +454,11 @@ fun <T> SegmentedControl(
                 ) {
                     Text(
                         label,
-                        style = AppType.button.copy(fontSize = 17.sp),
+                        style = AppType.button.copy(fontSize = 15.sp, fontWeight = if (isSel) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium),
                         color = if (isSel) P.textPrimary else P.textSecondary,
                         maxLines = 2,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.inkCircle(isSel, seed = 11 + i * 7, pad = 7.dp)
                     )
                 }
             }
@@ -502,7 +472,7 @@ fun ToggleRow(title: String, subtitle: String? = null, checked: Boolean, onCheck
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(IronShapes.control)
+            .clip(InkShapes.control)
             .pressable(pressedScale = 0.99f, role = Role.Switch) { onCheckedChange(!checked) }
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -512,25 +482,26 @@ fun ToggleRow(title: String, subtitle: String? = null, checked: Boolean, onCheck
             if (subtitle != null) Text(subtitle, style = AppType.caption, color = P.textSecondary)
         }
         Spacer(Modifier.width(12.dp))
-        IronSwitch(checked, onCheckedChange)
+        InkSwitch(checked, onCheckedChange)
     }
 }
 
 /**
- * On/off as a block sliding in a machined slot; the slot fills behind it. Replaces Material's
- * rounded switch.
+ * On/off: a pencil-outlined track the knob slides along; switched on, the track fills with ink.
+ * Replaces Material's switch.
  */
 @Composable
-fun IronSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun InkSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val P = LocalPalette.current
     val t by animateFloatAsState(if (checked) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium), label = "switch")
-    val slot = lerp(P.bgControl, P.accentPrimary, t)
+    val slot = lerp(Color.Transparent, P.accentPrimary, t)
     val block = lerp(P.textTertiary, P.onAccentPrimary, t)
     Box(
         modifier
             .size(52.dp, 30.dp)
-            .clip(IronShapes.small)
+            .clip(InkShapes.hex)
             .background(slot)
+            .border(1.6.dp, lerp(P.textTertiary, P.accentPrimary, t), InkShapes.hex)
             .then(
                 if (onCheckedChange != null) Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
                 else Modifier
@@ -541,7 +512,7 @@ fun IronSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
             Modifier
                 .offset(x = 22.dp * t)
                 .size(22.dp)
-                .clip(IronShapes.small)
+                .clip(CircleShape)
                 .background(block)
         )
     }
@@ -565,7 +536,7 @@ fun NumberStepper(
     Row(
         modifier = modifier
             .height(height)
-            .clip(IronShapes.control)
+            .clip(InkShapes.control)
             .background(P.bgControl),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -669,8 +640,8 @@ fun ProgressRing(
 }
 
 /**
- * Progress as a bar's knurling: a square-ended track, filled with a cross-hatched grip pattern
- * up to the value.
+ * Progress as a pen stroke along a dotted pencil line: the stroke wobbles a little, as a line
+ * drawn freehand does, and grows to the value.
  */
 @Composable
 fun AnimatedProgressBar(
@@ -678,7 +649,7 @@ fun AnimatedProgressBar(
     modifier: Modifier = Modifier,
     height: Dp = 6.dp,
     color: Color = LocalPalette.current.accentPrimary,
-    trackColor: Color = LocalPalette.current.bgControl
+    trackColor: Color = LocalPalette.current.textTertiary
 ) {
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
@@ -686,24 +657,18 @@ fun AnimatedProgressBar(
         label = "progress"
     )
     Canvas(modifier.fillMaxWidth().height(height)) {
-        drawRect(trackColor)
+        val mid = size.height / 2
+        val dot = 1.5.dp.toPx()
+        drawLine(
+            trackColor, Offset(0f, mid), Offset(size.width, mid), dot, cap = StrokeCap.Round,
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(0.1f, 4.dp.toPx()))
+        )
         val w = size.width * animated
         if (w <= 0f) return@Canvas
-        drawRect(color, size = Size(w, size.height))
-        // Knurling only shows once the bar is thick enough to read it.
-        if (size.height >= 5.dp.toPx()) {
-            val groove = color.darken(0.3f)
-            val step = 4.dp.toPx()
-            val stroke = 1.dp.toPx()
-            clipRect(right = w) {
-                var x = -size.height
-                while (x < w + size.height) {
-                    drawLine(groove, Offset(x, 0f), Offset(x + size.height, size.height), stroke)
-                    drawLine(groove, Offset(x + size.height, 0f), Offset(x, size.height), stroke)
-                    x += step
-                }
-            }
-        }
+        val pen = size.height.coerceAtMost(4.dp.toPx())
+        // Bowed by the full width's seed, then clipped to the value: the line doesn't re-wobble as it grows.
+        val path = inkPath(inkLine(Offset(pen / 2, mid), Offset(size.width - pen / 2, mid), 8), pen * 0.25f, 13)
+        clipRect(right = w) { drawPath(path, color, style = Stroke(pen, cap = StrokeCap.Round)) }
     }
 }
 
@@ -998,7 +963,7 @@ fun AppBottomSheet(
         containerColor = P.bgElevated,
         contentColor = P.textPrimary,
         scrimColor = Color.Black.copy(alpha = if (P.isDark) 0.6f else 0.35f),
-        shape = IronShapes.sheet,
+        shape = InkShapes.sheet,
         dragHandle = {
             Box(
                 Modifier

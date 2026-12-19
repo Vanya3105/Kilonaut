@@ -117,8 +117,8 @@ fun AppSnackbarHost(modifier: Modifier = Modifier) {
                         Orientation.Horizontal,
                         onDragStopped = { if (abs(dragX) > 150f) AppSnackbar.dismiss(m.id) else dragX = 0f }
                     )
-                    .shadow(8.dp, IronShapes.control, spotColor = P.shadow.copy(alpha = 0.25f))
-                    .clip(IronShapes.control)
+                    .shadow(8.dp, InkShapes.control, spotColor = P.shadow.copy(alpha = 0.25f))
+                    .clip(InkShapes.control)
                     // Inverted, like a selected chip: stands apart from cards in both themes.
                     .background(P.textPrimary)
                     .semantics { liveRegion = LiveRegionMode.Polite }
@@ -133,7 +133,7 @@ fun AppSnackbarHost(modifier: Modifier = Modifier) {
                         style = AppType.label,
                         color = if (P.isDark) P.accentPrimary.darken(0.15f) else P.accentPrimary.lighten(0.1f),
                         modifier = Modifier
-                            .clip(IronShapes.control)
+                            .clip(InkShapes.control)
                             .pressable(pressedScale = 0.94f) {
                                 AppSnackbar.dismiss(m.id)
                                 m.onAction?.invoke()

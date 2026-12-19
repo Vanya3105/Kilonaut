@@ -197,10 +197,10 @@ fun SetValueBox(ref: FieldRef, set: SetEntry, type: ExerciseType, modifier: Modi
     val editor = LocalSetEditor.current
     val editing = editor != null && editor.target == ref
     val text = if (editing) shownText(editor.text, ref.field) else fieldText(set, ref.field, type)
-    // A reading on a scale, not a filled box: the number sits on a rule. The rule turns chalk and
-    // thickens while you type into it, green once the set is done.
+    // A blank on a log sheet: the number sits on a ruled line, typed while it's planned, then
+    // written in pen once the set is done (you filled it in). The line goes ink while you type.
     val rule by animateColorAsState(
-        when { editing -> P.accentPrimary; set.isCompleted -> P.successText; else -> P.borderStrong },
+        when { editing -> P.accentPrimary; set.isCompleted -> Color.Transparent; else -> P.borderStrong },
         tween(180), label = "value_rule"
     )
     val ruleWidth by animateDpAsState(if (editing) 3.dp else 2.dp, tween(150), label = "value_rule_w")
@@ -212,7 +212,7 @@ fun SetValueBox(ref: FieldRef, set: SetEntry, type: ExerciseType, modifier: Modi
         modifier
             .height(SET_FIELD_HEIGHT)
             .bringIntoViewRequester(bring)
-            .clip(IronShapes.small)
+            .clip(InkShapes.small)
             .background(fill)
             .drawBehind {
                 val w = ruleWidth.toPx()
@@ -223,10 +223,11 @@ fun SetValueBox(ref: FieldRef, set: SetEntry, type: ExerciseType, modifier: Modi
             .semantics { contentDescription = spokenValue(ref.field, text) },
         contentAlignment = Alignment.Center
     ) {
+        val written = set.isCompleted && !editing && text.isNotEmpty()
         Text(
             text.ifEmpty { "–" },
-            style = AppType.bigNumber.copy(fontSize = 24.sp, lineHeight = 26.sp),
-            color = if (text.isEmpty()) P.textTertiary else P.textPrimary,
+            style = if (written) AppType.handStrong.copy(fontSize = 24.sp, lineHeight = 26.sp) else AppType.bigNumber.copy(fontSize = 23.sp, lineHeight = 26.sp),
+            color = when { text.isEmpty() -> P.textTertiary; written -> P.pen; else -> P.textPrimary },
             maxLines = 1
         )
     }
@@ -270,9 +271,9 @@ fun SetKeypad(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(IronShapes.sheet)
+            .clip(InkShapes.sheet)
             .background(P.bgElevated)
-            .border(1.dp, P.borderSubtle, IronShapes.sheet)
+            .border(1.dp, P.borderSubtle, InkShapes.sheet)
             .navigationBarsPadding()
             .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)
     ) {
@@ -281,7 +282,7 @@ fun SetKeypad(
             if (onPlates != null) {
                 Row(
                     Modifier
-                        .clip(IronShapes.hex)
+                        .clip(InkShapes.hex)
                         .background(P.bgControl)
                         .pressable(pressedScale = 0.95f, onClick = onPlates)
                         .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -296,7 +297,7 @@ fun SetKeypad(
                 tr("Done"),
                 style = AppType.label,
                 color = P.textPrimary,
-                modifier = Modifier.clip(IronShapes.control).pressable(onClick = onDone).padding(horizontal = 12.dp, vertical = 10.dp)
+                modifier = Modifier.clip(InkShapes.control).pressable(onClick = onDone).padding(horizontal = 12.dp, vertical = 10.dp)
             )
         }
         val gap = 6.dp
@@ -327,7 +328,7 @@ fun SetKeypad(
                         Modifier
                             .weight(1f)
                             .height(52.dp * 2 + gap)
-                            .clip(IronShapes.control)
+                            .clip(InkShapes.control)
                             .background(P.accentPrimary)
                             .pressable(pressedScale = 0.95f, onClick = if (hasNext) onNext else onDone),
                         contentAlignment = Alignment.Center
@@ -357,7 +358,7 @@ private fun RowScope.Key(onClick: () -> Unit, content: @Composable () -> Unit) {
         Modifier
             .weight(1f)
             .height(52.dp)
-            .clip(IronShapes.control)
+            .clip(InkShapes.control)
             .background(LocalPalette.current.bgControl)
             .pressable(pressedScale = 0.93f, onClick = onClick),
         contentAlignment = Alignment.Center

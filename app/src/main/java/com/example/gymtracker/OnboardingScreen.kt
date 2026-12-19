@@ -306,9 +306,9 @@ private fun OptionCard(title: String, detail: String, selected: Boolean, onClick
         Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
-            .clip(IronShapes.control)
+            .clip(InkShapes.control)
             .background(if (selected) P.accentSoft else P.bgControl)
-            .border(1.5.dp, if (selected) P.accentPrimary else Color.Transparent, IronShapes.control)
+            .border(1.5.dp, if (selected) P.accentPrimary else Color.Transparent, InkShapes.control)
             .pressable(pressedScale = 0.98f, role = Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -334,7 +334,7 @@ private fun <T> ToggleChips(options: List<Pair<T, String>>, selected: Set<T>, on
                 style = AppType.label,
                 color = if (on) P.bgPrimary else P.textPrimary,
                 modifier = Modifier
-                    .clip(IronShapes.hex)
+                    .clip(InkShapes.hex)
                     .background(if (on) P.textPrimary else P.bgControl)
                     .pressable(pressedScale = 0.94f, role = Role.Checkbox) { onToggle(value) }
                     .semantics { toggleableState = ToggleableState(on) }
@@ -364,7 +364,7 @@ private fun MuscleGroupToggles(skip: Set<String>, onChange: (Set<String>) -> Uni
                 if (allOff) tr("Train all") else tr("Skip all"),
                 style = AppType.label,
                 color = P.accentPrimary,
-                modifier = Modifier.clip(IronShapes.control).pressable { onChange(if (allOff) skip - muscles.toSet() else skip + muscles) }.padding(8.dp)
+                modifier = Modifier.clip(InkShapes.control).pressable { onChange(if (allOff) skip - muscles.toSet() else skip + muscles) }.padding(8.dp)
             )
         }
         Spacer(Modifier.height(4.dp))
@@ -382,7 +382,7 @@ private fun RecommendedSplit(name: String, days: List<String>, why: String, chos
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(IronShapes.card)
+            .clip(InkShapes.card)
             .background(P.accentSoft)
             .pressable(enabled = !chosen, pressedScale = 0.98f, onClick = onUse)
             .padding(16.dp)

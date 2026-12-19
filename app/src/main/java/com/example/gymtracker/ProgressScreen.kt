@@ -397,7 +397,7 @@ private fun WeeklySetsCard(items: List<MuscleRecoveryItem>, modifier: Modifier =
                 if (explain) tr("Hide") else tr("Why"),
                 style = AppType.label,
                 color = P.textSecondary,
-                modifier = Modifier.clip(IronShapes.control).pressable { explain = !explain }.padding(horizontal = 6.dp, vertical = 4.dp)
+                modifier = Modifier.clip(InkShapes.control).pressable { explain = !explain }.padding(horizontal = 6.dp, vertical = 4.dp)
             )
         }
         if (explain) {
@@ -417,7 +417,7 @@ private fun WeeklySetsCard(items: List<MuscleRecoveryItem>, modifier: Modifier =
             val inRange = item.weeklyWorkingSets in WEEKLY_SET_TARGET
             Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(shown(item.muscleGroup), style = AppType.body, color = P.textPrimary, modifier = Modifier.width(96.dp), maxLines = 1)
-                Box(Modifier.weight(1f).height(8.dp).clip(IronShapes.small).background(P.bgControl)) {
+                Box(Modifier.weight(1f).height(8.dp).clip(InkShapes.small).background(P.bgControl)) {
                     // The target range, shaded behind the bar.
                     Box(
                         Modifier.fillMaxHeight()
@@ -428,7 +428,7 @@ private fun WeeklySetsCard(items: List<MuscleRecoveryItem>, modifier: Modifier =
                     Box(Modifier.fillMaxHeight().fillMaxWidth((WEEKLY_SET_TARGET.first - 0.5f) / scale).background(P.bgControl))
                     Box(
                         Modifier.fillMaxHeight().fillMaxWidth((item.weeklyWorkingSets / scale).coerceIn(0.02f, 1f))
-                            .clip(IronShapes.small)
+                            .clip(InkShapes.small)
                             .background(if (inRange) P.successText else P.textSecondary)
                     )
                 }

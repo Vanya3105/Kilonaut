@@ -126,7 +126,7 @@ private fun WidgetSettingsScreen(appWidgetId: Int, kind: String, onSave: (Widget
                 tr("Reset"),
                 style = AppType.label,
                 color = P.textSecondary,
-                modifier = Modifier.clip(IronShapes.control).pressable { settings = defaultWidgetSettings(kind) }.padding(horizontal = 12.dp, vertical = 10.dp)
+                modifier = Modifier.clip(InkShapes.control).pressable { settings = defaultWidgetSettings(kind) }.padding(horizontal = 12.dp, vertical = 10.dp)
             )
         }
         Column(
@@ -159,7 +159,7 @@ private fun WidgetSettingsScreen(appWidgetId: Int, kind: String, onSave: (Widget
                 Spacer(Modifier.weight(1f))
                 Row(
                     Modifier
-                        .clip(IronShapes.hex)
+                        .clip(InkShapes.hex)
                         .background(P.bgControl)
                         .pressable(pressedScale = 0.95f) { previewNight = !previewNight }
                         .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -286,7 +286,7 @@ private fun WidgetPreview(kind: String, settings: WidgetSettings, backdrop: Back
         Modifier
             .fillMaxWidth()
             .height(250.dp)
-            .clip(IronShapes.card)
+            .clip(InkShapes.card)
             .background(backdrop.brush),
         contentAlignment = Alignment.Center
     ) {

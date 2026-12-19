@@ -701,7 +701,7 @@ private fun RemindersGroup(settings: AppSettings, perWeek: Int, onUpdateSettings
     }
     if (askExact) {
         AlertDialog(
-            shape = IronShapes.card,
+            shape = InkShapes.card,
             onDismissRequest = { askExact = false },
             containerColor = P.bgElevated,
             title = { Text(tr("Remind you right on time?"), style = AppType.title, color = P.textPrimary) },
@@ -733,11 +733,11 @@ private enum class ReminderKind { WORKOUT, WEIGH_IN }
 private fun TimeRow(time: String, onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().padding(top = 4.dp).clip(IronShapes.card).pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(top = 4.dp).clip(InkShapes.card).pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(tr("Time"), style = AppType.body, color = P.textPrimary, modifier = Modifier.weight(1f))
-        Text(time, style = AppType.label, color = P.textPrimary, modifier = Modifier.clip(IronShapes.control).background(P.bgControl).padding(horizontal = 14.dp, vertical = 8.dp))
+        Text(time, style = AppType.label, color = P.textPrimary, modifier = Modifier.clip(InkShapes.control).background(P.bgControl).padding(horizontal = 14.dp, vertical = 8.dp))
     }
 }
 
@@ -907,7 +907,10 @@ private const val OFL = "SIL Open Font License 1.1"
 
 private val OPEN_SOURCE_PARTS = listOf(
     OpenSourcePart("IBM Plex Sans (font)", "IBM Corp.", OFL),
-    OpenSourcePart("Barlow Condensed (font)", "The Barlow Project Authors", OFL),
+    OpenSourcePart("Courier Prime (font)", "The Courier Prime Project Authors", OFL),
+    OpenSourcePart("Kalam (font)", "Indian Type Foundry", OFL),
+    OpenSourcePart("Playpen Sans Hebrew (font)", "The Playpen Sans Project Authors", OFL),
+    OpenSourcePart("Permanent Marker (font)", "Font Diner", APACHE),
     OpenSourcePart("Inter (font, watch app)", "The Inter Project Authors", OFL),
     OpenSourcePart("Jetpack Compose, Material 3", "The Android Open Source Project", APACHE),
     OpenSourcePart("Material Icons", "Google", APACHE),
@@ -966,7 +969,7 @@ private fun LicensesSheet(onDismiss: () -> Unit) {
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(IronShapes.card)
+                                .clip(InkShapes.card)
                                 .pressable(pressedScale = 0.99f) { openText = if (expanded) null else license }
                                 .padding(vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -1107,23 +1110,24 @@ private fun SettingsPageScreen(title: String, sections: Boolean, onBack: () -> U
 fun <T> ChoiceChips(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     val P = LocalPalette.current
     // Wraps instead of scrolling, so no option hides past the card's edge.
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (value, label) ->
+    // Options written out on the form; the chosen one is circled in pen.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEachIndexed { i, (value, label) ->
             val isSel = value == selected
-            // Selected reads as inverted rather than orange: the accent is for actions.
-            val bg by animateColorAsState(if (isSel) P.textPrimary else P.bgControl, label = "chip_bg")
-            val fg by animateColorAsState(if (isSel) P.bgPrimary else P.textPrimary, label = "chip_fg")
-            Text(
-                label,
-                style = AppType.label,
-                color = fg,
-                modifier = Modifier
-                    .clip(IronShapes.hex)
-                    .background(bg)
+            Box(
+                Modifier
+                    .clip(InkShapes.hex)
                     .pressable(pressedScale = 0.94f, role = Role.RadioButton) { onSelect(value) }
                     .semantics { this.selected = isSel }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-            )
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    label,
+                    style = AppType.label.copy(fontWeight = if (isSel) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium),
+                    color = if (isSel) P.textPrimary else P.textSecondary,
+                    modifier = Modifier.inkCircle(isSel, seed = 40 + i * 3, pad = 8.dp)
+                )
+            }
         }
     }
 }
@@ -1140,7 +1144,7 @@ private fun DeleteAllDialog(onSaveBackup: () -> Unit, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var deleting by remember { mutableStateOf(false) }
     AlertDialog(
-        shape = IronShapes.card,
+        shape = InkShapes.card,
         onDismissRequest = { if (!deleting) onDismiss() },
         containerColor = P.bgElevated,
         title = { Text(tr("Delete all your data?"), style = AppType.headline, color = P.textPrimary) },
@@ -1191,7 +1195,7 @@ private fun LinkRow(icon: ImageVector, text: String, danger: Boolean = false, on
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(IronShapes.card)
+            .clip(InkShapes.card)
             .pressable(pressedScale = 0.99f, onClick = onClick)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -1214,7 +1218,7 @@ private fun addedMessage(r: CombineResult): String = buildString {
 private fun RestoreChoiceDialog(onAdd: () -> Unit, onReplace: () -> Unit, onDismiss: () -> Unit) {
     val P = LocalPalette.current
     AlertDialog(
-        shape = IronShapes.card,
+        shape = InkShapes.card,
         onDismissRequest = onDismiss,
         containerColor = P.bgElevated,
         title = { Text(tr("Restore backup"), style = AppType.headline, color = P.textPrimary) },
@@ -1236,7 +1240,7 @@ private fun RestoreChoiceDialog(onAdd: () -> Unit, onReplace: () -> Unit, onDism
 private fun ChoiceRow(title: String, subtitle: String, onClick: () -> Unit, danger: Boolean = false) {
     val P = LocalPalette.current
     Column(
-        Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgControl)
+        Modifier.fillMaxWidth().clip(InkShapes.card).background(P.bgControl)
             .pressable(pressedScale = 0.98f, onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Text(title, style = AppType.bodyStrong, color = if (danger) P.dangerText else P.textPrimary)
@@ -1364,7 +1368,7 @@ private fun DriveRestoreSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
                     Spacer(Modifier.height(10.dp))
                     list.take(12).forEachIndexed { i, f ->
                         Row(
-                            Modifier.fillMaxWidth().clip(IronShapes.card).pressable(enabled = downloading == null, pressedScale = 0.98f) {
+                            Modifier.fillMaxWidth().clip(InkShapes.card).pressable(enabled = downloading == null, pressedScale = 0.98f) {
                                 downloading = f.file.id
                                 scope.launch {
                                     val text = withContext(Dispatchers.IO) { DriveBackup.download(context, f.file) }
@@ -1543,7 +1547,7 @@ private fun BackupsSection(onRestoreContent: (String) -> Unit, onRestoreFile: ()
 
     // More options
     Row(
-        Modifier.fillMaxWidth().padding(top = 6.dp).clip(IronShapes.card).pressable(pressedScale = 0.99f) { moreOpen = !moreOpen }.padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(top = 6.dp).clip(InkShapes.card).pressable(pressedScale = 0.99f) { moreOpen = !moreOpen }.padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(tr("More options"), style = AppType.label, color = P.textSecondary, modifier = Modifier.weight(1f))
@@ -1589,7 +1593,7 @@ private fun BackupsSection(onRestoreContent: (String) -> Unit, onRestoreFile: ()
     }
     if (confirmSignOut) {
         AlertDialog(
-            shape = IronShapes.card,
+            shape = InkShapes.card,
             onDismissRequest = { confirmSignOut = false },
             containerColor = P.bgElevated,
             title = { Text(tr("Sign out of Google?"), style = AppType.headline, color = P.textPrimary) },
@@ -1600,7 +1604,7 @@ private fun BackupsSection(onRestoreContent: (String) -> Unit, onRestoreFile: ()
     }
     if (confirmFolderOff) {
         AlertDialog(
-            shape = IronShapes.card,
+            shape = InkShapes.card,
             onDismissRequest = { confirmFolderOff = false },
             containerColor = P.bgElevated,
             title = { Text(tr("Stop backing up to the folder?"), style = AppType.headline, color = P.textPrimary) },
@@ -1615,7 +1619,7 @@ private fun BackupsSection(onRestoreContent: (String) -> Unit, onRestoreFile: ()
 private fun OptionRow(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().clip(IronShapes.card).pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(InkShapes.card).pressable(pressedScale = 0.99f, onClick = onClick).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, null, tint = P.textSecondary, modifier = Modifier.size(20.dp))

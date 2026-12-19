@@ -89,7 +89,7 @@ fun ProfileHero(
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Column(Modifier.fillMaxWidth().clip(IronShapes.control).pressable(pressedScale = 0.98f, onClick = onOpenAccount).padding(vertical = 2.dp)) {
+                Column(Modifier.fillMaxWidth().clip(InkShapes.control).pressable(pressedScale = 0.98f, onClick = onOpenAccount).padding(vertical = 2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             user?.let { Friends.myName?.takeIf { n -> n.isNotBlank() } ?: it.name ?: it.email ?: tr("Signed in") } ?: tr("You"),
@@ -156,7 +156,7 @@ fun ProfileHero(
 private fun RowScope.HeroStat(value: String, label: String, onClick: (() -> Unit)? = null) {
     val P = LocalPalette.current
     Column(
-        Modifier.weight(1f).clip(IronShapes.small).then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).padding(vertical = 4.dp)
+        Modifier.weight(1f).clip(InkShapes.small).then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).padding(vertical = 4.dp)
     ) {
         Text(value, style = AppType.bigNumber.copy(fontSize = 28.sp, lineHeight = 30.sp), color = P.textPrimary, maxLines = 1)
         Text(label, style = AppType.caption, color = P.textSecondary, maxLines = 1)
@@ -213,8 +213,8 @@ private fun AvatarRing(developer: Boolean, tier: Int?, modifier: Modifier) {
 @Composable
 fun DeveloperTag(modifier: Modifier = Modifier) {
     Row(
-        modifier.clip(IronShapes.control).background(Color(0xFF111016))
-            .border(1.dp, Brush.linearGradient(FOIL.dropLast(2)), IronShapes.control)
+        modifier.clip(InkShapes.control).background(Color(0xFF111016))
+            .border(1.dp, Brush.linearGradient(FOIL.dropLast(2)), InkShapes.control)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

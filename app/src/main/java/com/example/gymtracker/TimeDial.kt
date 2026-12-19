@@ -29,6 +29,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -223,7 +224,7 @@ private fun DayDial(angle: () -> Float, minutes: Int, is24: Boolean, onAngle: (F
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(time, style = AppType.display.copy(fontSize = AppType.display.fontSize * 1.15f, fontFeatureSettings = "tnum"), color = P.textPrimary)
+            Text(time, style = AppType.bigNumber.copy(fontSize = 40.sp, lineHeight = 42.sp), color = P.textPrimary)
             Text(part, style = AppType.label, color = P.textSecondary)
         }
     }

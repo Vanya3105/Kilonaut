@@ -18,8 +18,8 @@ enum class AccentColor(
     val softLight: Color, val softDark: Color,
     val onDark: Color
 ) {
-    /** The theme's own chalk/slate accent. Still named ORANGE: that name is what settings store. */
-    ORANGE(null, Color(0xFF1F2733), Color(0xFFEDEBE6), Color(0xFFDCE3EC), Color(0xFF353F4F), Color(0xFF1A2029)),
+    /** The theme's own ink (light) or gel-pen white (dark). Still named ORANGE: that name is what settings store. */
+    ORANGE(null, Color(0xFF1E2128), Color(0xFFECEAE4), Color(0xFFE5E7EB), Color(0xFF2A2C31), Color(0xFF131417)),
     BLUE(Badge(BadgeFamily.WORKOUTS, 0), Color(0xFF2563EB), Color(0xFF5B9DFF), Color(0xFFE6EEFD), Color(0xFF15223A), Color(0xFF050E1F)),
     GREEN(Badge(BadgeFamily.STREAK, 0), Color(0xFF15803D), Color(0xFF3CCB82), Color(0xFFE2F3E8), Color(0xFF12261A), Color(0xFF03130A)),
     TEAL(Badge(BadgeFamily.BESTS, 1), Color(0xFF0E7C7B), Color(0xFF2EC4BE), Color(0xFFDDF2F1), Color(0xFF0F2928), Color(0xFF021311)),

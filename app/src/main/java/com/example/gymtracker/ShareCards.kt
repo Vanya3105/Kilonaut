@@ -226,13 +226,10 @@ private class Ink(private val context: Context, val bg: ShareBackground) {
         runCatching { ResourcesCompat.getFont(context, res) }.getOrNull() ?: Typeface.DEFAULT
     }
 
-    /** The app's fonts: Barlow Condensed for big type, IBM Plex Sans for the rest, nearest weight. */
+    /** The app's fonts: the typewriter face for big type (numbers), IBM Plex Sans for the rest, nearest weight. */
     private fun faceFor(weight: Int, display: Boolean): Typeface = face(
-        if (display) when {
-            weight <= 650 -> com.example.gymtracker.R.font.barlow_condensed_semibold
-            weight <= 750 -> com.example.gymtracker.R.font.barlow_condensed_bold
-            else -> com.example.gymtracker.R.font.barlow_condensed_extrabold
-        } else when {
+        if (display) com.example.gymtracker.R.font.courier_prime_bold
+        else when {
             weight <= 450 -> com.example.gymtracker.R.font.plex_sans_regular
             weight <= 550 -> com.example.gymtracker.R.font.plex_sans_medium
             weight <= 650 -> com.example.gymtracker.R.font.plex_sans_semibold
@@ -240,7 +237,7 @@ private class Ink(private val context: Context, val bg: ShareBackground) {
         }
     )
 
-    /** Text at a weight; display sizes are condensed, like the app's headings. */
+    /** Text at a weight; display sizes are typewritten, like the app's numbers. */
     fun type(color: Int, size: Float, weight: Int = 500, align: Paint.Align = Paint.Align.LEFT): Paint =
         Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             val display = size >= 64f
@@ -679,7 +676,7 @@ private fun SharePreview(data: ShareData, card: ShareCard, background: ShareBack
         Modifier
             .fillMaxHeight()
             .aspectRatio(9f / 16f)
-            .clip(IronShapes.card)
+            .clip(InkShapes.card)
             .background(P.bgCard)
             .then(
                 // A checkerboard shows that Clear really has no background.

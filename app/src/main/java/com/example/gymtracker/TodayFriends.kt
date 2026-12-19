@@ -76,7 +76,7 @@ fun TodayFriends(modifier: Modifier = Modifier) {
             val f = latest
             Spacer(Modifier.height(10.dp))
             Row(
-                Modifier.clip(IronShapes.control).pressable(pressedScale = 0.98f) { person = f.person }.padding(vertical = 4.dp, horizontal = 2.dp),
+                Modifier.clip(InkShapes.control).pressable(pressedScale = 0.98f) { person = f.person }.padding(vertical = 4.dp, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(if (isToday(f.lastAt)) P.accentPrimary else P.textTertiary))
@@ -105,7 +105,7 @@ private fun FriendBubble(f: FriendActivity, onClick: () -> Unit) {
     val P = LocalPalette.current
     val trainedToday = isToday(f.lastAt)
     Column(
-        Modifier.width(64.dp).clip(IronShapes.card).pressable(pressedScale = 0.94f, onClick = onClick),
+        Modifier.width(64.dp).clip(InkShapes.card).pressable(pressedScale = 0.94f, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Accent ring: trained today. A hairline otherwise, so every face sits the same size.
@@ -125,7 +125,7 @@ private fun FriendBubble(f: FriendActivity, onClick: () -> Unit) {
 private fun AddBubble(onClick: () -> Unit) {
     val P = LocalPalette.current
     Column(
-        Modifier.width(64.dp).clip(IronShapes.card).pressable(pressedScale = 0.94f, onClick = onClick),
+        Modifier.width(64.dp).clip(InkShapes.card).pressable(pressedScale = 0.94f, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.size(60.dp).padding(4.dp).clip(CircleShape).background(P.bgControl), contentAlignment = Alignment.Center) {

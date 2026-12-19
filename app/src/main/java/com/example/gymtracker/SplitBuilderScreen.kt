@@ -359,7 +359,7 @@ private fun Chip(text: String, selected: Boolean, strong: Boolean = false, onCli
         style = AppType.label,
         color = fg,
         modifier = Modifier
-            .clip(IronShapes.hex)
+            .clip(InkShapes.hex)
             .background(bg)
             .pressable(pressedScale = 0.94f, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -390,7 +390,7 @@ private fun ReviewStep(
         onValueChange = onName,
         placeholder = { Text(placeholder, color = P.textTertiary) },
         singleLine = true,
-        shape = IronShapes.control,
+        shape = InkShapes.control,
         colors = fieldColors(),
         modifier = Modifier.fillMaxWidth()
     )
@@ -421,7 +421,7 @@ private fun ReviewStep(
                 tr("Add exercise"),
                 style = AppType.label,
                 color = P.accentPrimary,
-                modifier = Modifier.clip(IronShapes.control).pressable { onAdd(i) }.padding(vertical = 10.dp, horizontal = 2.dp)
+                modifier = Modifier.clip(InkShapes.control).pressable { onAdd(i) }.padding(vertical = 10.dp, horizontal = 2.dp)
             )
         }
     }
@@ -435,7 +435,7 @@ private fun RenameDayDialog(current: String, onDismiss: () -> Unit, onSave: (Str
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
-        shape = IronShapes.card,
+        shape = InkShapes.card,
         onDismissRequest = onDismiss,
         containerColor = P.bgElevated,
         title = { Text(tr("Name this day"), style = AppType.headline, color = P.textPrimary) },
@@ -446,7 +446,7 @@ private fun RenameDayDialog(current: String, onDismiss: () -> Unit, onSave: (Str
                 label = { Text(tr("Like Push or Upper A")) },
                 supportingText = { Text(tr("Leave it empty to name it after its muscles.")) },
                 singleLine = true,
-                shape = IronShapes.control,
+                shape = InkShapes.control,
                 colors = fieldColors(),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus)
             )

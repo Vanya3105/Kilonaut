@@ -134,7 +134,7 @@ internal fun LiftBoardRow(rank: Int, lift: BestLift, onOpen: () -> Unit, modifie
     val P = LocalPalette.current
     Column(modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().clip(IronShapes.small).pressable(pressedScale = 0.99f, onClick = onOpen).padding(vertical = 10.dp),
+            Modifier.fillMaxWidth().clip(InkShapes.small).pressable(pressedScale = 0.99f, onClick = onOpen).padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(rank.toString().padStart(2, '0'), style = AppType.headline.copy(fontFeatureSettings = "tnum"), color = P.textTertiary, modifier = Modifier.width(34.dp))

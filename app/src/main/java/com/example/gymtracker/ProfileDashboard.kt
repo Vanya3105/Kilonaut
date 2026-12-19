@@ -131,7 +131,7 @@ fun ProfileDashboard(history: List<CompletedWorkout>, modifier: Modifier = Modif
         val max = buckets.maxOf { it.value(metric) }.coerceAtLeast(1f)
         // The other bars a quiet grey and only the picked one in the accent, in both themes: see-through
         // accent turned brown on dark and faded to almost nothing on white.
-        val muted = P.textTertiary.copy(alpha = if (P.isDark) 0.45f else 0.38f)
+        val muted = P.textTertiary.copy(alpha = if (P.isDark) 0.7f else 0.65f)
         val empty = P.bgControl
         Canvas(
             Modifier
@@ -152,16 +152,9 @@ fun ProfileDashboard(history: List<CompletedWorkout>, modifier: Modifier = Modif
                 val x = (if (rtl) buckets.lastIndex - i else i) * slot + (slot - barW) / 2f
                 // A stub for a quiet week, so the gap reads as time off, not a missing bar.
                 val h = if (v > 0f) (size.height * v / max * grow.value).coerceAtLeast(floor) else floor
-                // Flat-topped, like a stack of plates, not rounded pills.
-                drawRect(
-                    color = when {
-                        v == 0f -> empty
-                        i == selected -> P.accentPrimary
-                        else -> muted
-                    },
-                    topLeft = Offset(x, size.height - h),
-                    size = Size(barW, h)
-                )
+                // Filled in by hand: pencil for the other weeks, pen for the picked one.
+                if (v == 0f) drawRect(empty, Offset(x, size.height - h), Size(barW, h))
+                else drawHatchedBar(Offset(x, size.height - h), Size(barW, h), if (i == selected) P.pen else muted, seed = 70 + i, dense = i == selected)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -190,16 +183,15 @@ fun ProfileDashboard(history: List<CompletedWorkout>, modifier: Modifier = Modif
 @Composable
 private fun PeriodToggle(byMonth: Boolean, onChange: (Boolean) -> Unit) {
     val P = LocalPalette.current
-    // Two words; the picked one bold with a chalk bar under it.
+    // Two words; the picked one underlined in pen.
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         listOf(false to tr("Weeks"), true to tr("Months")).forEach { (months, label) ->
             val on = months == byMonth
             Column(
-                Modifier.clip(IronShapes.small).pressable(pressedScale = 0.96f) { onChange(months) }.padding(vertical = 4.dp),
+                Modifier.clip(InkShapes.small).pressable(pressedScale = 0.96f) { onChange(months) }.padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(label, style = AppType.button.copy(fontSize = 17.sp), color = if (on) P.textPrimary else P.textTertiary)
-                Box(Modifier.padding(top = 3.dp).width(24.dp).height(3.dp).background(if (on) P.accentPrimary else androidx.compose.ui.graphics.Color.Transparent))
+                Text(label, style = AppType.button.copy(fontSize = 16.sp), color = if (on) P.textPrimary else P.textTertiary, modifier = Modifier.inkUnderline(on, seed = if (months) 9 else 4))
             }
         }
     }

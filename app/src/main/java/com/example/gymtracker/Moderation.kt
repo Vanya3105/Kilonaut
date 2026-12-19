@@ -54,7 +54,7 @@ fun ReportSheet(target: ReportTarget, onDismiss: () -> Unit) {
             Text(tr("What's wrong with it? They won't know who reported them."), style = AppType.body, color = P.textSecondary, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
             REASONS.forEach { (key, label) ->
                 Row(
-                    Modifier.fillMaxWidth().clip(IronShapes.control).pressable(enabled = !sending) {
+                    Modifier.fillMaxWidth().clip(InkShapes.control).pressable(enabled = !sending) {
                         sending = true
                         scope.launch {
                             val ok = Friends.report(target.person.uid, key, target.postPath, target.commentId, target.excerpt)
@@ -73,7 +73,7 @@ fun ReportSheet(target: ReportTarget, onDismiss: () -> Unit) {
                 }
             }
             if (!Friends.isBlocked(target.person.uid)) Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp).clip(IronShapes.control).background(P.bgControl)
+                Modifier.fillMaxWidth().padding(top = 6.dp).clip(InkShapes.control).background(P.bgControl)
                     .pressable { alsoBlock = !alsoBlock }.padding(end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -92,7 +92,7 @@ fun BlockDialog(person: Friends.Person, onDismiss: () -> Unit, onBlocked: () -> 
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     AlertDialog(
-        shape = IronShapes.card,
+        shape = InkShapes.card,
         onDismissRequest = { if (!busy) onDismiss() },
         containerColor = P.bgElevated,
         title = { Text(tr("Block {0}?", person.title()), style = AppType.headline, color = P.textPrimary) },

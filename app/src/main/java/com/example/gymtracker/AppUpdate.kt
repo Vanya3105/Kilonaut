@@ -157,7 +157,7 @@ fun UpdateCard(modifier: Modifier = Modifier) {
         fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         AppCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(36.dp).clip(IronShapes.control).background(P.accentSoft), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).clip(InkShapes.control).background(P.accentSoft), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.SystemUpdate, null, tint = P.accentPrimary, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(12.dp))
@@ -175,7 +175,7 @@ fun UpdateCard(modifier: Modifier = Modifier) {
                 tr("Not now"),
                 style = AppType.label,
                 color = P.textSecondary,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp).clip(IronShapes.control).pressable { AppUpdate.dismiss(context) }.padding(horizontal = 12.dp, vertical = 8.dp)
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp).clip(InkShapes.control).pressable { AppUpdate.dismiss(context) }.padding(horizontal = 12.dp, vertical = 8.dp)
             )
         }
     }

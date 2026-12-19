@@ -149,7 +149,7 @@ fun FriendsSection() {
                 Count(requests, if (requests == 1) tr("request") else tr("requests"))
                 Spacer(Modifier.weight(1f))
                 Row(
-                    Modifier.clip(IronShapes.hex).background(P.accentPrimary).pressable { share(handle) }.padding(horizontal = 16.dp, vertical = 9.dp),
+                    Modifier.clip(InkShapes.hex).background(P.accentPrimary).pressable { share(handle) }.padding(horizontal = 16.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Rounded.IosShare, null, tint = P.onAccentPrimary, modifier = Modifier.size(17.dp))
@@ -205,7 +205,7 @@ fun FriendsSection() {
                         }
                         Text(
                             tr("Cancel"), style = AppType.label, color = P.textSecondary,
-                            modifier = Modifier.clip(IronShapes.control).pressable { scope.launch { Friends.unfollow(p.uid) } }.padding(horizontal = 10.dp, vertical = 8.dp)
+                            modifier = Modifier.clip(InkShapes.control).pressable { scope.launch { Friends.unfollow(p.uid) } }.padding(horizontal = 10.dp, vertical = 8.dp)
                         )
                     }
                 }
@@ -221,7 +221,7 @@ fun FriendsSection() {
                         Text(p.title(), style = AppType.body, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         Text(
                             tr("Unblock"), style = AppType.label, color = P.textSecondary,
-                            modifier = Modifier.clip(IronShapes.control).pressable { scope.launch { Friends.unblock(p.uid) } }.padding(horizontal = 10.dp, vertical = 8.dp)
+                            modifier = Modifier.clip(InkShapes.control).pressable { scope.launch { Friends.unblock(p.uid) } }.padding(horizontal = 10.dp, vertical = 8.dp)
                         )
                     }
                 }
@@ -261,7 +261,7 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 private fun SmallButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(
-        Modifier.clip(IronShapes.hex).background(P.accentPrimary).pressable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
+        Modifier.clip(InkShapes.hex).background(P.accentPrimary).pressable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
@@ -320,8 +320,8 @@ private fun HandlePicker(name: String, suggestion: String) {
     }
     FriendsIntro(tr("Pick a username. Friends find you by it, and you can change it later.")) {
         Row(
-            Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgControl)
-                .border(1.5.dp, if (error != null) P.dangerText else Color.Transparent, IronShapes.card)
+            Modifier.fillMaxWidth().clip(InkShapes.card).background(P.bgControl)
+                .border(1.5.dp, if (error != null) P.dangerText else Color.Transparent, InkShapes.card)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -379,7 +379,7 @@ private fun FindPeople(myHandle: String) {
     }
     Column {
         Row(
-            Modifier.fillMaxWidth().clip(IronShapes.hex).background(P.bgControl).padding(horizontal = 16.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().clip(InkShapes.hex).background(P.bgControl).padding(horizontal = 16.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Rounded.Search, null, tint = P.textSecondary, modifier = Modifier.size(22.dp))
@@ -399,7 +399,7 @@ private fun FindPeople(myHandle: String) {
             }
             if (query.isNotEmpty()) Text(
                 if (searching) tr("Looking…") else tr("Search"), style = AppType.label, color = P.accentPrimary,
-                modifier = Modifier.clip(IronShapes.control).pressable { search() }.padding(horizontal = 6.dp, vertical = 2.dp)
+                modifier = Modifier.clip(InkShapes.control).pressable { search() }.padding(horizontal = 6.dp, vertical = 2.dp)
             )
         }
         message?.let { Text(it, style = AppType.caption, color = P.textSecondary, modifier = Modifier.padding(top = 8.dp, start = 16.dp)) }

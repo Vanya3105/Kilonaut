@@ -64,7 +64,7 @@ fun CoachCard(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     other, style = AppType.label, color = P.textSecondary,
-                    modifier = Modifier.clip(IronShapes.control).pressable(onClick = onOther).padding(horizontal = 12.dp, vertical = 12.dp)
+                    modifier = Modifier.clip(InkShapes.control).pressable(onClick = onOther).padding(horizontal = 12.dp, vertical = 12.dp)
                 )
             }
         }

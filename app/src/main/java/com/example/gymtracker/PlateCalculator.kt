@@ -36,6 +36,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import kotlin.math.roundToInt
 
 // ============================================================================
@@ -158,7 +161,7 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
 
             if (math.exact == null) {
                 Spacer(Modifier.height(14.dp))
-                Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.warningSurface).padding(14.dp)) {
+                Column(Modifier.fillMaxWidth().clip(InkShapes.card).background(P.warningSurface).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(Icons.Rounded.Info, null, tint = P.warningText, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -175,7 +178,7 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
                                 style = AppType.label,
                                 color = P.warningText,
                                 modifier = Modifier
-                                    .clip(IronShapes.hex)
+                                    .clip(InkShapes.hex)
                                     .background(P.bgCard.copy(alpha = if (P.isDark) 0.35f else 0.8f))
                                     .pressable { onChange(unit.stored(load.total)) }
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -205,7 +208,7 @@ fun PlateCalculatorSheet(storedKg: String, step: Float, onChange: (String) -> Un
                         style = AppType.number,
                         color = if (on) P.onAccentPrimary else P.textSecondary,
                         modifier = Modifier
-                            .clip(IronShapes.card)
+                            .clip(InkShapes.card)
                             .background(if (on) P.accentPrimary else P.bgControl)
                             .pressable(pressedScale = 0.9f) {
                                 update(setup.copy(plates = if (on) setup.plates - plate else (setup.plates + plate).sortedDescending()))
@@ -228,16 +231,14 @@ private fun LoadedBar(perSide: List<Float>, heaviest: Float, hasBar: Boolean) {
         val gap = 2.dp.toPx()
         val collarX = 28.dp.toPx()
         if (hasBar) {
-            val barH = 8.dp.toPx()
-            drawRoundRect(P.borderStrong, Offset(0f, midY - barH / 2), Size(size.width, barH), CornerRadius(barH / 2))
-            val collarW = 8.dp.toPx()
+            drawPenBar(P.textPrimary, midY, 2.dp.toPx(), size.width - 2.dp.toPx())
             val collarH = 28.dp.toPx()
-            drawRoundRect(P.textTertiary, Offset(collarX - collarW, midY - collarH / 2), Size(collarW, collarH), CornerRadius(3.dp.toPx()))
+            drawInk(inkPath(inkLine(Offset(collarX - 4.dp.toPx(), midY - collarH / 2), Offset(collarX - 4.dp.toPx(), midY + collarH / 2), 2), 0.6.dp.toPx(), 23), P.textPrimary, 3.dp.toPx())
         }
         var x = collarX + gap
-        perSide.forEach { plate ->
+        perSide.forEachIndexed { i, plate ->
             val (w, h) = plateSize(plate, unit, size.height, 14.dp.toPx())
-            drawPlate(Plates.colorFor(plate, unit), x, midY, w, h)
+            drawPlate(Plates.colorFor(plate, unit), x, midY, w, h, P.textPrimary, 50 + i)
             x += w + gap
         }
     }
@@ -262,11 +263,28 @@ private fun plateSize(plate: Float, unit: WeightUnit, fullHeight: Float, fullWid
     return w to h
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlate(color: androidx.compose.ui.graphics.Color, x: Float, midY: Float, w: Float, h: Float) {
-    val r = CornerRadius(2.dp.toPx())
-    drawRoundRect(color, Offset(x, midY - h / 2), Size(w, h), r)
-    // A darker rim, so white and yellow plates hold their edge on a light page.
-    drawRoundRect(color.darken(0.28f), Offset(x, midY - h / 2), Size(w, h), r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+/**
+ * A plate sketched in coloured pencil: hatched in its colour, outlined freehand. Light plates
+ * (5 kg, the white ones) are outlined in [ink] so they hold their edge on paper.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlate(color: androidx.compose.ui.graphics.Color, x: Float, midY: Float, w: Float, h: Float, ink: androidx.compose.ui.graphics.Color, seed: Int) {
+    val top = midY - h / 2
+    drawRoundRect(color.copy(alpha = 0.16f), Offset(x, top), Size(w, h), CornerRadius(2.dp.toPx()))
+    clipRect(x, top, x + w, top + h) {
+        val step = 3.5.dp.toPx()
+        var hx = x - h
+        while (hx < x + w) {
+            drawLine(color, Offset(hx, top + h), Offset(hx + h * 0.7f, top), 1.4.dp.toPx())
+            hx += step
+        }
+    }
+    val edge = if (color == Plates.white) ink else color
+    translate(x, top) { drawInk(inkBox(Size(w, h), seed, 0.8.dp.toPx()), edge, 1.7.dp.toPx()) }
+}
+
+/** The bar itself, in pen: a slightly bowed line, sleeves stopped by collars. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPenBar(ink: androidx.compose.ui.graphics.Color, midY: Float, from: Float, to: Float) {
+    drawInk(inkPath(inkLine(Offset(from, midY), Offset(to, midY), 8), 0.8.dp.toPx(), 17), ink, 3.dp.toPx())
 }
 
 /**
@@ -291,32 +309,31 @@ fun NextSetBarbell(weightKg: Float, reps: String, modifier: Modifier = Modifier)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(formatKgClean(target), style = AppType.heroNumber, color = P.textPrimary)
             Spacer(Modifier.width(4.dp))
-            Text(unit.label, style = AppType.title, color = P.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
+            Text(unit.label, style = AppType.hand, color = P.textSecondary, modifier = Modifier.padding(bottom = 8.dp))
             if (reps.isNotBlank()) {
                 Spacer(Modifier.width(12.dp))
-                Text("× $reps", style = AppType.display, color = P.textSecondary, modifier = Modifier.padding(bottom = 2.dp))
+                Text("× $reps", style = AppType.bigNumber, color = P.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
             }
         }
         Canvas(Modifier.fillMaxWidth().height(64.dp)) {
             val midY = size.height / 2
             val cx = size.width / 2
             val sleeve = 2.dp.toPx()
-            val barH = 6.dp.toPx()
-            drawRoundRect(P.borderStrong, Offset(0f, midY - barH / 2), Size(size.width, barH), CornerRadius(barH / 2))
+            drawPenBar(P.textPrimary, midY, 2.dp.toPx(), size.width - 2.dp.toPx())
             // The grip between the collars stays clear, as on a real bar.
             val collarGap = size.width * 0.2f
             val collarW = 6.dp.toPx()
             val collarH = 22.dp.toPx()
             for (dir in listOf(-1f, 1f)) {
                 val collarX = cx + dir * collarGap
-                drawRoundRect(P.textTertiary, Offset(collarX - collarW / 2, midY - collarH / 2), Size(collarW, collarH), CornerRadius(2.dp.toPx()))
+                drawInk(inkPath(inkLine(Offset(collarX, midY - collarH / 2), Offset(collarX, midY + collarH / 2), 2), 0.6.dp.toPx(), 29 + dir.toInt()), P.textPrimary, collarW / 2)
                 var edge = collarX + dir * (collarW / 2 + sleeve)
                 load.perSide.forEachIndexed { i, plate ->
                     val (w, h) = plateSize(plate, unit, size.height, 14.dp.toPx())
                     // Outer plates travel further in, as if just slid on.
                     val off = (1f - slide.value) * (24.dp.toPx() + i * 6.dp.toPx())
                     val x = if (dir > 0) edge + off else edge - w - off
-                    drawPlate(Plates.colorFor(plate, unit), x, midY, w, h)
+                    drawPlate(Plates.colorFor(plate, unit), x, midY, w, h, P.textPrimary, 60 + i + if (dir > 0) 10 else 0)
                     edge += dir * (w + sleeve)
                 }
             }
@@ -327,7 +344,7 @@ fun NextSetBarbell(weightKg: Float, reps: String, modifier: Modifier = Modifier)
                 math.exact != null -> tr("Each side: ") + load.perSide.joinToString(" + ") { formatKgClean(it) }
                 else -> tr("Closest load: {0}", formatInUnit(load.total, unit))
             },
-            style = AppType.caption,
+            style = AppType.hand.copy(fontSize = 15.sp),
             color = P.textSecondary,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )

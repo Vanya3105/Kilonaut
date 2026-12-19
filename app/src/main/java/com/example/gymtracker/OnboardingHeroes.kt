@@ -58,7 +58,7 @@ fun AboutYouHero(age: String, weightKg: String) {
     val look = animated(lookFor(age.toIntOrNull()))
     Box(Modifier.fillMaxWidth().height(HeroHeight)) {
         AppCard(Modifier.align(Alignment.CenterStart).padding(start = 8.dp).size(150.dp).rotate(-4f), elevated = true, contentPadding = PaddingValues(10.dp)) {
-            ExerciseFigure("Back Squat", Modifier.fillMaxSize().clip(IronShapes.control).background(P.bgControl).padding(8.dp), look = look)
+            ExerciseFigure("Back Squat", Modifier.fillMaxSize().clip(InkShapes.control).background(P.bgControl).padding(8.dp), look = look)
         }
         AppCard(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).width(176.dp).rotate(3f), elevated = true) {
             Text(tr("You"), style = AppType.overline, color = P.accentPrimary)
@@ -82,17 +82,17 @@ fun TrainingHero(experience: Experience?, goal: TrainingGoal?, age: String) {
     }
     Box(Modifier.fillMaxWidth().height(HeroHeight)) {
         AppCard(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).size(140.dp).rotate(4f), elevated = true, contentPadding = PaddingValues(10.dp)) {
-            ExerciseFigure("Barbell Bench Press", Modifier.fillMaxSize().clip(IronShapes.control).background(P.bgControl).padding(8.dp), look = look)
+            ExerciseFigure("Barbell Bench Press", Modifier.fillMaxSize().clip(InkShapes.control).background(P.bgControl).padding(8.dp), look = look)
         }
         AppCard(Modifier.align(Alignment.CenterStart).padding(start = 8.dp).width(196.dp).rotate(-3f), elevated = true) {
             Text(shown("Barbell Bench Press"), style = AppType.bodyStrong, color = P.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(goal?.label ?: tr("Your plan"), style = AppType.caption, color = P.accentPrimary)
             Spacer(Modifier.height(8.dp))
             if (p != null) {
-                Text(tr("{0} × {1}", p.sets, p.repText), style = AppType.display.copy(fontFeatureSettings = "tnum"), color = P.textPrimary)
+                Text(tr("{0} × {1}", p.sets, p.repText), style = AppType.bigNumber, color = P.textPrimary)
                 Pill(tr("Rest {0}", formatRestShort(p.restSeconds)), icon = Icons.Rounded.Schedule, container = P.bgControl)
             } else {
-                Text("? × ?", style = AppType.display, color = P.textTertiary)
+                Text("? × ?", style = AppType.bigNumber, color = P.textTertiary)
                 Text(tr("Pick below to see your sets"), style = AppType.caption, color = P.textSecondary)
             }
         }
@@ -124,7 +124,7 @@ fun WeekHero(days: Int, minutes: Int, equipment: Equipment?) {
         AppCard(Modifier.fillMaxWidth().padding(horizontal = 8.dp).rotate(-2f), elevated = true) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Your week"), style = AppType.title, color = P.textPrimary, modifier = Modifier.weight(1f))
-                Text("$days", style = AppType.display.copy(fontFeatureSettings = "tnum"), color = P.accentPrimary)
+                Text("$days", style = AppType.bigNumber, color = P.accentPrimary)
                 Text(tr("/wk"), style = AppType.label, color = P.textSecondary)
             }
             Spacer(Modifier.height(14.dp))

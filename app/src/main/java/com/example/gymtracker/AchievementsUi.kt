@@ -172,7 +172,7 @@ private fun FamilyCard(p: BadgeProgress, onOpen: (Badge) -> Unit) {
             p.family.tiers.indices.forEach { t ->
                 val b = Badge(p.family, t)
                 Column(
-                    Modifier.clip(IronShapes.control).pressable(pressedScale = 0.92f) { onOpen(b) }.padding(2.dp),
+                    Modifier.clip(InkShapes.control).pressable(pressedScale = 0.92f) { onOpen(b) }.padding(2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box {

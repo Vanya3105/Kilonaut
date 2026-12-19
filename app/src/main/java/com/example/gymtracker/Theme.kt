@@ -19,10 +19,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // ============================================================================
-// COLORS — "Chalk & Iron"
-// The gym's own materials: slate-graphite iron, chalk-white type. Actions are chalk (dark) or
-// slate ink (light) rather than a brand accent. Colour that isn't neutral means something: the
-// competition plate colours below encode weight, and green/yellow/red encode how a set went.
+// COLORS — "Logbook"
+// The app is a lifter's notebook. Light is ruled school paper in ink and blue ballpoint; dark is a
+// black notebook written in white and blue gel pen. Rules are the notebook's blue lines. Each
+// mark means one thing: pen = what you did, stamp red = a record or milestone, highlighter = the
+// set you're on, tape = a workout's name, pencil grey = last time and side notes. Plate colours
+// still encode weight.
 // ============================================================================
 
 @Immutable
@@ -48,57 +50,74 @@ data class GymPalette(
     val warningText: Color,
     val dangerSurface: Color,
     val dangerText: Color,
-    val shadow: Color
+    val shadow: Color,
+    /** Ballpoint (light) or gel pen (dark): what you wrote, ticks, notes. */
+    val pen: Color = Color(0xFF2443BF),
+    /** Rubber-stamp red: records, dates, milestones. */
+    val stamp: Color = Color(0xFFCC3329),
+    /** Highlighter: the set you're on. Drawn see-through over text. */
+    val highlighter: Color = Color(0xA6FFE450),
+    /** Masking tape and the marker written on it. */
+    val tape: Color = Color(0xFFE6DABA),
+    val tapeInk: Color = Color(0xFF1E2128),
+    /** The red margin line. */
+    val margin: Color = Color(0xFFE7A0A0)
 )
 
 val DarkPalette = GymPalette(
     isDark = true,
-    bgPrimary = Color(0xFF1A2029),
-    bgCard = Color(0xFF232A35),
-    bgElevated = Color(0xFF2A3240),
-    bgControl = Color(0xFF313A49),
-    textPrimary = Color(0xFFEDEBE6),
-    textSecondary = Color(0xFFAAB1BC),
-    textTertiary = Color(0xFF8A93A1),
-    borderSubtle = Color(0xFF2E3644),
-    borderStrong = Color(0xFF475266),
-    accentPrimary = Color(0xFFEDEBE6),
-    onAccentPrimary = Color(0xFF1A2029),
-    accentSoft = Color(0xFF353F4F),
-    accentSecondary = Color(0xFF7FA6F0),
-    accentSecondarySoft = Color(0xFF26344C),
-    successSurface = Color(0xFF1F3329),
-    successText = Color(0xFF5CC184),
-    warningSurface = Color(0xFF3A3322),
-    warningText = Color(0xFFF2C14E),
-    dangerSurface = Color(0xFF3D2329),
-    dangerText = Color(0xFFF26B7C),
-    shadow = Color(0xFF0B0F14)
+    bgPrimary = Color(0xFF131417),
+    bgCard = Color(0xFF1A1B1F),
+    bgElevated = Color(0xFF212328),
+    bgControl = Color(0xFF26282D),
+    textPrimary = Color(0xFFECEAE4),
+    textSecondary = Color(0xFFA7AAB1),
+    textTertiary = Color(0xFF80848D),
+    borderSubtle = Color(0xFF262A31),
+    borderStrong = Color(0xFF3A404B),
+    accentPrimary = Color(0xFFECEAE4),
+    onAccentPrimary = Color(0xFF131417),
+    accentSoft = Color(0xFF2A2C31),
+    accentSecondary = Color(0xFF86B4FF),
+    accentSecondarySoft = Color(0xFF1C2537),
+    successSurface = Color(0xFF17291E),
+    successText = Color(0xFF5DC58A),
+    warningSurface = Color(0xFF2D2B14),
+    warningText = Color(0xFFE6DE6A),
+    dangerSurface = Color(0xFF35191A),
+    dangerText = Color(0xFFFF6E61),
+    shadow = Color(0xFF060708),
+    pen = Color(0xFF86B4FF),
+    stamp = Color(0xFFFF6A5C),
+    highlighter = Color(0x4DF2E640),
+    tape = Color(0xFFCDC1A2),
+    tapeInk = Color(0xFF1A1A1A),
+    margin = Color(0xFF5A2A2E)
 )
 
 val LightPalette = GymPalette(
     isDark = false,
-    bgPrimary = Color(0xFFE7EAEE),
+    bgPrimary = Color(0xFFF7F7F3),
     bgCard = Color(0xFFFFFFFF),
     bgElevated = Color(0xFFFFFFFF),
-    bgControl = Color(0xFFDCE1E7),
-    textPrimary = Color(0xFF1A2029),
-    textSecondary = Color(0xFF4C5666),
-    textTertiary = Color(0xFF687283),
-    borderSubtle = Color(0xFFD5DBE2),
-    borderStrong = Color(0xFFB4BDC9),
-    accentPrimary = Color(0xFF1F2733),
-    onAccentPrimary = Color(0xFFEDEBE6),
-    accentSoft = Color(0xFFDCE3EC),
-    accentSecondary = Color(0xFF2B59C3),
-    accentSecondarySoft = Color(0xFFDFE7F7),
+    bgControl = Color(0xFFECEDE8),
+    textPrimary = Color(0xFF1E2128),
+    textSecondary = Color(0xFF535965),
+    textTertiary = Color(0xFF7F858F),
+    borderSubtle = Color(0xFFD5E2EF),
+    borderStrong = Color(0xFFA6BED8),
+    accentPrimary = Color(0xFF1E2128),
+    onAccentPrimary = Color(0xFFF7F7F3),
+    accentSoft = Color(0xFFE5E7EB),
+    accentSecondary = Color(0xFF2443BF),
+    accentSecondarySoft = Color(0xFFE2E7F8),
     successSurface = Color(0xFFDDEFE3),
     successText = Color(0xFF1C7342),
-    warningSurface = Color(0xFFF6EBCB),
-    warningText = Color(0xFF7D5800),
-    dangerSurface = Color(0xFFF8DFE2),
-    dangerText = Color(0xFFB21C31),
-    shadow = Color(0xFF1A2029)
+    warningSurface = Color(0xFFFFF1A6),
+    warningText = Color(0xFF735600),
+    dangerSurface = Color(0xFFFAE1DE),
+    dangerText = Color(0xFFC0302A),
+    shadow = Color(0xFF1E2128)
 )
 
 /**
@@ -146,16 +165,16 @@ fun paletteFor(context: Context, themeChoice: String): GymPalette = paletteFor(t
 val LocalPalette = staticCompositionLocalOf { DarkPalette }
 
 // ============================================================================
-// TYPE — Barlow Condensed for headings and the numbers you lift (gym-signage voice, fits big
-// weights on one line); IBM Plex Sans for reading. Both bundled, OFL (licenses/). Sentence case.
+// TYPE — four hands, like a real notebook: IBM Plex Sans for reading (printed), Courier Prime for
+// every number (typewriter: one width, so digits don't jump as they change), Kalam for what's
+// written by hand (page titles, notes), Permanent Marker on masking tape (workout names). All
+// bundled, OFL / Apache (licenses/). Hebrew writes by hand in Playpen Sans Hebrew.
 // ============================================================================
 
 /**
- * IBM Plex Sans, in its Hebrew build: the same Latin as Plex Sans plus a Hebrew drawn to match,
- * so Hebrew text is no longer the system font beside it. Chosen over Inter, the default face of
- * nearly every generated app: Plex is an engineered grotesque that suits the machined shapes, and
- * its digits are all one width, so numbers don't shift as they change. Fixed weights, not a
- * variable font (laying out a variable font measured ~40% slower).
+ * IBM Plex Sans, in its Hebrew build: the same Latin as Plex Sans plus a Hebrew drawn to match.
+ * Its engineered shapes read like the printed lines of a log book. Fixed weights, not a variable
+ * font (laying out a variable font measured ~40% slower).
  */
 val Plex = FontFamily(
     Font(R.font.plex_sans_regular, FontWeight.Normal),
@@ -164,46 +183,74 @@ val Plex = FontFamily(
     Font(R.font.plex_sans_bold, FontWeight.Bold)
 )
 
-/** Headings and big numbers. Scripts it lacks (Hebrew) fall back to the system font. */
-val Condensed = FontFamily(
-    Font(R.font.barlow_condensed_semibold, FontWeight.SemiBold),
-    Font(R.font.barlow_condensed_bold, FontWeight.Bold),
-    Font(R.font.barlow_condensed_extrabold, FontWeight.ExtraBold)
+/** Typewriter digits for weights, reps, times. Hebrew letters in a number line fall back to the system face. */
+val Typewriter = FontFamily(
+    Font(R.font.courier_prime_regular, FontWeight.Normal),
+    Font(R.font.courier_prime_bold, FontWeight.Bold)
 )
 
+/** Handwriting (Latin, subset): page titles and notes in the margin. */
+private val Kalam = FontFamily(
+    Font(R.font.kalam_regular, FontWeight.Normal),
+    Font(R.font.kalam_bold, FontWeight.Bold)
+)
+
+/** Handwriting with a Hebrew drawn by the same idea, instanced to two static weights. */
+private val PlaypenHebrew = FontFamily(
+    Font(R.font.playpen_hebrew_regular, FontWeight.Normal),
+    Font(R.font.playpen_hebrew_bold, FontWeight.Bold)
+)
+
+/** Marker on masking tape. Latin only. */
+private val MarkerFace = FontFamily(Font(R.font.permanent_marker, FontWeight.Normal))
+
 /**
- * Barlow Condensed has no Hebrew, and the system's Hebrew set at condensed sizes runs far wider
- * than the Latin: in Hebrew, headings and buttons use Plex's Hebrew a step smaller instead.
- * Numbers stay condensed in both languages (digits are Latin). The app restarts when the language
- * changes, so reading it once is enough.
+ * Kalam and the marker have no Hebrew, and a system font in their place breaks the hand-written
+ * look: in Hebrew, handwriting and tape use Playpen Sans Hebrew, a step smaller (its letters run
+ * larger). The app restarts when the language changes, so reading it once is enough.
  */
-private val hebrewHeadings by lazy { hebrewOn() }
+private val hebrewHand by lazy { hebrewOn() }
 
-private fun heading(size: Float, line: Float, weight: FontWeight, spacing: Float = 0f): TextStyle =
-    if (hebrewHeadings) TextStyle(fontFamily = Plex, fontSize = (size * 0.84f).sp, lineHeight = (line * 0.92f).sp, fontWeight = weight)
-    else TextStyle(fontFamily = Condensed, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, letterSpacing = spacing.sp)
+/** The face for handwriting in the current language. */
+val HandFamily: FontFamily get() = if (hebrewHand) PlaypenHebrew else Kalam
 
-/** The face for headings in the current language: Barlow Condensed, or Plex in Hebrew. */
-val HeadingFamily: FontFamily get() = if (hebrewHeadings) Plex else Condensed
+private fun hand(size: Float, line: Float, weight: FontWeight): TextStyle =
+    if (hebrewHand) TextStyle(fontFamily = PlaypenHebrew, fontSize = (size * 0.86f).sp, lineHeight = line.sp, fontWeight = weight)
+    else TextStyle(fontFamily = Kalam, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
+
+private fun typewriter(size: Float, line: Float, spacing: Float = 0f): TextStyle =
+    TextStyle(fontFamily = Typewriter, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight.Bold, letterSpacing = spacing.sp)
+
+/** Kept for older call sites: headings are Plex now, numbers [Typewriter]. */
+val HeadingFamily: FontFamily get() = Plex
 
 object AppType {
-    val display = heading(36f, 38f, FontWeight.Bold)
+    /** A page's title, written by hand at the top of the page. */
+    val display = hand(36f, 40f, FontWeight.Bold)
     /** A tab's own name at its top: smaller than [display], so the tab's content starts higher. */
-    val screenTitle = heading(30f, 32f, FontWeight.Bold)
-    val title = heading(25f, 28f, FontWeight.SemiBold, 0.1f)
-    // List titles (exercise names, rows) in the condensed face too: signage, not a web app.
-    val headline = heading(20f, 23f, FontWeight.SemiBold, 0.1f)
+    val screenTitle = hand(32f, 36f, FontWeight.Bold)
+    val title = TextStyle(fontFamily = Plex, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp)
+    /** List titles (exercise names, rows): printed, a little heavier than reading text. */
+    val headline = TextStyle(fontFamily = Plex, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
     val body = TextStyle(fontFamily = Plex, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp)
     val bodyStrong = TextStyle(fontFamily = Plex, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp)
     val label = TextStyle(fontFamily = Plex, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
     val caption = TextStyle(fontFamily = Plex, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
     val overline = TextStyle(fontFamily = Plex, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
-    /** Button labels: condensed and a touch spaced, like lettering stamped on equipment. */
-    val button = heading(19f, 22f, FontWeight.SemiBold, 0.3f)
-    val number = TextStyle(fontFamily = Plex, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
-    val bigNumber = TextStyle(fontFamily = Condensed, fontSize = 34.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp, fontFeatureSettings = "tnum")
-    /** The next set's weight on the loaded bar: the one loud number on the workout screen. */
-    val heroNumber = TextStyle(fontFamily = Condensed, fontSize = 56.sp, lineHeight = 56.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.sp, fontFeatureSettings = "tnum")
+    val button = TextStyle(fontFamily = Plex, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+    val number = typewriter(16f, 20f)
+    val bigNumber = typewriter(32f, 34f, -1f)
+    /** The next set's weight: the one loud number on the workout screen. */
+    val heroNumber = typewriter(54f, 56f, -2.5f)
+    /** A note in the margin, by hand in pen. */
+    val hand = hand(17f, 22f, FontWeight.Normal)
+    val handStrong = hand(19f, 24f, FontWeight.Bold)
+    /** Marker on masking tape: a workout's name. */
+    val marker: TextStyle
+        get() = if (hebrewHand) TextStyle(fontFamily = PlaypenHebrew, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+        else TextStyle(fontFamily = MarkerFace, fontSize = 28.sp, lineHeight = 34.sp)
+    /** Typed column heads and stamp lettering. */
+    val typed = typewriter(11f, 14f, 1f)
 }
 
 @Composable
@@ -246,11 +293,11 @@ fun GymTheme(palette: GymPalette, content: @Composable () -> Unit) {
     // Every Material slot in the app's two families, so text fields, menus and dialogs match the rest.
     val base = Typography()
     val typography = Typography(
-        displayLarge = base.displayLarge.copy(fontFamily = HeadingFamily),
-        displayMedium = base.displayMedium.copy(fontFamily = HeadingFamily),
-        displaySmall = base.displaySmall.copy(fontFamily = HeadingFamily),
-        headlineLarge = base.headlineLarge.copy(fontFamily = HeadingFamily),
-        headlineMedium = base.headlineMedium.copy(fontFamily = HeadingFamily),
+        displayLarge = base.displayLarge.copy(fontFamily = HandFamily),
+        displayMedium = base.displayMedium.copy(fontFamily = HandFamily),
+        displaySmall = base.displaySmall.copy(fontFamily = HandFamily),
+        headlineLarge = base.headlineLarge.copy(fontFamily = Plex),
+        headlineMedium = base.headlineMedium.copy(fontFamily = Plex),
         headlineSmall = AppType.title,
         titleLarge = AppType.title,
         titleMedium = AppType.headline,
@@ -268,16 +315,16 @@ fun GymTheme(palette: GymPalette, content: @Composable () -> Unit) {
 }
 
 // ============================================================================
-// SHAPES — machined, not soft. Containers are tags with one corner cut (the top end, so it
-// mirrors in Hebrew); controls have all four corners chamfered like a stamped plate; chips are
-// long hexagons, the shape of a hex dumbbell's head. Round is kept for things that are round in a
-// gym: plates, rings, faces.
+// SHAPES — cut by hand, not machined: each corner a slightly different radius, the way a slip of
+// paper or a strip of tape is never quite square. Buttons have one tight corner, like the end of a
+// pen stroke. Round stays round (plates, rings, faces).
 // ============================================================================
 
-object IronShapes {
-    val card = androidx.compose.foundation.shape.CutCornerShape(topEnd = 14.dp)
-    val control = androidx.compose.foundation.shape.CutCornerShape(6.dp)
-    val small = androidx.compose.foundation.shape.CutCornerShape(4.dp)
-    val hex = androidx.compose.foundation.shape.CutCornerShape(percent = 30)
-    val sheet = androidx.compose.foundation.shape.CutCornerShape(topStart = 20.dp, topEnd = 20.dp)
+object InkShapes {
+    val card = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 12.dp, topEnd = 16.dp, bottomEnd = 12.dp, bottomStart = 14.dp)
+    val control = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 12.dp, topEnd = 10.dp, bottomEnd = 12.dp, bottomStart = 9.dp)
+    val button = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 18.dp, bottomEnd = 20.dp, bottomStart = 6.dp)
+    val small = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 8.dp, topEnd = 7.dp, bottomEnd = 8.dp, bottomStart = 6.dp)
+    val hex = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
+    val sheet = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 22.dp)
 }

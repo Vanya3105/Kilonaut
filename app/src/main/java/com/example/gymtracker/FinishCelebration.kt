@@ -94,13 +94,13 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
             // You, celebrating: the setup figure (your age) hops with its arms up, once. A trophy beside it for a new best.
             Box(Modifier.size(width = 200.dp, height = 156.dp)) {
                 CheerFigure(Modifier.fillMaxSize(), look = look)
-                if (bests.isNotEmpty()) Box(
-                    Modifier.align(Alignment.TopEnd).size(48.dp).graphicsLayer { scaleX = badge.value; scaleY = badge.value }
-                        .clip(CircleShape).background(P.warningSurface),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Rounded.EmojiEvents, null, tint = P.warningText, modifier = Modifier.size(26.dp))
-                }
+                // Stamped like a page of the log: LOGGED, and PR when a record was set.
+                InkStamp(tr("Logged"), Modifier.align(Alignment.BottomStart).offset(x = (-36).dp), angle = -12f, big = true)
+                if (bests.isNotEmpty()) InkStamp(
+                    tr("PR"),
+                    Modifier.align(Alignment.TopEnd).graphicsLayer { scaleX = badge.value; scaleY = badge.value },
+                    angle = 9f
+                )
             }
             Spacer(Modifier.height(16.dp))
             Column(
@@ -155,7 +155,7 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
                 }
                 if (bests.isNotEmpty()) {
                     Spacer(Modifier.height(18.dp))
-                    Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgCard).padding(16.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(InkShapes.card).background(P.bgCard).padding(16.dp)) {
                         bests.take(4).forEachIndexed { i, b ->
                             if (i > 0) Spacer(Modifier.height(12.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -205,7 +205,7 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
 internal fun NewBadges(badges: List<Badge>, pop: Float) {
     val P = LocalPalette.current
     val context = LocalContext.current
-    Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgCard).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().clip(InkShapes.card).background(P.bgCard).padding(16.dp)) {
         Text(if (badges.size == 1) tr("New badge") else tr("{0} new badges", badges.size), style = AppType.overline, color = P.textSecondary)
         badges.forEach { b ->
             Spacer(Modifier.height(12.dp))
@@ -220,7 +220,7 @@ internal fun NewBadges(badges: List<Badge>, pop: Float) {
             AccentColor.entries.firstOrNull { it.unlock == b }?.let { a ->
                 Spacer(Modifier.height(10.dp))
                 Row(
-                    Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgControl).padding(horizontal = 12.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().clip(InkShapes.card).background(P.bgControl).padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(Modifier.size(20.dp).clip(CircleShape).background(if (P.isDark) a.dark else a.light))
@@ -228,7 +228,7 @@ internal fun NewBadges(badges: List<Badge>, pop: Float) {
                     Text(tr("Unlocks the {0} colour", a.label().lowercase()), style = AppType.label, color = P.textPrimary, modifier = Modifier.weight(1f))
                     if (Rewards.accent != a) Text(
                         tr("Use it"), style = AppType.label, color = P.accentPrimary,
-                        modifier = Modifier.clip(IronShapes.control).clickable { Rewards.setAccent(context, a) }.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.clip(InkShapes.control).clickable { Rewards.setAccent(context, a) }.padding(horizontal = 8.dp, vertical = 4.dp)
                     ) else Icon(Icons.Rounded.Check, null, tint = P.successText, modifier = Modifier.size(18.dp))
                 }
             }
@@ -245,7 +245,7 @@ private fun WeekProgress(days: Set<Int>, done: Int, goal: Int, next: String) {
     val P = LocalPalette.current
     val today = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
     val letters = (Calendar.SUNDAY..Calendar.SATURDAY).zip(weekdayLetters())
-    Column(Modifier.fillMaxWidth().clip(IronShapes.card).background(P.bgCard).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().clip(InkShapes.card).background(P.bgCard).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr("This week"), style = AppType.bodyStrong, color = P.textPrimary, modifier = Modifier.weight(1f))
             Text(

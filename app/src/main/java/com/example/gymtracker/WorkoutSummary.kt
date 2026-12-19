@@ -113,7 +113,7 @@ fun WorkoutSummaryScreen(
                     Spacer(Modifier.width(8.dp))
                     Box {
                         CircleIconButton(Icons.Rounded.MoreVert, tr("More"), { menuOpen = true })
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = IronShapes.control) {
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = P.bgElevated, shape = InkShapes.control) {
                             DropdownMenuItem(
                                 text = { Text(tr("Share"), style = AppType.body) },
                                 leadingIcon = { Icon(Icons.Rounded.IosShare, null) },
@@ -137,7 +137,7 @@ fun WorkoutSummaryScreen(
 
             item {
                 Column {
-                    Text(shown(workout.splitTitle), style = AppType.display, color = P.textPrimary)
+                    TapeLabel(shown(workout.splitTitle), Modifier.padding(bottom = 6.dp))
                     Text(DateUtils.dateTimeOf(workout.displayDate, workout.id), style = AppType.body, color = P.textSecondary)
                     val hr = heart
                     if (s.bests > 0 || hr != null) {
@@ -180,7 +180,7 @@ fun WorkoutSummaryScreen(
                     bitmap = bitmap,
                     contentDescription = tr("Workout photo"),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(IronShapes.card)
+                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(InkShapes.card)
                 )
             }
 
@@ -282,7 +282,7 @@ private fun ExerciseSetsCard(ex: ExerciseEntry, bestSets: Set<Int>, onOpen: () -
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(IronShapes.control)
+                        .clip(InkShapes.control)
                         .background(if (best) P.warningSurface else Color.Transparent)
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically

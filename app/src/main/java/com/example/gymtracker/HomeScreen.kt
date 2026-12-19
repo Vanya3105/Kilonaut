@@ -25,6 +25,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
@@ -266,8 +268,8 @@ private fun UpNextSection(
     val last = history.firstOrNull { it.splitTitle == split.title }
 
     Column(modifier.fillMaxWidth()) {
-        // The name is the headline, printed big on the page.
-        Text(shown(split.title), style = AppType.display.copy(fontSize = 54.sp, lineHeight = 54.sp), color = P.textPrimary)
+        // The name is on a strip of masking tape, as you'd label a page of the log.
+        TapeLabel(shown(split.title), Modifier.padding(top = 4.dp, bottom = 6.dp), style = AppType.marker.copy(fontSize = AppType.marker.fontSize * 1.25f, lineHeight = AppType.marker.lineHeight * 1.2f))
         if (isInProgress) {
             // What's happening now: the clock large, then the exercise and its next set.
             val current = doing.firstOrNull { ex -> ex.sets.any { !it.isCompleted } }
@@ -300,7 +302,7 @@ private fun UpNextSection(
                 Row(
                     Modifier
                         .padding(top = 4.dp)
-                        .clip(IronShapes.small)
+                        .clip(InkShapes.small)
                         .pressable { budgeting = true }
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -412,48 +414,34 @@ private fun WeekBoard(
     val today = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
 
     Column(modifier.fillMaxWidth()) {
-        // Asymmetric on purpose: the count large on one side, the days as a strip of blocks beside it.
+        // The week counted in tally marks, the days written beside it with the trained ones circled.
         Row(
-            weekModifier.fillMaxWidth().clip(IronShapes.small).pressable(pressedScale = 0.99f, onClick = onOpenHistory),
-            verticalAlignment = Alignment.Bottom
+            weekModifier.fillMaxWidth().clip(InkShapes.small).pressable(pressedScale = 0.99f, onClick = onOpenHistory),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                // "0/4" reads left to right in Hebrew too, or it shows as "4/0".
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text("$done", style = AppType.heroNumber, color = if (done > 0) P.textPrimary else P.textTertiary)
-                        Text("/$goal", style = AppType.title.copy(fontFamily = Condensed), color = P.textTertiary, modifier = Modifier.padding(bottom = 6.dp))
-                    }
-                }
+                TallyMarks(done, goal, Modifier.semantics { contentDescription = tr("{0} of {1} this week", done, goal) })
                 Text(
                     when {
                         done >= goal -> tr("All done this week")
-                        else -> tr("this week")
+                        else -> tr("{0} of {1} this week", done, goal)
                     },
-                    style = AppType.caption, color = P.textSecondary
+                    style = AppType.hand.copy(fontSize = 16.sp), color = P.pen
                 )
             }
             Spacer(Modifier.width(20.dp))
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                 weekdayLetters().forEachIndexed { i, letter ->
                     val day = i + 1 // Calendar.SUNDAY == 1
                     val trained = day in trainedDays
                     val isToday = day == today
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        // A trained day is a solid block, today an outlined one, the rest a low stub.
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(if (trained || isToday) 44.dp else 10.dp)
-                                .clip(IronShapes.small)
-                                .background(if (trained) P.accentPrimary else if (isToday) Color.Transparent else P.bgControl)
-                                .then(if (isToday && !trained) Modifier.border(1.5.dp, P.borderStrong, IronShapes.small) else Modifier)
-                        )
-                        Spacer(Modifier.height(4.dp))
+                    Box(Modifier.weight(1f).height(34.dp), contentAlignment = Alignment.Center) {
+                        // Trained: circled in pen. Today: in stamp red, so you find your place.
                         Text(
                             letter,
-                            style = AppType.caption.copy(fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal),
-                            color = if (isToday) P.textPrimary else P.textTertiary
+                            style = AppType.typed.copy(fontSize = 14.sp, letterSpacing = 0.sp),
+                            color = when { trained -> P.textPrimary; isToday -> P.stamp; else -> P.textTertiary },
+                            modifier = Modifier.inkCircle(trained, seed = 31 + i, pad = 7.dp)
                         )
                     }
                 }
@@ -594,7 +582,7 @@ private fun RecoverySheet(items: List<MuscleRecoveryItem>, onDismiss: () -> Unit
                     if (explain) tr("Hide") else tr("How it works"),
                     style = AppType.label,
                     color = P.textSecondary,
-                    modifier = Modifier.clip(IronShapes.control).pressable { explain = !explain }.padding(horizontal = 6.dp, vertical = 4.dp)
+                    modifier = Modifier.clip(InkShapes.control).pressable { explain = !explain }.padding(horizontal = 6.dp, vertical = 4.dp)
                 )
             }
             if (explain) {

@@ -1351,17 +1351,16 @@ private fun pageExit(end: Int) =
         fadeOut(tween(200))
 
 /**
- * One pill slides (with a little overshoot) to the selected tab; the selected icon fills in
- * and gives a small bounce.
+ * The foot of the page: a rule of the notebook on top; the open tab's name is underlined in pen,
+ * drawn on as you switch, and its icon fills in with a small bounce.
  */
 @Composable
 private fun BottomNavBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
     val P = LocalPalette.current
-    // A flat rail with a hairline on top; the open tab is marked by a chalk bar on that edge.
     Column(
         Modifier
             .fillMaxWidth()
-            .background(P.bgCard)
+            .background(P.bgPrimary)
     ) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
         BoxWithConstraints(
@@ -1371,19 +1370,6 @@ private fun BottomNavBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
                 .padding(horizontal = 8.dp)
                 .padding(bottom = 8.dp)
         ) {
-            val tabWidth = maxWidth / AppTab.entries.size
-            val barWidth = 36.dp
-            val barX by animateDpAsState(
-                tabWidth * selected.ordinal + (tabWidth - barWidth) / 2,
-                spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium),
-                label = "nav_bar_x"
-            )
-            Box(
-                Modifier
-                    .offset(x = barX)
-                    .size(barWidth, 3.dp)
-                    .background(P.accentPrimary)
-            )
             Row(Modifier.fillMaxWidth()) {
                 AppTab.entries.forEach { tab ->
                     val isSelected = tab == selected
@@ -1424,7 +1410,8 @@ private fun BottomNavBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
                             Text(
                                 tab.label,
                                 style = AppType.caption.copy(fontWeight = if (isSelected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal),
-                                color = labelColor, maxLines = 1, softWrap = false
+                                color = labelColor, maxLines = 1, softWrap = false,
+                                modifier = Modifier.inkUnderline(isSelected, seed = 5 + tab.ordinal, width = 1.8.dp)
                             )
                         }
                     }
