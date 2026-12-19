@@ -289,7 +289,7 @@ fun AccountCard(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
             Spacer(Modifier.width(10.dp))
             SecondaryButton(tr("Sign in"), onClick = { signingIn = true }, height = 40.dp)
             IconButton(onClick = onDismiss) {
-                Icon(Icons.Rounded.Close, tr("Not now"), tint = P.textTertiary, modifier = Modifier.size(18.dp))
+                InkCross(P.textTertiary, Modifier.size(18.dp), contentDescription = tr("Not now"))
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
@@ -455,7 +455,7 @@ fun ProfileHeader(onOpen: () -> Unit) {
                     color = if (user != null && sync.error != null && !sync.running) P.dangerText else P.textSecondary
                 )
             }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(22.dp))
+            InkChevron(P.textTertiary, Modifier.size(22.dp))
         }
     }
 }

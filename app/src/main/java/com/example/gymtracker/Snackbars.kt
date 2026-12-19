@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
@@ -117,31 +118,46 @@ fun AppSnackbarHost(modifier: Modifier = Modifier) {
                         Orientation.Horizontal,
                         onDragStopped = { if (abs(dragX) > 150f) AppSnackbar.dismiss(m.id) else dragX = 0f }
                     )
-                    .shadow(8.dp, InkShapes.control, spotColor = P.shadow.copy(alpha = 0.25f))
-                    .clip(InkShapes.control)
-                    // Inverted, like a selected chip: stands apart from cards in both themes.
-                    .background(P.textPrimary)
+                    // A slip torn off a page and laid on this one: typed message, the action in pen.
+                    .graphicsLayer { rotationZ = -0.6f }
+                    .shadow(6.dp, TornSlip, spotColor = P.shadow.copy(alpha = 0.3f))
+                    .clip(TornSlip)
+                    .paper(if (P.isDark) P.bgElevated else androidx.compose.ui.graphics.Color.White)
                     .semantics { liveRegion = LiveRegionMode.Polite }
-                    .padding(start = 16.dp, end = if (m.action != null) 4.dp else 16.dp),
+                    .padding(start = 18.dp, end = if (m.action != null) 6.dp else 18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(m.text, style = AppType.body, color = P.bgPrimary, modifier = Modifier.weight(1f).padding(vertical = 14.dp))
+                Text(m.text, style = AppType.typed.copy(fontSize = 14.sp, lineHeight = 18.sp), color = P.textPrimary, modifier = Modifier.weight(1f).padding(vertical = 15.dp))
                 if (m.action != null) {
                     Spacer(Modifier.width(8.dp))
                     Text(
                         m.action,
-                        style = AppType.label,
-                        color = if (P.isDark) P.accentPrimary.darken(0.15f) else P.accentPrimary.lighten(0.1f),
+                        style = AppType.handStrong.copy(fontSize = 19.sp, lineHeight = 22.sp),
+                        color = P.pen,
                         modifier = Modifier
-                            .clip(InkShapes.control)
+                            .clip(InkShapes.small)
                             .pressable(pressedScale = 0.94f) {
                                 AppSnackbar.dismiss(m.id)
                                 m.onAction?.invoke()
                             }
-                            .padding(horizontal = 12.dp, vertical = 12.dp)
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                            .inkUnderline(true, seed = 9, width = 1.6.dp)
                     )
                 }
             }
         }
     }
+}
+
+/** A strip of paper with its short ends torn: small uneven teeth down each side. */
+private val TornSlip = androidx.compose.foundation.shape.GenericShape { size, _ ->
+    val tooth = 5f * (size.height / 48f).coerceAtLeast(1f)
+    val steps = (size.height / tooth).toInt().coerceAtLeast(4)
+    val step = size.height / steps
+    moveTo(tooth, 0f)
+    lineTo(size.width - tooth, 0f)
+    for (i in 1..steps) lineTo(size.width - if (i % 2 == 1) 0f else tooth * (0.6f + 0.4f * ((i * 7) % 3) / 2f), i * step)
+    lineTo(tooth, size.height)
+    for (i in steps - 1 downTo 0) lineTo(if (i % 2 == 1) 0f else tooth * (0.6f + 0.4f * ((i * 5) % 3) / 2f), i * step)
+    close()
 }

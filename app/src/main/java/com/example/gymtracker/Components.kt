@@ -57,6 +57,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -96,6 +100,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -328,11 +334,16 @@ fun CircleIconButton(
             .pressable(enabled = enabled, pressedScale = 0.9f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            icon, contentDescription,
-            tint = if (enabled) tint ?: P.textPrimary else P.textTertiary,
-            modifier = Modifier.size(size * 0.5f)
-        )
+        val ink = if (enabled) tint ?: P.textPrimary else P.textTertiary
+        // The everyday navigation marks are drawn in pen; anything else is the icon itself.
+        val drawn = Modifier.size(size * 0.55f).semantics { if (contentDescription != null) this.contentDescription = contentDescription }
+        when (icon) {
+            Icons.AutoMirrored.Rounded.ArrowBack -> InkBackArrow(ink, drawn)
+            Icons.Rounded.Close -> InkCross(ink, drawn)
+            Icons.AutoMirrored.Rounded.KeyboardArrowRight -> InkChevron(ink, drawn)
+            Icons.AutoMirrored.Rounded.KeyboardArrowLeft -> InkChevron(ink, drawn, back = true)
+            else -> Icon(icon, contentDescription, tint = ink, modifier = Modifier.size(size * 0.5f))
+        }
     }
 }
 
@@ -1024,4 +1035,20 @@ fun toneColors(tone: SuggestionTone, P: GymPalette): Pair<Color, Color> = when (
     SuggestionTone.GOOD -> P.successSurface to P.successText
     SuggestionTone.CAUTION -> P.warningSurface to P.warningText
     SuggestionTone.NEUTRAL -> P.bgControl to P.textSecondary
+}
+
+/** Previous / next, as a pen chevron to tap: the week and month arrows. */
+@Composable
+fun InkArrowButton(back: Boolean, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 40.dp, enabled: Boolean = true) {
+    val P = LocalPalette.current
+    Box(
+        modifier
+            .size(size)
+            .clip(InkShapes.small)
+            .pressable(enabled = enabled, pressedScale = 0.88f, onClick = onClick)
+            .semantics { this.contentDescription = contentDescription; role = Role.Button },
+        contentAlignment = Alignment.Center
+    ) {
+        InkChevron(if (enabled) P.textPrimary else P.textTertiary.copy(alpha = 0.5f), Modifier.size(size * 0.55f), back = back, seed = if (back) 41 else 43)
+    }
 }

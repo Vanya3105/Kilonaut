@@ -203,8 +203,8 @@ private fun WeekView(
                     Text(shownWeek.dateRangeLabel, style = AppType.caption, color = P.textSecondary)
                 }
             }
-            CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, tr("Previous week"), { weekOffset-- })
-            CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, tr("Next week"), { weekOffset++ }, enabled = weekOffset < 0)
+            InkArrowButton(true, tr("Previous week"), { weekOffset-- })
+            InkArrowButton(false, tr("Next week"), { weekOffset++ }, enabled = weekOffset < 0)
         }
         // A row of zeros says nothing: the totals only show for weeks with workouts.
         AnimatedVisibility(week.workouts.isNotEmpty(), enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
@@ -288,8 +288,8 @@ private fun MonthView(
                         Text(monthTitle, style = AppType.handStrong.copy(fontSize = 22.sp, lineHeight = 26.sp), color = P.textPrimary)
                         Text(if (workoutsThisMonth == 1) tr("1 training day") else tr("{0} training days", workoutsThisMonth), style = AppType.caption, color = P.textSecondary)
                     }
-                    CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, tr("Previous month"), ::previousMonth, size = 36.dp)
-                    CircleIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, tr("Next month"), ::nextMonth, size = 36.dp)
+                    InkArrowButton(true, tr("Previous month"), ::previousMonth, size = 36.dp)
+                    InkArrowButton(false, tr("Next month"), ::nextMonth, size = 36.dp)
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth()) {

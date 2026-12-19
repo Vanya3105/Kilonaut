@@ -99,7 +99,7 @@ fun WorkoutSummaryScreen(
     var menuOpen by remember { mutableStateOf(false) }
     val backModifier = rememberPredictiveBack(onBack = onBack)
 
-    Box(backModifier.fillMaxSize().background(P.bgPrimary)) {
+    Box(backModifier.fillMaxSize().paper()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
@@ -270,7 +270,7 @@ private fun ExerciseSetsCard(ex: ExerciseEntry, bestSets: Set<Int>, onOpen: () -
                 val muscle = ExerciseDatabase.find(ex.name)?.muscle ?: ex.targetMuscle
                 if (muscle.isNotBlank()) Text(shown(muscle), style = AppType.caption, color = P.textSecondary)
             }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
+            InkChevron(P.textTertiary, Modifier.size(20.dp))
         }
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
             var n = 0

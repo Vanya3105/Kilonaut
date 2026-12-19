@@ -131,7 +131,7 @@ fun PersonPage(person: Friends.Person, onClose: () -> Unit) {
             // Light icons over the dark banner; the theme's own once the solid bar is up.
             (view.parent as? DialogWindowProvider)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = collapsed && lightTheme }
         }
-        Box(Modifier.fillMaxSize().background(P.bgPrimary)) {
+        Box(Modifier.fillMaxSize().paper()) {
             LazyVerticalGrid(
                 GridCells.Fixed(3), state = grid, modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 32.dp),

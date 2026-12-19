@@ -91,7 +91,7 @@ fun ProgramEditorScreen(
     )
 
     LazyColumn(
-        backModifier.fillMaxSize().background(P.bgPrimary),
+        backModifier.fillMaxSize().paper(),
         state = listState,
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

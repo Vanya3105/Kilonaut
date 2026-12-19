@@ -82,8 +82,8 @@ fun WorkoutCelebration(data: ShareData, haptics: Haptics, onShare: () -> Unit, o
         Modifier
             .fillMaxSize()
             .zIndex(200f)
-            .background(P.bgPrimary)
-            .background(Brush.radialGradient(listOf(P.accentSoft, P.bgPrimary), radius = 1400f))
+            // A fresh page, not a glow: the finish is written up like the rest of the log.
+            .paper()
             // Swallows touches meant for the screen underneath.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
     ) {

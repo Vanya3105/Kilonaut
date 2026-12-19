@@ -1,5 +1,10 @@
 package com.example.gymtracker
 
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -807,7 +812,7 @@ private fun WorkoutTopBar(
 ) {
     val P = LocalPalette.current
     var menuOpen by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().background(P.bgPrimary).statusBarsPadding()) {
+    Column(Modifier.fillMaxWidth().paper().statusBarsPadding()) {
         Row(Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             CircleIconButton(
                 if (isEditing) Icons.AutoMirrored.Rounded.ArrowBack else Icons.Rounded.KeyboardArrowDown,
@@ -1015,7 +1020,7 @@ private fun ExerciseCard(
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     // The name opens the exercise's page: say so without a separate button.
-                    if (!collapsed) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
+                    if (!collapsed) InkChevron(P.textTertiary, Modifier.size(20.dp))
                     AnimatedVisibility(allDone, enter = scaleIn(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium), initialScale = 0.6f) + fadeIn(), exit = scaleOut() + fadeOut()) {
                         Box(Modifier.padding(start = 6.dp).size(18.dp).clip(CircleShape).background(P.successSurface), contentAlignment = Alignment.Center) {
                             Icon(Icons.Rounded.Check, tr("All sets done"), tint = P.successText, modifier = Modifier.size(12.dp))
@@ -1239,7 +1244,7 @@ private fun RestChooser(label: String, current: Int, onPick: (Int) -> Unit) {
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
             REST_PRESETS.forEach { sec ->
-                InkChoice(formatRestShort(sec), sec == current, { onPick(sec) }, Modifier.padding(horizontal = (-4).dp), style = AppType.caption.copy(fontWeight = FontWeight.Medium))
+                InkChoice(formatRestShort(sec), sec == current, { onPick(sec) }, style = AppType.caption.copy(fontWeight = FontWeight.Medium))
             }
         }
     }
@@ -1335,10 +1340,36 @@ private fun SetRow(
         else -> Triple("$workNumber", if (set.isCompleted) P.pen else if (isNext) P.textPrimary else P.textTertiary, Color.Transparent)
     }
 
+    // Deleting crosses the line out in pen first, as on paper, then it goes.
+    var striking by remember { mutableStateOf(false) }
+    val strike = remember { Animatable(0f) }
+    val currentDelete by rememberUpdatedState(onDelete)
+    LaunchedEffect(striking) {
+        if (!striking) return@LaunchedEffect
+        strike.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
+        delay(140)
+        currentDelete()
+        // The row is reused by the set that moves up into its place.
+        strike.snapTo(0f)
+        striking = false
+    }
+    val strikeColor = P.textPrimary
+
     // The set you're on is highlighted, the way you'd mark your place on a sheet.
     Row(
         rowModifier
             .fillMaxWidth()
+            .drawWithContent {
+                drawContent()
+                val t = strike.value
+                if (t > 0f) {
+                    val y = size.height / 2
+                    val start = 44.dp.toPx()
+                    val line = inkPath(inkLine(Offset(start, y + 2.dp.toPx()), Offset(size.width - 4.dp.toPx(), y - 3.dp.toPx()), 5), 2.5.dp.toPx(), 77)
+                    drawInk(line, strikeColor, 2.2.dp.toPx(), t)
+                }
+            }
+            .graphicsLayer { alpha = 1f - 0.45f * strike.value }
             .padding(vertical = 2.dp)
             .then(if (isNext && !set.isCompleted) Modifier.highlighter(drawKey = refFor(SetField.REPS).toString()) else Modifier)
             .padding(vertical = 3.dp),
@@ -1383,7 +1414,7 @@ private fun SetRow(
                     DropdownMenuItem(
                         text = { Text(tr("Delete set"), style = AppType.body, color = P.dangerText) },
                         leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null, tint = P.dangerText) },
-                        onClick = { menuOpen = false; onDelete() }
+                        onClick = { menuOpen = false; striking = true }
                     )
                 }
             }

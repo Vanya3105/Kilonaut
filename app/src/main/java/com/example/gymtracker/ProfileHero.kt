@@ -97,7 +97,7 @@ fun ProfileHero(
                         )
                         if (developer) { Spacer(Modifier.width(8.dp)); DeveloperTag() }
                         // Your name leads somewhere: your page, or the account before you have one.
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
+                        InkChevron(P.textTertiary, Modifier.size(20.dp))
                     }
                     Text(
                         when {

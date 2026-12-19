@@ -95,7 +95,7 @@ fun ExerciseDetailScreen(
     var showRename by remember { mutableStateOf(false) }
 
     LazyColumn(
-        backModifier.fillMaxSize().background(P.bgPrimary),
+        backModifier.fillMaxSize().paper(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -686,7 +686,7 @@ private fun MergeRow(onClick: () -> Unit) {
         Icon(Icons.Rounded.CallMerge, null, tint = P.textSecondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(tr("Same exercise under another name? Merge them"), style = AppType.label, color = P.textSecondary, modifier = Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(18.dp))
+        InkChevron(P.textTertiary, Modifier.size(18.dp))
     }
 }
 

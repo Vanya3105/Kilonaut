@@ -98,6 +98,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.Lifecycle
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
@@ -129,7 +131,13 @@ object SettingsNav {
 @Composable
 fun SettingsGear(modifier: Modifier = Modifier) {
     // A bare icon: a filled button for something used once a week drew the eye on every tab.
-    CircleIconButton(Icons.Outlined.Settings, tr("Settings"), { SettingsNav.openList() }, modifier, size = 44.dp, container = androidx.compose.ui.graphics.Color.Transparent, tint = LocalPalette.current.textSecondary)
+    // Drawn in pen like the rest of the page, not Material's cog.
+    val P = LocalPalette.current
+    Box(
+        modifier.size(44.dp).clip(InkShapes.small).pressable(pressedScale = 0.88f) { SettingsNav.openList() }
+            .semantics { contentDescription = tr("Settings"); role = androidx.compose.ui.semantics.Role.Button },
+        contentAlignment = Alignment.Center
+    ) { InkCog(P.textSecondary, Modifier.size(26.dp)) }
 }
 
 /** Settings and its pages, over whichever tab opened them. */
@@ -1067,7 +1075,7 @@ private fun SettingsRow(icon: ImageVector, text: String, danger: Boolean = false
             labelStyle = AppType.title,
             labelColor = if (danger) P.dangerText else P.textPrimary,
             subtitle = subtitle,
-            trailing = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp)) }
+            trailing = { InkChevron(P.textTertiary, Modifier.size(20.dp)) }
         )
     }
 }
@@ -1077,7 +1085,7 @@ private fun SettingsRow(icon: ImageVector, text: String, danger: Boolean = false
 private fun SettingsPageScreen(title: String, sections: Boolean, onBack: () -> Unit, content: @Composable () -> Unit) {
     val P = LocalPalette.current
     val backModifier = rememberPredictiveBack(onBack = onBack)
-    Box(backModifier.fillMaxSize().background(P.bgPrimary)) {
+    Box(backModifier.fillMaxSize().paper()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
@@ -1195,7 +1203,7 @@ private fun LinkRow(icon: ImageVector, text: String, danger: Boolean = false, on
         Icon(icon, null, tint = if (danger) P.dangerText else P.textSecondary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(text, style = AppType.body, color = if (danger) P.dangerText else P.textPrimary, modifier = Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
+        InkChevron(P.textTertiary, Modifier.size(20.dp))
     }
 }
 

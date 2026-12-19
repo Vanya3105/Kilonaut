@@ -331,7 +331,7 @@ fun GymTheme(palette: GymPalette, content: @Composable () -> Unit) {
 object InkShapes {
     val card = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 12.dp, topEnd = 16.dp, bottomEnd = 12.dp, bottomStart = 14.dp)
     val control = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 12.dp, topEnd = 10.dp, bottomEnd = 12.dp, bottomStart = 9.dp)
-    val button = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 18.dp, bottomEnd = 20.dp, bottomStart = 6.dp)
+    val button = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 8.dp, topEnd = 5.dp, bottomEnd = 9.dp, bottomStart = 4.dp)
     val small = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 8.dp, topEnd = 7.dp, bottomEnd = 8.dp, bottomStart = 6.dp)
     val hex = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
     val sheet = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 22.dp)

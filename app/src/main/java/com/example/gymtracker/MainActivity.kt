@@ -22,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -60,6 +61,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -214,13 +217,16 @@ class Haptics(private val enabled: Boolean, private val view: android.view.View)
 }
 
 /** [icon] is shown when selected, [idleIcon] (outlined) otherwise. */
-enum class AppTab(val label: String, val icon: ImageVector, val idleIcon: ImageVector) {
-    TODAY(tr("Today"), AppIcons.TodayFilled, AppIcons.Today),
+enum class AppTab(private val labelKey: String, val icon: ImageVector, val idleIcon: ImageVector) {
+    TODAY("Today", AppIcons.TodayFilled, AppIcons.Today),
     // Friends next to home, as Hevy and Strava put them, not four tabs away.
-    FEED(tr("Feed"), AppIcons.FeedFilled, AppIcons.Feed),
-    HISTORY(tr("History"), AppIcons.HistoryFilled, AppIcons.History),
-    PROGRESS(tr("Progress"), AppIcons.ProgressFilled, AppIcons.Progress),
-    PROFILE(tr("Profile"), AppIcons.ProfileFilled, AppIcons.Profile)
+    FEED("Feed", AppIcons.FeedFilled, AppIcons.Feed),
+    HISTORY("History", AppIcons.HistoryFilled, AppIcons.History),
+    PROGRESS("Progress", AppIcons.ProgressFilled, AppIcons.Progress),
+    PROFILE("Profile", AppIcons.ProfileFilled, AppIcons.Profile);
+
+    /** Looked up when shown, not when the enum is first touched: the language can change after. */
+    val label: String get() = tr(labelKey)
 }
 
 private fun <T> List<T>.moved(fromIdx: Int, toIdx: Int): List<T> =
@@ -659,11 +665,12 @@ fun GymTrackerApp(
     var tabsHeight by remember { mutableIntStateOf(0) }
 
     Box(Modifier.fillMaxSize().onSizeChanged { rootHeight = it.height }) {
-        Column(Modifier.fillMaxSize()) {
+        // One sheet of paper under everything, so the strip under the Resume note has its grain too.
+        Column(Modifier.fillMaxSize().paper()) {
             Box(Modifier.weight(1f).onSizeChanged { tabsHeight = it.height }) {
             TabHost(selected = selectedTab, modifier = Modifier.fillMaxSize()) { tab ->
                 // Your own log (not Feed, which is friends' posts) is written on a page with a margin.
-                Box(if (tab == AppTab.FEED) Modifier.fillMaxSize() else Modifier.fillMaxSize().notebookMargin()) {
+                Box(if (tab == AppTab.FEED) Modifier.fillMaxSize().background(P.bgPrimary) else Modifier.fillMaxSize().paper().notebookMargin()) {
                 when (tab) {
                     AppTab.TODAY -> HomeScreen(
                         splits = splits,
@@ -779,7 +786,7 @@ fun GymTrackerApp(
             val split = editing?.let { e -> splits.find { it.title == e.splitTitle } ?: WorkoutSplit(e.splitTitle, "", "01") }
                 ?: activeSplit
             if (split != null) {
-                Box(Modifier.fillMaxSize().background(P.bgPrimary)) {
+                Box(Modifier.fillMaxSize().paper()) {
                     if (editing != null) {
                         ActiveWorkoutScreen(
                             split = split,
@@ -1005,7 +1012,7 @@ fun GymTrackerApp(
             enter = fadeIn(tween(250)) + scaleIn(initialScale = 0.98f),
             exit = fadeOut(tween(250))
         ) {
-            Box(Modifier.fillMaxSize().background(P.bgPrimary)) {
+            Box(Modifier.fillMaxSize().paper()) {
                 OnboardingScreen(
                     initialProfile = userProfile,
                     unit = settings.weightUnit,
@@ -1042,7 +1049,7 @@ fun GymTrackerApp(
             enter = fadeIn(tween(250)),
             exit = fadeOut(tween(250))
         ) {
-            Box(Modifier.fillMaxSize().background(P.bgPrimary)) {
+            Box(Modifier.fillMaxSize().paper()) {
                 WelcomeScreen(
                     activity = activity,
                     haptics = haptics,
@@ -1355,68 +1362,72 @@ private fun pageExit(end: Int) =
     androidx.compose.animation.slideOutHorizontally(tween(220, easing = FastOutLinearInEasing)) { it / 4 * end } +
         fadeOut(tween(200))
 
+/** Divider-tab tints, one per tab, as a notebook's coloured dividers: muted, the paper's cousins. */
+private val TabTintsLight = listOf(0xFFEDE3CC, 0xFFDDE6EE, 0xFFE2EADB, 0xFFF0E0D8, 0xFFE5E0EE).map { androidx.compose.ui.graphics.Color(it) }
+private val TabTintsDark = listOf(0xFF2B2821, 0xFF212830, 0xFF242B23, 0xFF2F2524, 0xFF29262F).map { androidx.compose.ui.graphics.Color(it) }
+
 /**
- * The foot of the page: a rule of the notebook on top; the open tab's name is underlined in pen,
- * drawn on as you switch, and its icon fills in with a small bounce.
+ * The foot of the page: the notebook's divider tabs hanging off its bottom edge, each its own
+ * colour, named in handwriting. The open tab is cut from the page itself (paper-coloured, joined
+ * to it, a little longer); the rest sit behind in their tints. No icons: dividers have none.
  */
 @Composable
 private fun BottomNavBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
     val P = LocalPalette.current
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(P.bgPrimary)
-    ) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(P.borderSubtle))
-        BoxWithConstraints(
+    val tints = if (P.isDark) TabTintsDark else TabTintsLight
+    val edge = P.borderStrong.copy(alpha = if (P.isDark) 0.7f else 0.45f)
+    Box(Modifier.fillMaxWidth()) {
+        Row(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp)
-                .padding(bottom = 8.dp)
+                .padding(horizontal = 6.dp)
+                .padding(bottom = 6.dp)
         ) {
-            Row(Modifier.fillMaxWidth()) {
-                AppTab.entries.forEach { tab ->
-                    val isSelected = tab == selected
-                    val iconColor by animateColorAsState(if (isSelected) P.accentPrimary else P.textSecondary, label = "nav_icon")
-                    val labelColor by animateColorAsState(if (isSelected) P.textPrimary else P.textSecondary, label = "nav_label")
-                    val bounce = remember { Animatable(1f) }
-                    LaunchedEffect(isSelected) {
-                        if (isSelected) {
-                            bounce.snapTo(0.9f)
-                            bounce.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium))
-                        }
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .pressable(pressedScale = 0.92f, role = Role.Tab) { onSelect(tab) }
-                            .semantics { this.selected = isSelected }
-                            .padding(top = 10.dp, bottom = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) {
-                            Crossfade(isSelected, animationSpec = tween(180), label = "nav_icon_fill") { sel ->
-                                Icon(
-                                    if (sel) tab.icon else tab.idleIcon,
-                                    // The label below names the tab; naming the icon too read it twice.
-                                    contentDescription = null,
-                                    tint = iconColor,
-                                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = bounce.value; scaleY = bounce.value }
-                                )
+            AppTab.entries.forEach { tab ->
+                val isSelected = tab == selected
+                // The open tab is pulled forward: longer, and the page's own paper.
+                val reach by animateFloatAsState(if (isSelected) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow), label = "tab_reach")
+                val labelColor by animateColorAsState(if (isSelected) P.textPrimary else P.textSecondary, label = "nav_label")
+                val tint = tints[tab.ordinal % tints.size]
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(50.dp)
+                        .pressable(pressedScale = 0.95f, role = Role.Tab) { onSelect(tab) }
+                        .semantics { this.selected = isSelected }
+                        .drawBehind {
+                            val inset = 5.dp.toPx()
+                            val corner = 7.dp.toPx()
+                            val bottom = size.height - (1f - reach) * 6.dp.toPx()
+                            val w = size.width
+                            // A tab hanging from the page edge: slanted sides, rounded foot.
+                            val path = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(0f, 0f)
+                                lineTo(inset, bottom - corner)
+                                quadraticTo(inset + 1f, bottom, inset + corner, bottom)
+                                lineTo(w - inset - corner, bottom)
+                                quadraticTo(w - inset - 1f, bottom, w - inset, bottom - corner)
+                                lineTo(w, 0f)
                             }
-                            // Something new from friends (a request, a like, a comment) while you're elsewhere.
-                            if (tab == AppTab.FEED && !isSelected && (Friends.requestCount > 0 || ActivityLog.unread > 0)) Box(
-                                Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = 5.dp).size(9.dp).clip(CircleShape).background(P.accentPrimary)
-                            )
-                        }
-                        Spacer(Modifier.height(1.dp))
-                        CappedTextSize {
+                            val fill = androidx.compose.ui.graphics.lerp(tint, P.bgPrimary, reach)
+                            drawPath(path, fill)
+                            drawPath(path, edge, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                            // The page's bottom edge runs across every tab but the open one.
+                            if (reach < 1f) drawLine(edge.copy(alpha = edge.alpha * (1f - reach)), Offset(-1.dp.toPx(), 0f), Offset(w + 1.dp.toPx(), 0f), 1.dp.toPx())
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    CappedTextSize {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.offset(y = (-2).dp)) {
                             Text(
                                 tab.label,
-                                style = AppType.caption.copy(fontWeight = if (isSelected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal),
-                                color = labelColor, maxLines = 1, softWrap = false,
-                                modifier = Modifier.inkUnderline(isSelected, seed = 5 + tab.ordinal, width = 1.8.dp)
+                                style = if (isSelected) AppType.handStrong.copy(fontSize = 17.sp, lineHeight = 20.sp) else AppType.hand.copy(fontSize = 16.sp, lineHeight = 20.sp),
+                                color = labelColor, maxLines = 1, softWrap = false
+                            )
+                            // Something new from friends (a request, a like, a comment) while you're elsewhere.
+                            if (tab == AppTab.FEED && !isSelected && (Friends.requestCount > 0 || ActivityLog.unread > 0)) Box(
+                                Modifier.padding(start = 3.dp).offset(y = (-6).dp).size(7.dp).clip(CircleShape).background(P.stamp)
                             )
                         }
                     }
@@ -1487,12 +1498,16 @@ private fun ResumeWorkoutBarContent(splitTitle: String, exercises: List<Exercise
  * screen and measuring its text again) and returns to where it was scrolled. Hidden tabs aren't
  * measured, placed or drawn, so they take no touches and cost nothing per frame.
  *
- * Switching is Material's "fade through": the old tab fades out over the first 30%, then the new
- * one fades in while growing from 96%. Both are driven by one progress value that is reset in the
- * same frame the tab changes, so the new tab is never drawn at full opacity before its fade (it
- * used to flash in for a frame, vanish and fade back: the "twitch"). Timing starts after the new
- * tab's first frame, so a slow first visit doesn't swallow the animation.
+ * Switching is turning to another divider: the new page slides over the old one from the side its
+ * tab is on, lifted (a shadow at its edge) and settling flat, while the old one dims under it.
+ * Pages are opaque paper, so only the moving sheet shows. Driven by one progress value reset in
+ * the same frame the tab changes, so the new tab is never drawn in place before it moves (the old
+ * "twitch"). Timing starts after the new tab's first frame, so a slow first visit doesn't swallow
+ * the animation.
  */
+/** A sheet sliding into place: quick off the mark, a long soft landing. */
+private val PageSettle = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
+
 @Composable
 private fun TabHost(selected: AppTab, modifier: Modifier, content: @Composable (AppTab) -> Unit) {
     val visited = remember { mutableStateListOf(selected) }
@@ -1510,11 +1525,12 @@ private fun TabHost(selected: AppTab, modifier: Modifier, content: @Composable (
     LaunchedEffect(selected) {
         if (settled) return@LaunchedEffect
         withFrameNanos { }
-        progress.animateTo(1f, tween(300, easing = LinearEasing))
+        progress.animateTo(1f, tween(340, easing = LinearEasing))
         settled = true
     }
     val shown = selected
     val leaving = if (settled) null else from
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     Box(modifier) {
         for (tab in AppTab.entries) {
@@ -1526,15 +1542,17 @@ private fun TabHost(selected: AppTab, modifier: Modifier, content: @Composable (
                     Modifier.fillMaxSize().then(
                         when {
                             incoming -> Modifier.zIndex(1f).graphicsLayer {
-                                val t = ((progress.value - 0.3f) / 0.7f).coerceIn(0f, 1f)
-                                val eased = FastOutSlowInEasing.transform(t)
-                                alpha = eased
-                                val scale = 0.96f + 0.04f * eased
-                                scaleX = scale
-                                scaleY = scale
+                                val t = progress.value
+                                val eased = PageSettle.transform(t)
+                                // From the tab's side: right for a tab further along, left for one before.
+                                val dir = if (from == null) 0f else (if (tab.ordinal > from.ordinal) 1f else -1f) * (if (rtl) -1f else 1f)
+                                translationX = dir * size.width * 0.28f * (1f - eased)
+                                alpha = (t / 0.18f).coerceIn(0f, 1f)
+                                shadowElevation = 14.dp.toPx() * (1f - eased)
+                                rotationZ = dir * 0.8f * (1f - eased)
                             }
                             outgoing -> Modifier.graphicsLayer {
-                                alpha = 1f - FastOutLinearInEasing.transform((progress.value / 0.3f).coerceIn(0f, 1f))
+                                alpha = 1f - 0.5f * (progress.value / 0.6f).coerceIn(0f, 1f)
                             }
                             else -> Modifier.layout { _, constraints -> layout(constraints.maxWidth, constraints.maxHeight) {} }
                         }

@@ -69,7 +69,7 @@ fun ReportSheet(target: ReportTarget, onDismiss: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(tr(label), style = AppType.body, color = P.textPrimary, modifier = Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
+                    InkChevron(P.textTertiary, Modifier.size(20.dp))
                 }
             }
             if (!Friends.isBlocked(target.person.uid)) Row(

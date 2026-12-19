@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -31,6 +32,8 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -456,3 +459,126 @@ fun PenNote(text: String, modifier: Modifier = Modifier, color: Color = LocalPal
 /** A small "record" stamp beside a set or lift. */
 @Composable
 fun RecordStamp(modifier: Modifier = Modifier, pressKey: String? = null) = InkStamp(tr("PR"), modifier, angle = -9f, pressKey = pressKey)
+
+/**
+ * A chevron drawn in pen, in place of Material's rounded one: two strokes meeting at a point, a
+ * little uneven. Points to the end side (mirrors in Hebrew) unless [back].
+ */
+@Composable
+fun InkChevron(color: Color, modifier: Modifier = Modifier, back: Boolean = false, seed: Int = 21) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    Canvas(modifier) {
+        val w = size.width; val h = size.height
+        val left = back != rtl
+        val tip = if (left) w * 0.34f else w * 0.66f
+        val tail = if (left) w * 0.62f else w * 0.38f
+        // Two separate strokes, as a pen makes it: the second starts a hair past the first's end,
+        // so the tip crosses a little, and the arms aren't quite equal. (One smooth path with
+        // round joins is exactly Material's chevron.)
+        val d = if (left) -1f else 1f
+        val j = ((seed * 37) % 5 - 2) * w * 0.01f
+        val p = Path().apply {
+            moveTo(tail + j, h * 0.22f)
+            lineTo(tip + d * w * 0.03f, h * 0.5f + w * 0.02f)
+            moveTo(tip + d * w * 0.02f, h * 0.47f)
+            lineTo(tail - d * w * 0.04f - j, h * 0.8f)
+        }
+        drawPath(p, color, style = Stroke(w * 0.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** The settings cog, drawn in pen: a wobbly ring, its teeth as short strokes, a dot of a hub. */
+@Composable
+fun InkCog(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = Offset(size.width / 2, size.height / 2)
+        val r = size.minDimension * 0.25f
+        val pen = size.minDimension * 0.09f
+        drawInk(inkLoop(Size(r * 2, r * 2), 31, 0f).also { it.translate(Offset(c.x - r, c.y - r)) }, color, pen)
+        // Teeth: stubby blocks set on the ring (apart from it they read as a sun's rays).
+        for (i in 0 until 8) {
+            val a = i * PI / 4 + 0.12
+            val from = Offset(c.x + cos(a).toFloat() * r * 0.98f, c.y + sin(a).toFloat() * r * 0.98f)
+            val to = Offset(c.x + cos(a).toFloat() * r * 1.42f, c.y + sin(a).toFloat() * r * 1.42f)
+            drawLine(color, from, to, pen * 2.1f, cap = StrokeCap.Butt)
+        }
+        drawCircle(color, r * 0.3f, c, style = Stroke(pen * 0.9f))
+    }
+}
+
+/**
+ * The grain of paper: a fine, uneven speckle tiled over the page, too faint to see as dots, enough
+ * that the page stops looking like a flat screen colour. One small tile, made once.
+ */
+private object PaperGrain {
+    private var tile: androidx.compose.ui.graphics.ImageBitmap? = null
+    fun tile(): androidx.compose.ui.graphics.ImageBitmap = tile ?: run {
+        val n = 160
+        val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        val rnd = Random(1907)
+        val px = IntArray(n * n) {
+            // Mostly clear; specks of grain and the odd longer fibre-like run.
+            val v = rnd.nextFloat()
+            val a = when { v > 0.985f -> 120; v > 0.9f -> 55; v > 0.6f -> 22; else -> 0 }
+            a shl 24
+        }
+        // A few fibres: short diagonal runs a little darker.
+        repeat(26) {
+            var x = rnd.nextInt(n); var y = rnd.nextInt(n)
+            val dx = if (rnd.nextBoolean()) 1 else -1
+            repeat(4 + rnd.nextInt(8)) {
+                px[((y + n) % n) * n + (x + n) % n] = 60 shl 24
+                x += dx; if (rnd.nextFloat() > 0.4f) y++
+            }
+        }
+        bmp.setPixels(px, 0, n, 0, 0, n, n)
+        bmp.asImageBitmap().also { tile = it }
+    }
+}
+
+/** The page: its colour with the paper's grain over it. */
+fun Modifier.paper(color: Color? = null): Modifier = composed {
+    val P = LocalPalette.current
+    val base = color ?: P.bgPrimary
+    val brush = remember {
+        androidx.compose.ui.graphics.ShaderBrush(
+            androidx.compose.ui.graphics.ImageShader(PaperGrain.tile(), androidx.compose.ui.graphics.TileMode.Repeated, androidx.compose.ui.graphics.TileMode.Repeated)
+        )
+    }
+    // Dark specks on light paper; on the black notebook the grain is lighter flecks.
+    val alpha = if (P.isDark) 0.55f else 0.22f
+    val filter = if (P.isDark) androidx.compose.ui.graphics.ColorFilter.tint(Color.White, BlendMode.SrcIn) else null
+    drawBehind {
+        drawRect(base)
+        drawRect(brush, alpha = alpha * (if (P.isDark) 0.22f else 1f), colorFilter = filter)
+    }
+}
+
+/** Back, in pen: a slightly bowed shaft and a two-stroke head. Points to the start side. */
+@Composable
+fun InkBackArrow(color: Color, modifier: Modifier = Modifier) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    Canvas(modifier) {
+        val w = size.width; val h = size.height
+        fun x(v: Float) = if (rtl) w - v * w else v * w
+        val pen = w * 0.085f
+        val shaft = Path().apply { moveTo(x(0.84f), h * 0.53f); quadraticTo(x(0.5f), h * 0.47f, x(0.17f), h * 0.5f) }
+        drawPath(shaft, color, style = Stroke(pen, cap = StrokeCap.Round))
+        val head = Path().apply {
+            moveTo(x(0.44f), h * 0.24f); lineTo(x(0.15f), h * 0.51f)
+            moveTo(x(0.17f), h * 0.48f); lineTo(x(0.42f), h * 0.77f)
+        }
+        drawPath(head, color, style = Stroke(pen, cap = StrokeCap.Round))
+    }
+}
+
+/** Close, in pen: two crossing strokes, not quite square to each other. */
+@Composable
+fun InkCross(color: Color, modifier: Modifier = Modifier, contentDescription: String? = null) {
+    Canvas(modifier.then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier)) {
+        val w = size.width; val h = size.height
+        val pen = w * 0.085f
+        drawLine(color, Offset(w * 0.24f, h * 0.22f), Offset(w * 0.78f, h * 0.76f), pen, cap = StrokeCap.Round)
+        drawLine(color, Offset(w * 0.75f, h * 0.2f), Offset(w * 0.23f, h * 0.8f), pen, cap = StrokeCap.Round)
+    }
+}

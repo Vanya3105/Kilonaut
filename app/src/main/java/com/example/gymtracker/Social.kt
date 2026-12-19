@@ -216,7 +216,7 @@ fun ActivityPage(onClose: () -> Unit, onFriends: () -> Unit, onPerson: (Friends.
                             Text(tr("Wants to be friends"), style = AppType.caption, color = P.textSecondary)
                         }
                         Box(Modifier.size(36.dp).clip(CircleShape).background(P.bgControl).pressable { scope.launch { Friends.removeFollower(p.uid) } }, contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Close, tr("Remove"), tint = P.textSecondary, modifier = Modifier.size(18.dp))
+                            InkCross(P.textSecondary, Modifier.size(18.dp), contentDescription = tr("Remove"))
                         }
                         Spacer(Modifier.width(8.dp))
                         Row(
@@ -318,7 +318,7 @@ private fun ActivityRow(group: ActivityLog.Group, who: Friends.Person, others: L
             )
             Text(postAge(item.at), style = AppType.caption, color = P.textTertiary)
         }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
+        InkChevron(P.textTertiary, Modifier.size(20.dp))
     }
 }
 
@@ -458,7 +458,7 @@ private fun LinkRowSimple(text: String, onClick: () -> Unit) {
     val P = LocalPalette.current
     Row(Modifier.fillMaxWidth().pressable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = AppType.body, color = P.textPrimary, modifier = Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.textTertiary, modifier = Modifier.size(20.dp))
+        InkChevron(P.textTertiary, Modifier.size(20.dp))
     }
 }
 
