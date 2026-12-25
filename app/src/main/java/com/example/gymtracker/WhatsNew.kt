@@ -55,7 +55,7 @@ object WhatsNew {
 
     /** The highlights of [version], or none. Words through [tr] when shown, so they follow the language. */
     /** Versions with notes, newest first. */
-    private val VERSIONS = listOf("1.0.0-beta.4", "1.0.0-beta.3", "1.0.0-beta.2", "1.0.0-beta.1")
+    private val VERSIONS = listOf("1.0.0-beta.5", "1.0.0-beta.4", "1.0.0-beta.3", "1.0.0-beta.2", "1.0.0-beta.1")
 
     /**
      * [current]'s notes first, then those of versions newer than [since] that weren't seen (an update
@@ -67,6 +67,12 @@ object WhatsNew {
     }
 
     internal fun notesFor(version: String): List<Item> = when (version) {
+        "1.0.0-beta.5" -> listOf(
+            Item(Icons.AutoMirrored.Rounded.ReceiptLong, tr("A notebook, not an app"), tr("Kilonaut is now a lifter's notebook: ruled paper, workout names on tape, records stamped in red, numbers typed and notes in handwriting. Dark mode is a black notebook in gel pen.")),
+            Item(Icons.Rounded.Event, tr("Pages with a margin"), tr("Your log is written on pages with a margin: set numbers, dates and ranks sit in it, and what to do next is a sticky note.")),
+            Item(Icons.Rounded.Checklist, tr("Divider tabs"), tr("The tabs are the notebook's coloured dividers, and the next page slides over the last when you switch.")),
+            Item(Icons.Rounded.EmojiEvents, tr("Written by hand"), tr("Headings write themselves on, tape and notes are pressed onto the page, a new best is stamped, and a deleted set is crossed out before it goes."))
+        )
         "1.0.0-beta.4" -> listOf(
             Item(Icons.Rounded.EmojiEvents, tr("Badges and colours"), tr("Earn badges for weeks in a row, workouts, new bests, plates and more. Some unlock a new colour for the app; pin up to three to your page.")),
             Item(Icons.Rounded.Timer, tr("A workout screen that keeps count"), tr("Time, volume and sets count up under the title as you train. Set rows are tighter, and a done set turns green.")),
